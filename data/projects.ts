@@ -15,6 +15,29 @@ export interface Project {
 
 export const projects: Project[] = [
   {
+    id: 'proj-14',
+    folderName: 'Personal Project',
+    title: 'Nicole [Laravel cPanel Template]',
+    date: 'December 2026',
+    description: 'A Laravel and Inertia.js (React, TypeScript) starter template that deploys to plain cPanel shared hosting with only PHP and MySQL: no Node.js, Redis or WebSocket on the server. It adapts the Sandrone UI and ships a kiosk ordering example with a cashier queue, thermal receipts and a stock ledger.',
+    tech: ['Laravel', 'PHP', 'Inertia.js', 'React', 'TypeScript', 'MySQL', 'Tailwind CSS'],
+    github: 'https://github.com/HanashiroYuriku/Nicole',
+    images: [],
+    status: 'Maintained',
+    features: [
+      'Username Login & RBAC',
+      'Activity Log',
+      'Server-side Data Tables',
+      'Excel & PDF Export',
+      'Kiosk Ordering & Cashier Queue',
+      'Stock Ledger',
+      'Thermal Receipt Printing',
+      'Polling instead of WebSocket',
+      'One-ZIP cPanel Release',
+      'Feature Tests'
+    ]
+  },
+  {
     id: 'proj-13',
     folderName: 'Personal Project',
     title: 'Aino [MVC .NET Template]',
