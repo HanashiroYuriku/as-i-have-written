@@ -24,6 +24,7 @@ export const projects: Project[] = [
     github: 'https://github.com/HanashiroYuriku/Nicole',
     images: [],
     status: 'Maintained',
+    license: 'MIT License',
     features: [
       'Username Login & RBAC',
       'Activity Log',
