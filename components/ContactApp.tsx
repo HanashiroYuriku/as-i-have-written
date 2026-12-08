@@ -20,7 +20,7 @@ export default function ContactApp() {
         {GROUPS.map((group, gi) => (
           <motion.div key={group.id} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: gi * 0.08 }}>
             <GlassBlock heading={group.heading} last={gi === GROUPS.length - 1}>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-3 pt-1">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
                 {socials
                   .filter((s) => s.group === group.id)
                   .map((social) => (

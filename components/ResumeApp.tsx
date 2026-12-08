@@ -99,7 +99,7 @@ export default function ResumeApp() {
                 </motion.span>
               ))}
               <motion.div
-                className="relative w-[70%] max-w-80 aspect-square drop-shadow-[0_12px_18px_rgba(90,60,30,0.25)]"
+                className="relative w-[70%] max-w-80 phone-land:max-w-44 aspect-square drop-shadow-[0_12px_18px_rgba(90,60,30,0.25)]"
                 animate={reduceMotion ? undefined : { rotate: [0, -3, 3, 0], y: [0, -6, 0] }}
                 transition={{ duration: 5, ease: 'easeInOut', repeat: Infinity, repeatType: 'mirror' }}
               >

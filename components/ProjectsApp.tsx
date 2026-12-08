@@ -19,8 +19,12 @@ const ANCHOR_MD = 0.22;
 const ANCHOR_SM = 0.5;
 const FILLERS = 3; // panel redup di antara project
 
+// harus sama persis sama varian "md:" di globals.css (lebar >= 48rem DAN tinggi >= 30rem),
+// biar posisi snap di JS cocok sama garis kursor yang diatur class md:left-[22%]
+const MD_QUERY = '(min-width: 48rem) and (min-height: 30rem)';
+
 // jarak garis kursor dari kiri rak (px)
-const anchorOf = (shelf: HTMLDivElement) => shelf.clientWidth * (shelf.clientWidth >= 768 ? ANCHOR_MD : ANCHOR_SM);
+const anchorOf = (shelf: HTMLDivElement) => shelf.clientWidth * (window.matchMedia(MD_QUERY).matches ? ANCHOR_MD : ANCHOR_SM);
 
 type SectionId = 'overview' | 'specs' | 'tech' | 'gallery' | 'repo';
 

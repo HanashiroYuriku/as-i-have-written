@@ -16,7 +16,7 @@ Versi: web asli = tag `v1.0.0` / branch `v1` (dikunci). Hasil enhancement ini ma
 | 5 | Chronicles → tab Romawi, Daftar Isi, halaman cerita | ✅ selesai |
 | 6 | Resume → Mem.exe (dialog Continue / Recap / Switch) | ✅ selesai |
 | 7 | Contact (Kotak Pesan) + Display → gaya panel kaca, + Author's Reward jadi panel Colophon | ✅ selesai |
-| 8 | Polish HP: tampilan HP berdiri (8a), HP miring/landscape (8b), warna bar loading Projects (8c) | ✅ 8a, 8c selesai · 8b dikerjakan |
+| 8 | Polish HP: tampilan HP berdiri (8a), HP miring/landscape (8b), warna bar loading Projects (8c) | ✅ selesai |
 
 Aturan main: satu tahap selesai → direview pemilik → baru lanjut ke tahap berikutnya.
 
@@ -80,7 +80,7 @@ Pilihan default di tahap 7 (diambil agent, belum dikonfirmasi pemilik):
 Tahap 8 (polish HP, hasil cek pakai Chrome headless di 390×844, 360×740, dan 844×390):
 - 8a, HP berdiri: tombol Recap di Resume turun ke baris sendiri di bawah judul (sebelumnya kepotong/hilang). Tombol Switch CV + Download CV di HP numpuk di tengah dengan lebar sama, di desktop tetap sejajar di kiri bawah. Kartu Contact di HP lebih ramping dan isinya boleh turun baris (email dipotong per karakter), di desktop tetap dipotong. Tab bab Chronicles dikecilkan di bawah 640px biar 7 tab muat di 360px. Judul header di HP pakai 13px dan boleh dua baris. Angka Romawi di sampul bab digeser masuk ke dalam sampul dan diganti krem dengan bayangan gelap (atas permintaan pemilik).
 - Ruang kosong di bawah halaman bab yang sempat kelihatan ternyata cuma efek scroll pas animasi ganti halaman, bukan bug (tinggi konten diam = tinggi wadah).
-- 8b, belum dikerjakan: HP miring (lebar ≥768 tapi tinggi sekitar 390) kena layout desktop dua kolom dan rusak (label ikon ketutup bar bawah, Mem numpuk di teks Resume, foto Chronicles kecil). Rencana: varian layar sangat pendek, app buku balik ke layout satu kolom yang bisa di-scroll.
+- 8b, HP miring: sebelumnya HP miring (lebar ≥768 tapi tinggi sekitar 390) kena layout desktop dua kolom dan rusak. Sekarang varian `md:` ditimpa di `app/globals.css` jadi butuh lebar ≥48rem **dan** tinggi ≥30rem (480px), jadi HP miring otomatis pakai layout HP (satu kolom, bisa di-scroll). Laptop pendek (varian `short:`, tinggi sampai 720px) tetap dapat layout desktop. Yang ikut disamain: titik snap rak Projects di JS (`MD_QUERY`) dan ukuran panel di `ProjectsApp.module.css`, karena dua-duanya harus cocok sama posisi garis kursor. Tambah varian `phone-land:` (lebar ≥40rem, tinggi <30rem) buat ngerapetin: 6 ikon desktop sebaris (desktop muat tanpa scroll) dan Mem dikecilin. Kartu Contact jadi 2 kolom mulai 640px.
 - 8c, bar loading Projects (permintaan pemilik): warna isi abu di 0%, biru `#6db8ff` sekitar 25% (ditahan sampai 65%), lalu geser ke merah `#ff4d5e` di 100%. Campurannya pakai `color-mix` oklch biar transisinya lewat ungu-magenta. Mulai 85% masuk mode error: kotak persen, garis miring, kursor, glow folder, label, hujan biner, kotak glitch, dan kotak judul project jadi merah, ditambah lapisan merah di belakang konten dan kedip glitch merah tipis yang terus berulang pelan selama mode error (siklus 7 detik: kedip ganda di awal + satu di tengah), atas permintaan pemilik biar gak ganggu. Di 100% muncul label `[ERROR]` yang kedip pelan. Kedip dan animasi mati kalau `prefers-reduced-motion`.
 
 ## Temuan di kode

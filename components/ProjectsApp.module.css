@@ -44,7 +44,8 @@
   transform-origin: left center;
   transition: transform 0.35s ease, box-shadow 0.35s ease, background 0.35s ease, border-color 0.35s ease, margin 0.35s ease;
 }
-@media (min-width: 768px) {
+/* sama kayak varian "md:" di globals.css, soalnya tinggi panel nentuin posisi garis kursor (top-42 / md:top-48) */
+@media (min-width: 48rem) and (min-height: 30rem) {
   .panel { width: 22px; height: 100px; }
 }
 .filler { opacity: 0.5; }

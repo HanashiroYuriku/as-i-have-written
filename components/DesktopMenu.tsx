@@ -34,7 +34,7 @@ export default function DesktopMenu({ onOpenApp }: DesktopMenuProps) {
       variants={containerVariants}
       initial="hidden"
       animate="show"
-      className="grid grid-cols-2 md:grid-cols-3 gap-x-10 gap-y-6 md:gap-x-24 md:gap-y-10 md:short:gap-y-5"
+      className="grid grid-cols-2 phone-land:grid-cols-6 phone-land:gap-x-6 md:grid-cols-3 gap-x-10 gap-y-6 md:gap-x-24 md:gap-y-10 md:short:gap-y-5"
     >
       {apps.map((app) => (
         <motion.button
