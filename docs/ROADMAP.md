@@ -2,13 +2,13 @@
 
 Tujuan: tampilan yang **udah ada** (desktop + 6 app + loader) di-enhance supaya semirip mungkin dengan UI "As I've Written" di Honkai: Star Rail. Acuan visualnya ada di [design/hsr-reference.md](design/hsr-reference.md).
 
-Branch kerja (rencana): `feat/hsr-enhance`, lalu di-merge ke `master`.
+Versi: web asli = tag `v1.0.0` / branch `v1` (dikunci). Hasil enhancement ini masuk ke `main` dan dirilis sebagai **`v2.0.0`**.
 
 ## Status tahap
 
 | Tahap | Isi | Status |
 |---|---|---|
-| 0 | Fondasi: `npm install`, buat branch, benerin bug kecil (lihat "Temuan") | ⏳ belum mulai |
+| 0 | Fondasi: `npm install`, benerin bug kecil (lihat "Temuan") | ⏳ belum mulai |
 | 1 | Loader montase multibahasa (ref: bagian "Loader" di hsr-reference) | ⏳ belum mulai |
 | 2 | Bingkai monitor + chrome jendela (app penuh di dalam bingkai, breadcrumb, tombol ↩) + restyle desktop | ⏳ belum mulai |
 | 3 | Projects → gaya δ-me13 (rak folder timeline, progress bar hatch, tree + panel detail) | ⏳ belum mulai |
