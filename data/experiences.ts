@@ -4,6 +4,12 @@ export interface ExperienceImage {
   caption: string; 
 }
 
+// ilustrasi bawaan buat sampul bab (SVG di components/ChapterArt.tsx)
+export type ChapterArtKey = 'kumon' | 'robotics' | 'java' | 'sar' | 'lecturer' | 'backend';
+
+// sampul bab di Contents: pake ilustrasi bawaan, atau ganti ke gambar sendiri { src: '/chapters/xxx.png' }
+export type ChapterCover = { art: ChapterArtKey } | { src: string };
+
 export interface Experience {
   id: number;
   title: string;
@@ -11,11 +17,13 @@ export interface Experience {
   period: string;
   description: string[];
   images: ExperienceImage[];
+  cover: ChapterCover;
 }
 
 export const experiences: Experience[] = [
   {
     id: 6,
+    cover: { art: 'backend' },
     title: "Backend Engineer Intern",
     role: "Backend Engineer",
     period: "September 2024 - January 2025",
@@ -32,6 +40,7 @@ export const experiences: Experience[] = [
   },
   {
     id: 5,
+    cover: { art: 'lecturer' },
     title: "Assistant Lecturer for Data Structures",
     role: "Assistant Lecturer",
     period: "July 2023 - December 2023",
@@ -46,6 +55,7 @@ export const experiences: Experience[] = [
   },
   {
     id: 4,
+    cover: { art: 'sar' },
     title: "Arena Field Member in the Indonesian SAR Robot Contest",
     role: "Arena Field Member",
     period: "April 2023 - June 2023",
@@ -58,6 +68,7 @@ export const experiences: Experience[] = [
   },
   {
     id: 3,
+    cover: { art: 'java' },
     title: "Member of the Java Programming Study",
     role: "Member",
     period: "December 2022 - June 2023",
@@ -72,6 +83,7 @@ export const experiences: Experience[] = [
   },
   {
     id: 2,
+    cover: { art: 'robotics' },
     title: "Member of the UAJY G-09 Robotics",
     role: "Member",
     period: "August 2022 - June 2023",
@@ -84,6 +96,7 @@ export const experiences: Experience[] = [
   },
   {
     id: 1,
+    cover: { art: 'kumon' },
     title: "Completer at Kumon Indonesia",
     role: "Student",
     period: "September 2012 - June 2018",

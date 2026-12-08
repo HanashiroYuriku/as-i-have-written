@@ -13,7 +13,7 @@ Versi: web asli = tag `v1.0.0` / branch `v1` (dikunci). Hasil enhancement ini ma
 | 2 | Bingkai monitor + chrome jendela (app penuh di dalam bingkai, breadcrumb, tombol ↩) + restyle desktop | ✅ selesai |
 | 3 | Projects → gaya δ-me13 (rak folder timeline, progress bar hatch, tree + panel detail) | ✅ selesai |
 | 4 | Profile → "Penulis Penciptaan" (bikin ornamen buku di sini, dipakai ulang di tahap 5) | ✅ selesai |
-| 5 | Chronicles → tab Romawi, Daftar Isi, halaman cerita | ⏳ belum mulai |
+| 5 | Chronicles → tab Romawi, Daftar Isi, halaman cerita | ✅ selesai |
 | 6 | Resume → Mem.exe (dialog Continue / Recap / Switch) | ⏳ belum mulai |
 | 7 | Contact (Kotak Pesan) + Display → gaya panel kaca | ⏳ belum mulai |
 
@@ -46,6 +46,15 @@ Pilihan default di tahap 4 (diambil agent, belum dikonfirmasi pemilik):
 - Viewer gambar fullscreen dipisah ke `components/ImageViewer.tsx` biar bisa dipake ulang (sekarang cuma Projects; zoom foto di Profile dihapus atas permintaan pemilik).
 - Ornamen buku (`BookSpread`, `BookPillar`, `BookCloud`) ada di `components/BookSpread.tsx`, disiapin buat dipake ulang di tahap 5.
 
+Pilihan default di tahap 5 (diambil agent, belum dikonfirmasi pemilik):
+- Urutan bab dari yang paling lama: Bab I = Kumon, bab terakhir = Backend Engineer Intern. `data/experiences.ts` nggak diubah, dibalik di komponen.
+- App dibuka di halaman Contents yang membentang di dua halaman (ikut referensi): judul + highlight bab terbaru di atas, deretan sampul semua bab di bawah, pita terakota + pilar di tepi kiri.
+- Sampul bab di Contents pakai ilustrasi SVG gaya lukisan vas Yunani buatan sendiri (`components/ChapterArt.tsx`). Selang-seling figur hitam di atas terakota dan figur terakota di atas langit malam. Tiap bab jadi versi "mitos"-nya: lempeng sempoa + laurel (Kumon), Talos si raksasa perunggu (Robotics), amphora mengepul bertulis `{ }` (Java), labirin Daedalus + benang Ariadne (SAR), cendekiawan + pohon zaitun bercabang biner (Assistant Lecturer), kuil berpilar-server + api oracle (Backend Intern). Versi pertama (ikon flat warna-warni) diganti karena nggak nyambung sama tema. Bisa diganti gambar sendiri lewat kolom `cover` di `data/experiences.ts` (`{ src: '/chapters/xxx.png' }`).
+- Tab "Contents" ada dua (tab terakota di atas buku + tab bulat paling atas), sama kayak referensi.
+- Halaman cerita: kiri label "Chapter N", periode, judul, ornamen —∞—, role italic, deskripsi rata tengah. Kanan foto dokumentasi dengan tepi pudar, caption, dan tombol fullscreen (pakai `ImageViewer`, biar sertifikat tetap kebaca).
+- Panah kiri/kanan keyboard buat pindah bab.
+- `BookSpread` dapet prop `trim="gold"` (pita emas bergerigi).
+
 ## Temuan di kode
 
 Bug:
@@ -57,7 +66,7 @@ Konten:
 - `components/ProfileApp.tsx`: bio masih menyebut "Golang, PowerBI, and Next.js", padahal stack utama sekarang C#/.NET. Tanyakan pemilik.
 - `data/song.ts` + `public/audio/shatter-the-gods-rown.mp3`: typo nama file ("crown").
 - ✅ (tahap 3) `components/ProjectsApp.tsx`: teks "Go to Repositori" sekarang "Open Repository".
-- `components/ExperienceApp.tsx`: tombol kiri berlabel NEXT tapi memanggil `handlePrev` (urutannya dari terbaru). Dibenerin di tahap 5.
+- ✅ (tahap 5) `components/ExperienceApp.tsx`: tombol kiri berlabel NEXT tapi memanggil `handlePrev`. Sekarang bab urut dari yang lama, "Previous" mundur dan "›" maju.
 
 Lint: kondisi awal v1 ada 13 error dan 8 warning, tapi `next build` tetap lolos. Dirapikan waktu tahap yang menyentuh file-nya, jangan sekaligus:
 - `react/no-unescaped-entities` (`'` dan `"` di teks JSX): ✅ ProfileApp beres di tahap 4. Sisa: ResumeApp, dll.
@@ -72,6 +81,6 @@ Dependency (dicatat 2026-12-08, sengaja belum ditangani atas keputusan pemilik):
 
 Performa (dikerjakan bareng tahap terkait, jangan diselipkan):
 - Video PV total sekitar 83 MB, dan `MusicPlayer.tsx` udah memanggil `load()` sebelum musik diputar. Sebaiknya dimuat waktu play aja.
-- `ProfileApp`, `ExperienceApp`, `ResumeApp` masih pakai `<img>`, padahal README mengklaim `next/image`.
+- `ResumeApp` masih pakai `<img>`, padahal README mengklaim `next/image`. ✅ `ProfileApp` (tahap 4) dan `ExperienceApp` (tahap 5) udah pindah ke `next/image`.
 - `app/page.tsx`: texture stardust diambil dari transparenttextures.com (situs eksternal). Sebaiknya di-host sendiri atau dibuat pakai CSS.
 - `next.config.ts`: `allowedDevOrigins` di-hardcode ke IP LAN `192.168.1.42`.

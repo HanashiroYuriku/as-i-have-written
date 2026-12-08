@@ -2,14 +2,30 @@
 // dipake Profile (tahap 4), rencananya dipake ulang Chronicles (tahap 5)
 
 interface BookSpreadProps {
-  left: React.ReactNode;
-  right: React.ReactNode;
+  left?: React.ReactNode;
+  right?: React.ReactNode;
+  // isi yang membentang di dua halaman (mis. Contents di Chronicles). kalo diisi, left/right diabaikan
+  full?: React.ReactNode;
+  // terracotta = pita polos (Profile), gold = pita emas bergerigi (Chronicles)
+  trim?: 'terracotta' | 'gold';
 }
 
-// buku kebuka: pita terakota atas-bawah, ✦ di sudut, lipatan di tengah. di HP halamannya numpuk atas-bawah
-export function BookSpread({ left, right }: BookSpreadProps) {
+// deretan gerigi kecil di pita emas, dibikin dari lingkaran yang diulang
+const SCALLOP = 'absolute inset-x-8 h-3 bg-[radial-gradient(circle_at_50%_50%,#f6e7c1_38%,#a5844f_42%,transparent_46%)] bg-size-[14px_12px] bg-repeat-x pointer-events-none';
+
+// buku kebuka: pita atas-bawah, ✦ di sudut, lipatan di tengah. di HP halamannya numpuk atas-bawah
+export function BookSpread({ left, right, full, trim = 'terracotta' }: BookSpreadProps) {
+  const isGold = trim === 'gold';
+
   return (
-    <div className="relative w-full md:h-full rounded-[14px] bg-[#b5583a] px-1.5 md:px-2 py-6 md:py-7 shadow-[0_20px_50px_rgba(0,0,0,0.5)]">
+    <div className={`relative w-full md:h-full rounded-[14px] px-1.5 md:px-2 py-6 md:py-7 shadow-[0_20px_50px_rgba(0,0,0,0.5)] ${isGold ? 'bg-linear-to-b from-[#d8bb80] via-[#c7a467] to-[#b8955a]' : 'bg-[#b5583a]'}`}>
+      {isGold && (
+        <>
+          <span className={`${SCALLOP} top-1.5 md:top-2`} aria-hidden />
+          <span className={`${SCALLOP} bottom-1.5 md:bottom-2`} aria-hidden />
+        </>
+      )}
+
       {/* ✦ di keempat sudut pita */}
       {['top-1 left-3', 'top-1 right-3', 'bottom-1 left-3', 'bottom-1 right-3'].map((pos) => (
         <span key={pos} className={`absolute ${pos} text-[#f8f4e6] text-base md:text-lg leading-none select-none`} aria-hidden>✦</span>
@@ -18,8 +34,14 @@ export function BookSpread({ left, right }: BookSpreadProps) {
       <div className="relative md:h-full rounded-[10px] overflow-hidden bg-[#ece5d3] bg-[radial-gradient(rgba(139,107,74,0.12)_1px,transparent_1px)] bg-size-[18px_18px] flex flex-col md:flex-row shadow-[inset_0_0_40px_rgba(90,60,30,0.15)]">
         {/* lipatan tengah buku */}
         <div className="hidden md:block absolute left-1/2 inset-y-0 w-12 -translate-x-1/2 bg-linear-to-r from-transparent via-[#8b6b4a]/15 to-transparent pointer-events-none z-10" />
-        <div className="relative flex-1 min-h-0">{left}</div>
-        <div className="relative flex-1 min-h-0 border-t md:border-t-0 border-[#d3c5af]">{right}</div>
+        {full !== undefined ? (
+          <div className="relative flex-1 min-h-0">{full}</div>
+        ) : (
+          <>
+            <div className="relative flex-1 min-h-0">{left}</div>
+            <div className="relative flex-1 min-h-0 border-t md:border-t-0 border-[#d3c5af]">{right}</div>
+          </>
+        )}
       </div>
     </div>
   );
