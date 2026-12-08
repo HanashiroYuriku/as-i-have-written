@@ -9,7 +9,7 @@ Versi: web asli = tag `v1.0.0` / branch `v1` (dikunci). Hasil enhancement ini ma
 | Tahap | Isi | Status |
 |---|---|---|
 | 0 | Fondasi: `npm install`, benerin bug kecil (lihat "Temuan") | ✅ selesai |
-| 1 | Loader montase multibahasa (ref: bagian "Loader" di hsr-reference) | ⏳ belum mulai |
+| 1 | Loader montase multibahasa (ref: bagian "Loader" di hsr-reference) | ✅ selesai |
 | 2 | Bingkai monitor + chrome jendela (app penuh di dalam bingkai, breadcrumb, tombol ↩) + restyle desktop | ⏳ belum mulai |
 | 3 | Projects → gaya δ-me13 (rak folder timeline, progress bar hatch, tree + panel detail) | ⏳ belum mulai |
 | 4 | Profile → "Penulis Penciptaan" (bikin ornamen buku di sini, dipakai ulang di tahap 5) | ⏳ belum mulai |
@@ -25,7 +25,7 @@ Udah diputuskan, detailnya di [decisions/0001-hsr-enhance-scope.md](decisions/00
 1. Konsepnya tetap (desktop OS + app + loader), tampilannya di-enhance semirip mungkin dengan referensi.
 2. Urutan kerja ikut tabel tahap 0 sampai 7.
 3. Label UI pakai bahasa Inggris.
-4. Loader dicoba dulu: sekitar 9 slide, sekitar 300 ms per slide, lalu disesuaikan.
+4. Loader dicoba dulu: sekitar 9 slide, sekitar 300 ms per slide, lalu disesuaikan. Setelah dicoba, pemilik minta durasinya lebih lama, jadi sekarang 17 bahasa. Ternyata 5,6 detik kelamaan, jadi tiap slide dipercepat ke 250 ms (total sekitar 4,6 detik).
 
 Ide yang ditunda (cuma dikerjakan kalau pemilik minta):
 - Hub sampul buku dengan dua mode: "As I've Written" (mode buku) dan "Beyond Mythology" (mode OS).
