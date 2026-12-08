@@ -1,9 +1,12 @@
 'use client';
 
-import { useState, useEffect } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import { Folder, ExternalLink, TerminalSquare, ChevronLeft, ChevronRight, ShieldCheck } from 'lucide-react';
-import { projects } from '@/data/projects';
+import { Fragment, useCallback, useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
+import { AnimatePresence, motion } from 'framer-motion';
+import Image from 'next/image';
+import { CalendarDays, ChevronLeft, ChevronRight, CirclePlus, ExternalLink, Folder, Search, X } from 'lucide-react';
+import { projects, type Project } from '@/data/projects';
+import styles from './ProjectsApp.module.css';
 
 const GithubIcon = () => (
   <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -11,257 +14,622 @@ const GithubIcon = () => (
   </svg>
 );
 
+// posisi garis kursor dari kiri (rasio lebar rak). project aktif selalu digeser ke sini
+const ANCHOR_MD = 0.22;
+const ANCHOR_SM = 0.5;
+const FILLERS = 3; // panel redup di antara project
+
+// jarak garis kursor dari kiri rak (px)
+const anchorOf = (shelf: HTMLDivElement) => shelf.clientWidth * (shelf.clientWidth >= 768 ? ANCHOR_MD : ANCHOR_SM);
+
+type SectionId = 'overview' | 'specs' | 'tech' | 'gallery' | 'repo';
+
+const SECTION_LABEL: Record<SectionId, string> = {
+  overview: 'Overview',
+  specs: 'Core Specifications',
+  tech: 'Tech Stack',
+  gallery: 'Gallery',
+  repo: 'Repository',
+};
+
+const STATUS_STYLE: Record<NonNullable<Project['status']>, string> = {
+  Ongoing: 'border-amber-300 bg-amber-400/15 text-amber-100',
+  Finished: 'border-emerald-300 bg-emerald-400/15 text-emerald-100',
+  Maintained: 'border-purple-300 bg-purple-400/15 text-purple-100',
+  'On Hold': 'border-slate-300 bg-slate-400/15 text-slate-200',
+};
+
+// project dikelompokkan per folderName sesuai urutan di data (jadi "kategori" di rak)
+const categories = projects.reduce<{ name: string; items: { project: Project; index: number }[] }[]>(
+  (acc, project, index) => {
+    const last = acc[acc.length - 1];
+    if (last && last.name === project.folderName) last.items.push({ project, index });
+    else acc.push({ name: project.folderName, items: [{ project, index }] });
+    return acc;
+  },
+  [],
+);
+
+// dekorasi: kolom biner + kotak glitch (posisi pake rumus biar stabil)
+const BINARY_COLUMNS = Array.from({ length: 7 }, (_, i) => ({
+  right: `${2 + i * 4.5}%`,
+  duration: 7 + ((i * 3) % 6),
+  text: Array.from({ length: 40 }, (_, j) => ((i * 7 + j * 13) % 3 === 0 ? '1' : '0')).join('\n'),
+}));
+
+const GLITCHES = [
+  { top: '14%', left: '4%', w: 40, h: 10, delay: 0 },
+  { top: '30%', left: '58%', w: 26, h: 8, delay: 1.4 },
+  { top: '8%', left: '76%', w: 54, h: 12, delay: 2.6 },
+  { top: '62%', left: '86%', w: 30, h: 9, delay: 3.3 },
+  { top: '74%', left: '12%', w: 44, h: 7, delay: 0.8 },
+];
+
+const SPARKS = [
+  { left: '15%', delay: 0 },
+  { left: '40%', delay: 0.5 },
+  { left: '62%', delay: 1.1 },
+  { left: '85%', delay: 0.3 },
+  { left: '50%', delay: 1.4 },
+];
+
+const shortTitle = (title: string) => title.split(' [')[0];
+
+function sectionsFor(project: Project): SectionId[] {
+  const list: SectionId[] = ['overview'];
+  if (project.features?.length) list.push('specs');
+  list.push('tech');
+  if (project.images.length) list.push('gallery');
+  list.push('repo');
+  return list;
+}
+
+function Chip({ children, tone }: { children: React.ReactNode; tone: 'indigo' | 'cyan' }) {
+  const color = tone === 'indigo'
+    ? 'border-indigo-200/40 bg-indigo-300/10 text-indigo-50'
+    : 'border-cyan-200/40 bg-cyan-300/10 text-cyan-50';
+  return <span className={`px-2.5 py-1 text-xs border rounded-sm ${color}`}>{children}</span>;
+}
+
+interface SectionContentProps {
+  project: Project;
+  section: SectionId;
+  imageIndex: number;
+  onImageChange: (index: number) => void;
+  onOpenViewer: () => void;
+}
+
+function SectionContent({ project, section, imageIndex, onImageChange, onOpenViewer }: SectionContentProps) {
+  switch (section) {
+    case 'overview':
+      return (
+        <div className="space-y-4">
+          <div className="flex flex-wrap gap-2 text-[11px] font-bold uppercase tracking-widest">
+            <span className="px-3 py-1 border-l-2 border-cyan-300 bg-cyan-400/15 text-cyan-50">{project.folderName}</span>
+            {project.status && (
+              <span className={`px-3 py-1 border-l-2 ${STATUS_STYLE[project.status]}`}>{project.status}</span>
+            )}
+            {project.license && (
+              <span className="px-3 py-1 border-l-2 border-slate-300 bg-slate-400/15 text-slate-100">{project.license}</span>
+            )}
+          </div>
+          <p className="flex items-center gap-2 text-xs text-white/60">
+            <CalendarDays className="w-3.5 h-3.5" /> {project.date}
+          </p>
+          <p className="text-sm md:text-base leading-relaxed text-white/90">{project.description}</p>
+          {project.liveUrl && (
+            <a
+              href={project.liveUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 px-4 py-2 text-xs uppercase tracking-wider border border-cyan-300/60 bg-cyan-400/10 hover:bg-cyan-400/25 transition"
+            >
+              Open Live Demo <ExternalLink className="w-3.5 h-3.5" />
+            </a>
+          )}
+        </div>
+      );
+
+    case 'specs':
+      return (
+        <div className="flex flex-wrap gap-2">
+          {project.features?.map((feat) => <Chip key={feat} tone="indigo">{feat}</Chip>)}
+        </div>
+      );
+
+    case 'tech':
+      return (
+        <div className="flex flex-wrap gap-2">
+          {project.tech.map((t) => <Chip key={t} tone="cyan">{t}</Chip>)}
+        </div>
+      );
+
+    case 'gallery': {
+      const total = project.images.length;
+      return (
+        <div className="relative w-full h-full min-h-56 md:min-h-0">
+          {/* klik gambar = buka viewer layar penuh */}
+          <button onClick={onOpenViewer} aria-label="View full size" className="absolute inset-0 cursor-zoom-in">
+            <Image
+              key={project.images[imageIndex]}
+              src={project.images[imageIndex]}
+              alt={`${project.title} visual ${imageIndex + 1}`}
+              fill
+              sizes="(min-width: 768px) 60vw, 100vw"
+              className="object-contain"
+            />
+          </button>
+          {/* tombol kaca pembesar kayak di kartu tarot game */}
+          <button
+            onClick={onOpenViewer}
+            aria-label="View full size"
+            className="absolute top-2 right-2 p-2 rounded-full bg-[#070b1d]/75 border border-white/40 hover:bg-white/20 transition"
+          >
+            <Search className="w-4 h-4" />
+          </button>
+          {total > 1 && (
+            <>
+              <button
+                onClick={() => onImageChange((imageIndex - 1 + total) % total)}
+                aria-label="Previous image"
+                className="absolute left-0 top-1/2 -translate-y-1/2 p-2 bg-[#070b1d]/70 border border-white/30 hover:bg-white/15 transition"
+              >
+                <ChevronLeft className="w-5 h-5" />
+              </button>
+              <button
+                onClick={() => onImageChange((imageIndex + 1) % total)}
+                aria-label="Next image"
+                className="absolute right-0 top-1/2 -translate-y-1/2 p-2 bg-[#070b1d]/70 border border-white/30 hover:bg-white/15 transition"
+              >
+                <ChevronRight className="w-5 h-5" />
+              </button>
+              <span className="absolute bottom-0 right-0 px-2 py-0.5 text-[10px] tracking-widest bg-[#070b1d]/70">
+                IMG {imageIndex + 1}/{total}
+              </span>
+            </>
+          )}
+        </div>
+      );
+    }
+
+    case 'repo':
+      return project.github ? (
+        <div className="space-y-3">
+          <a
+            href={project.github}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-2 px-5 py-2.5 text-xs uppercase tracking-wider border border-white/60 bg-white/10 hover:bg-white/20 transition"
+          >
+            <GithubIcon /> Open Repository <ExternalLink className="w-3.5 h-3.5" />
+          </a>
+          <p className="text-xs text-white/50 break-all">{project.github}</p>
+        </div>
+      ) : (
+        <div className="inline-flex items-center gap-2 px-5 py-2.5 text-xs uppercase tracking-wider border border-red-400/70 bg-red-950/40 text-red-200">
+          <GithubIcon /> Repository Unavailable [!]
+        </div>
+      );
+  }
+}
+
+interface ImageViewerProps {
+  title: string;
+  images: string[];
+  index: number;
+  onChange: (index: number) => void;
+  onClose: () => void;
+}
+
+// viewer gambar layar penuh. dirender ke body (portal) biar bisa nutup satu halaman penuh
+function ImageViewer({ title, images, index, onChange, onClose }: ImageViewerProps) {
+  const total = images.length;
+
+  // pake capture + stopPropagation: Esc cuma nutup viewer (bukan app Projects),
+  // panah ganti gambar (bukan ganti project)
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+      else if (e.key === 'ArrowRight' && total > 1) onChange((index + 1) % total);
+      else if (e.key === 'ArrowLeft' && total > 1) onChange((index - 1 + total) % total);
+      else return;
+      e.stopPropagation();
+    };
+    window.addEventListener('keydown', onKey, true);
+    return () => window.removeEventListener('keydown', onKey, true);
+  }, [index, total, onChange, onClose]);
+
+  return createPortal(
+    <motion.div
+      role="dialog"
+      aria-modal
+      aria-label={`${title} gallery`}
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      transition={{ duration: 0.2 }}
+      onClick={onClose}
+      className="fixed inset-0 z-100 bg-[#050816]/90 backdrop-blur-sm text-white select-none"
+    >
+      {/* bingkai garis tipis kayak layar monitor */}
+      <div
+        onClick={(e) => e.stopPropagation()}
+        className="absolute inset-4 md:inset-x-[6vw] md:inset-y-[6vh] border border-white/40 p-1.5"
+      >
+        <div className="relative w-full h-full border border-white/20 bg-[#070b1d]/60">
+          <Image
+            key={images[index]}
+            src={images[index]}
+            alt={`${title} visual ${index + 1}`}
+            fill
+            sizes="90vw"
+            className="object-contain p-2 md:p-4"
+          />
+
+          <button
+            onClick={onClose}
+            aria-label="Close viewer"
+            className="absolute top-2 right-2 p-2 bg-[#070b1d]/80 border border-white/40 hover:bg-white/20 transition"
+          >
+            <X className="w-5 h-5" />
+          </button>
+
+          {total > 1 && (
+            <>
+              <button
+                onClick={() => onChange((index - 1 + total) % total)}
+                aria-label="Previous image"
+                className="absolute left-2 top-1/2 -translate-y-1/2 p-3 bg-[#070b1d]/80 border border-white/40 hover:bg-white/20 transition"
+              >
+                <ChevronLeft className="w-6 h-6" />
+              </button>
+              <button
+                onClick={() => onChange((index + 1) % total)}
+                aria-label="Next image"
+                className="absolute right-2 top-1/2 -translate-y-1/2 p-3 bg-[#070b1d]/80 border border-white/40 hover:bg-white/20 transition"
+              >
+                <ChevronRight className="w-6 h-6" />
+              </button>
+            </>
+          )}
+
+          <span className="absolute bottom-2 left-1/2 -translate-x-1/2 px-3 py-1 text-xs tracking-widest bg-[#070b1d]/80 border border-white/20">
+            {title} · IMG {index + 1}/{total}
+          </span>
+        </div>
+      </div>
+    </motion.div>,
+    document.body,
+  );
+}
+
 export default function ProjectsApp() {
   const [activeIndex, setActiveIndex] = useState(0);
-  const [currentImageIndex, setCurrentImageIndex] = useState(0);
+  const [section, setSection] = useState<SectionId>('overview');
+  const [imageIndex, setImageIndex] = useState(0);
+  const [isViewerOpen, setIsViewerOpen] = useState(false);
+
+  const shelfRef = useRef<HTMLDivElement>(null);
+  const groupRefs = useRef<(HTMLButtonElement | null)[]>([]);
+  const isFirstAlign = useRef(true);
+  const activeRef = useRef(0); // salinan activeIndex buat dibaca di event listener
+  // status drag pake mouse: posisi awal + udah geser beneran atau cuma klik
+  const drag = useRef({ isDown: false, startX: 0, startLeft: 0, moved: false });
+
+  const project = projects[activeIndex];
+  const sections = sectionsFor(project);
+  const percent = projects.length > 1 ? Math.round((activeIndex / (projects.length - 1)) * 100) : 100;
+
+  // ganti project = balik ke Overview + gambar pertama (direset di sini, bukan di effect)
+  const goTo = useCallback((index: number) => {
+    setActiveIndex(Math.min(Math.max(index, 0), projects.length - 1));
+    setSection('overview');
+    setImageIndex(0);
+    setIsViewerOpen(false);
+  }, []);
+
+  const closeViewer = useCallback(() => setIsViewerOpen(false), []);
+
+  // geser rak biar project ke-index pas di garis kursor
+  const alignTo = useCallback((index: number, behavior: ScrollBehavior) => {
+    const shelf = shelfRef.current;
+    const group = groupRefs.current[index];
+    if (!shelf || !group) return;
+    const left = group.offsetLeft + group.offsetWidth / 2 - anchorOf(shelf);
+    if (Math.abs(shelf.scrollLeft - left) < 1) return; // udah pas, gak usah scroll (biar gak muter-muter)
+    shelf.scrollTo({ left, behavior });
+  }, []);
+
+  // abis rak digeser manual: project yang paling deket garis kursor jadi aktif, terus rak nge-snap
+  const snapToNearest = useCallback(() => {
+    const shelf = shelfRef.current;
+    if (!shelf) return;
+    const cursorX = shelf.scrollLeft + anchorOf(shelf);
+    let nearest = activeRef.current;
+    let nearestDistance = Infinity;
+    groupRefs.current.forEach((group, i) => {
+      if (!group) return;
+      const distance = Math.abs(group.offsetLeft + group.offsetWidth / 2 - cursorX);
+      if (distance < nearestDistance) {
+        nearestDistance = distance;
+        nearest = i;
+      }
+    });
+    if (nearest === activeRef.current) alignTo(nearest, 'smooth');
+    else goTo(nearest);
+  }, [alignTo, goTo]);
 
   useEffect(() => {
-    setCurrentImageIndex(0);
-  }, [activeIndex]);
+    activeRef.current = activeIndex;
+    alignTo(activeIndex, isFirstAlign.current ? 'auto' : 'smooth');
+    isFirstAlign.current = false;
+  }, [activeIndex, alignTo]);
 
-  const progressPercentage = projects.length > 1 ? (activeIndex / (projects.length - 1)) * 100 : 100;
-  const currentProject = projects[activeIndex];
-  
-  const hasImages = currentProject.images && currentProject.images.length > 0;
-  const activeImage = hasImages ? currentProject.images[currentImageIndex] : '';
+  // listener rak: scroll (swipe/trackpad), wheel, drag mouse, resize
+  useEffect(() => {
+    const shelf = shelfRef.current;
+    if (!shelf) return;
+    let settleTimer: ReturnType<typeof setTimeout>;
 
-  const nextImage = () => {
-    setCurrentImageIndex((prev) => (prev + 1) % currentProject.images.length);
+    // nunggu scroll berhenti dulu baru snap
+    const onScroll = () => {
+      if (drag.current.isDown) return;
+      clearTimeout(settleTimer);
+      settleTimer = setTimeout(snapToNearest, 140);
+    };
+
+    // scroll wheel atas/bawah diubah jadi geser rak ke samping
+    const onWheel = (e: WheelEvent) => {
+      if (Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return;
+      e.preventDefault();
+      shelf.scrollLeft += e.deltaY;
+    };
+
+    const onPointerMove = (e: PointerEvent) => {
+      const d = drag.current;
+      if (!d.isDown) return;
+      const dx = e.clientX - d.startX;
+      if (Math.abs(dx) > 4) d.moved = true;
+      shelf.scrollLeft = d.startLeft - dx;
+    };
+
+    const onPointerUp = () => {
+      const d = drag.current;
+      if (!d.isDown) return;
+      d.isDown = false;
+      if (!d.moved) return;
+      snapToNearest();
+      // event click (kalo ada) jalan duluan & dibuang, abis itu flag-nya dibalikin
+      setTimeout(() => { d.moved = false; }, 0);
+    };
+
+    const observer = new ResizeObserver(() => alignTo(activeRef.current, 'auto'));
+
+    shelf.addEventListener('scroll', onScroll, { passive: true });
+    shelf.addEventListener('wheel', onWheel, { passive: false });
+    window.addEventListener('pointermove', onPointerMove);
+    window.addEventListener('pointerup', onPointerUp);
+    observer.observe(shelf);
+    return () => {
+      clearTimeout(settleTimer);
+      shelf.removeEventListener('scroll', onScroll);
+      shelf.removeEventListener('wheel', onWheel);
+      window.removeEventListener('pointermove', onPointerMove);
+      window.removeEventListener('pointerup', onPointerUp);
+      observer.disconnect();
+    };
+  }, [alignTo, snapToNearest]);
+
+  // drag cuma buat mouse, layar sentuh pake swipe bawaan browser
+  const onShelfPointerDown = (e: React.PointerEvent) => {
+    if (e.pointerType !== 'mouse' || !shelfRef.current) return;
+    drag.current = { isDown: true, startX: e.clientX, startLeft: shelfRef.current.scrollLeft, moved: false };
   };
-  const prevImage = () => {
-    setCurrentImageIndex((prev) => (prev - 1 + currentProject.images.length) % currentProject.images.length);
+
+  // klik kelompok panel = pilih project, kecuali abis nge-drag
+  const onGroupClick = (index: number) => {
+    if (drag.current.moved) {
+      drag.current.moved = false;
+      return;
+    }
+    goTo(index);
   };
+
+  // panah kiri/kanan di keyboard buat pindah project
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'ArrowRight') goTo(activeIndex + 1);
+      if (e.key === 'ArrowLeft') goTo(activeIndex - 1);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [activeIndex, goTo]);
 
   return (
-    <div className="w-full h-full bg-[#050a14] text-cyan-50 flex flex-col overflow-hidden relative font-mono shadow-[inset_0_0_80px_rgba(8,145,178,0.15)]">
-      
-      {/* Grid Background Pattern */}
-      <div className="absolute inset-0 bg-[linear-gradient(rgba(34,211,238,0.03)_1px,transparent_1px),linear-gradient(90deg,rgba(34,211,238,0.03)_1px,transparent_1px)] bg-size-[30px_30px] pointer-events-none"></div>
+    <div className={`${styles.root} relative min-h-full md:h-full flex flex-col overflow-hidden text-white`}>
 
-      {/* --- TINGKAT 1: NAVIGASI FOLDER --- */}
-      <div className="w-full overflow-x-auto overflow-y-hidden pt-5 pb-2 px-6 md:px-10 z-10 custom-scrollbar">
-        <div className="flex items-end gap-2 md:gap-4 min-w-max">
-          {projects.map((proj, idx) => {
-            const isActive = idx === activeIndex;
-            return (
-              <button
-                key={proj.id}
-                onClick={() => setActiveIndex(idx)}
-                className={`relative group flex flex-col items-center w-24 md:w-28 transition-all duration-300 ${isActive ? 'opacity-100' : 'opacity-50 hover:opacity-80'}`}
-              >
-                <span className={`text-[10px] md:text-xs mb-2 truncate w-full text-center transition-all duration-300 font-bold tracking-wider ${isActive ? 'text-cyan-300 drop-shadow-[0_0_5px_rgba(34,211,238,0.8)]' : 'text-cyan-800/80 group-hover:text-cyan-500'}`}>
-                  {proj.folderName}
-                </span>
-
-                <div className={`w-full aspect-4/5 border flex items-center justify-center relative overflow-hidden transition-all duration-500 ${isActive ? 'border-cyan-400 bg-cyan-950/40 shadow-[0_0_15px_rgba(34,211,238,0.3)] scale-105' : 'border-slate-700 bg-slate-900/40 scale-95'}`}>
-                  {isActive && <motion.div layoutId="activeGlow" className="absolute inset-0 bg-linear-to-t from-cyan-500/20 to-transparent" />}
-                  <Folder className={`w-8 h-8 md:w-10 md:h-10 transition-colors ${isActive ? 'text-cyan-300' : 'text-slate-500'}`} />
-                  <div className="absolute top-0 left-0 w-full h-0.5 bg-cyan-400/50 shadow-[0_0_8px_rgba(34,211,238,0.8)] animate-[scan_3s_ease-in-out_infinite] opacity-30 hidden md:block"></div>
-                </div>
-              </button>
-            );
-          })}
-        </div>
+      {/* --- DEKORASI LATAR --- */}
+      <div className="hidden md:block absolute inset-0 overflow-hidden pointer-events-none" aria-hidden>
+        {BINARY_COLUMNS.map((col, i) => (
+          <span key={i} className={styles.binary} style={{ right: col.right, animationDuration: `${col.duration}s` }}>
+            {col.text}
+          </span>
+        ))}
+        {GLITCHES.map(({ w, h, delay, ...pos }, i) => (
+          <span key={i} className={styles.glitch} style={{ ...pos, width: w, height: h, animationDelay: `${delay}s` }} />
+        ))}
       </div>
 
-      {/* --- TINGKAT 2: PROGRESS BAR --- */}
-      <div className="w-full flex items-center bg-[#0a1122] border-y border-cyan-900/50 z-10 relative">
-        <div className="px-4 py-1 text-xs md:text-sm font-bold text-cyan-400 border-r border-cyan-900/50 bg-[#060d1a] shadow-[0_0_10px_rgba(34,211,238,0.2)]">
-          {Math.round(progressPercentage)}%
-        </div>
-        <div className="flex-1 h-3 bg-slate-900/80 relative overflow-hidden mx-1">
-          <motion.div 
-            className="absolute top-0 left-0 h-full bg-linear-to-r from-cyan-700 via-cyan-400 to-cyan-200 shadow-[0_0_10px_rgba(34,211,238,0.8)]"
-            initial={{ width: 0 }} animate={{ width: `${progressPercentage}%` }} transition={{ type: "spring", stiffness: 50, damping: 15 }}
-          />
-        </div>
-      </div>
-
-      {/* --- TINGKAT 3: PANEL DETAIL KONTEN --- */}
-      <div className="flex-1 overflow-y-auto p-6 md:p-8 z-10 custom-scrollbar">
-        <AnimatePresence mode="wait">
-          <motion.div
-            key={currentProject.id}
-            initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} transition={{ duration: 0.3 }}
-            className="grid grid-cols-1 lg:grid-cols-2 gap-6 md:gap-8 max-w-5xl mx-auto items-stretch"
-          >
-            {/* Sisi Kiri: Informasi Teknis */}
-            <div className="flex flex-col h-full">
-              <div className="flex flex-wrap gap-3 mb-4">
-                <div className="bg-cyan-500/20 px-4 py-2 border-l-4 border-cyan-400 inline-flex w-fit shadow-[0_0_15px_rgba(34,211,238,0.15)]">
-                  <span className="text-cyan-100 text-xs tracking-widest uppercase font-bold">{currentProject.folderName}</span>
+      {/* --- RAK FOLDER + PROGRESS BAR --- */}
+      <div className="relative shrink-0 pt-4 md:pt-6">
+        {/* bisa digeser: drag mouse, scroll wheel, swipe. scrollbar-nya disembunyiin */}
+        <div
+          ref={shelfRef}
+          onPointerDown={onShelfPointerDown}
+          className="overflow-x-auto overflow-y-hidden overscroll-x-contain cursor-grab active:cursor-grabbing [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        >
+          {/* padding kiri/kanan biar project pertama & terakhir juga bisa pas di garis kursor */}
+          <div className="relative w-max flex items-stretch pl-[50%] pr-[50%] md:pl-[22%] md:pr-[78%]">
+            {categories.map((category, ci) => (
+              <div key={category.name} className={`flex flex-col ${ci > 0 ? 'ml-6 pl-6 border-l border-white/20' : ''}`}>
+                {/* header kategori + garis panjang */}
+                <div className="flex items-center gap-4 h-8 pr-6">
+                  <span className="text-base md:text-xl text-white/90 whitespace-nowrap">{category.name}</span>
+                  <span className="flex-1 min-w-10 h-px bg-white/40" />
                 </div>
 
-                {/* project status */}
-                {currentProject.status && (
-                  <div className={`px-4 py-2 border-l-4 inline-flex w-fit shadow-sm ${
-                    currentProject.status === 'Ongoing' 
-                      ? 'bg-amber-500/20 border-amber-400 text-amber-200 shadow-[0_0_15px_rgba(251,191,36,0.15)]' 
-                      : currentProject.status === 'Finished'
-                      ? 'bg-emerald-500/20 border-emerald-400 text-emerald-200 shadow-[0_0_15px_rgba(52,211,153,0.15)]'
-                      : currentProject.status === 'On Hold'
-                      ?'bg-slate-500/20 border-slate-400 text-slate-300 shadow-[0_0_15px_rgba(148,163,184,0.15)]'
-                      : 'bg-purple-500/20 border-purple-400 text-purple-200 shadow-[0_0_15px_rgba(168,85,247,0.15)]'
-                  }`}>
-                    <span className="text-xs tracking-widest uppercase font-bold">{currentProject.status}</span>
-                  </div>
-                )}
+                <div className="flex items-end gap-1.5 pt-9 pb-3 pr-6">
+                  {category.items.map(({ project: item, index }) => {
+                    const isActive = index === activeIndex;
+                    return (
+                      <Fragment key={item.id}>
+                        {Array.from({ length: FILLERS }, (_, k) => (
+                          <span key={k} className={`${styles.panel} ${styles.filler}`} aria-hidden />
+                        ))}
 
-                {/* --- Badge License --- */}
-                {currentProject.license && (
-                  <div className="bg-slate-500/20 px-4 py-2 border-l-4 border-slate-400 inline-flex w-fit text-slate-200 shadow-[0_0_15px_rgba(100,116,139,0.15)]">
-                    <span className="text-xs tracking-widest uppercase font-bold">{currentProject.license}</span>
-                  </div>
-                )}
-              </div>
-
-              <div className="flex-1 border border-cyan-900/50 bg-[#080f1c] p-6 relative flex flex-col">
-                <div className="absolute top-0 left-0 w-2 h-2 border-t-2 border-l-2 border-cyan-500"></div>
-                <div className="absolute bottom-0 right-0 w-2 h-2 border-b-2 border-r-2 border-cyan-500"></div>
-
-                <div className="flex items-center gap-2 text-cyan-500/80 mb-2">
-                  <TerminalSquare className="w-4 h-4" />
-                  <span className="text-[10px] uppercase tracking-widest">{currentProject.date}</span>
-                </div>
-                
-                <div className="flex items-center gap-3 mb-4">
-                  <h2 className="text-xl md:text-2xl text-cyan-50 font-bold tracking-wide drop-shadow-[0_0_5px_rgba(34,211,238,0.3)]">
-                    {currentProject.title}
-                  </h2>
-                  {currentProject.liveUrl && (
-                    <a href={currentProject.liveUrl} target="_blank" rel="noopener noreferrer" title="Buka Live Demo" className="p-1.5 rounded-md bg-cyan-900/40 border border-cyan-700/50 hover:bg-cyan-600/50 hover:border-cyan-400 text-cyan-400 hover:text-cyan-100 transition-all group">
-                      <ExternalLink className="w-4 h-4 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 transition-transform" />
-                    </a>
-                  )}
-                </div>
-                
-                <p className="text-xs md:text-sm text-cyan-200/70 leading-relaxed mb-6">
-                  {currentProject.description}
-                </p>
-
-                {currentProject.features && currentProject.features.length > 0 && (
-                  <div className="mb-6">
-                    <div className="flex items-center gap-2 text-[10px] text-indigo-400 uppercase tracking-[0.2em] mb-2 font-bold opacity-80">
-                      <ShieldCheck className="w-3 h-3" />
-                      Core Specifications
-                    </div>
-                    <div className="flex flex-wrap gap-2">
-                      {currentProject.features.map((feat) => (
-                        <span 
-                          key={feat} 
-                          className="text-[9px] px-2 py-0.5 border border-indigo-500/30 bg-indigo-500/5 text-indigo-200/80 rounded-sm italic shadow-[inset_0_0_5px_rgba(99,102,241,0.1)]"
+                        <button
+                          ref={(el) => { groupRefs.current[index] = el; }}
+                          onClick={() => onGroupClick(index)}
+                          aria-label={item.title}
+                          aria-pressed={isActive}
+                          className={`${styles.group} ${isActive ? styles.active : ''} relative isolate flex items-end gap-1.5 px-1 focus:outline-none focus-visible:ring-1 focus-visible:ring-white/70`}
                         >
-                          {feat}
-                        </span>
-                      ))}
-                    </div>
-                  </div>
-                )}
+                          {/* label nama project di atas kelompok panel */}
+                          <span
+                            className={`absolute bottom-full mb-2 left-1/2 -translate-x-1/2 whitespace-nowrap px-2 py-0.5 text-[11px] md:text-xs transition ${
+                              isActive ? 'bg-[#46588f]/90 text-white' : 'text-white/80'
+                            }`}
+                          >
+                            {shortTitle(item.title)}
+                            {isActive && (
+                              <span className="absolute left-1/2 top-full -translate-x-1/2 border-x-4 border-x-transparent border-t-[5px] border-t-white" />
+                            )}
+                          </span>
 
-                <div className="flex flex-wrap gap-2 mb-6">
-                  {currentProject.tech.map((t) => (
-                    <span key={t} className="text-[10px] px-2 py-1 bg-cyan-950/50 border border-cyan-800 text-cyan-300 rounded-sm">
-                      {t}
-                    </span>
+                          {[0, 1, 2, 3].map((k) => (
+                            <span key={k} className={`${styles.panel} ${styles.groupPanel} ${k === 1 ? styles.tab : ''}`} />
+                          ))}
+
+                          {isActive && (
+                            <>
+                              <span className="absolute -inset-6 -z-10 bg-[radial-gradient(circle,rgba(125,211,252,0.35),transparent_65%)] pointer-events-none" />
+                              <Folder className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-8 h-8 md:w-10 md:h-10 fill-white text-white drop-shadow-[0_0_10px_rgba(125,211,252,0.9)] pointer-events-none" />
+                              {SPARKS.map((spark, s) => (
+                                <span key={s} className={styles.spark} style={{ left: spark.left, bottom: '20%', animationDelay: `${spark.delay}s` }} />
+                              ))}
+                            </>
+                          )}
+                        </button>
+                      </Fragment>
+                    );
+                  })}
+                  {Array.from({ length: FILLERS }, (_, k) => (
+                    <span key={k} className={`${styles.panel} ${styles.filler}`} aria-hidden />
                   ))}
                 </div>
-
-                {currentProject.github ? (
-                  <a href={currentProject.github} target="_blank" rel="noopener noreferrer" className="mt-auto inline-flex items-center justify-center gap-2 px-6 py-2.5 bg-cyan-900/30 hover:bg-cyan-600/30 border border-cyan-600 hover:border-cyan-300 text-cyan-100 transition-all duration-300 group w-fit">
-                    <GithubIcon />
-                    <span className="text-xs tracking-wider uppercase">Go to Repositori</span>
-                    <ExternalLink className="w-3 h-3 opacity-50 group-hover:opacity-100 group-hover:translate-x-1 transition-all" />
-                  </a>
-                ) : (
-                  <div className="mt-auto inline-flex items-center justify-center gap-2 px-6 py-2.5 bg-red-950/30 border border-red-800 text-red-400 opacity-80 cursor-not-allowed w-fit shadow-[0_0_10px_rgba(220,38,38,0.2)]">
-                    <GithubIcon />
-                    <span className="text-xs tracking-wider uppercase">Repository Unavailable [!]</span>
-                  </div>
-                )}
               </div>
-            </div>
+            ))}
+          </div>
+        </div>
 
-            {/* Sisi Kanan: Visual Data / Gambar */}
-            <div className="flex flex-col h-full">
-              <div className={`flex items-center gap-2 mb-4 transition-colors duration-300 ${hasImages ? 'opacity-70' : ''}`}>
-                <div className={`w-1.5 h-1.5 rounded-full animate-pulse ${hasImages ? 'bg-cyan-400 shadow-[0_0_8px_rgba(34,211,238,0.8)]' : 'bg-red-500 shadow-[0_0_8px_rgba(239,68,68,0.8)]'}`}></div>
-                <span className={`text-[10px] tracking-widest uppercase ${hasImages ? 'text-cyan-400' : 'text-red-400 font-bold'}`}>
-                  {hasImages ? 'Visual System' : 'Visual System Error'}
-                </span>
-                
-                {/* Indikator Hitungan Gambar */}
-                {hasImages && currentProject.images.length > 1 && (
-                  <span className="ml-auto text-[10px] text-cyan-500/70 tracking-widest font-mono">
-                    IMG [{currentImageIndex + 1}/{currentProject.images.length}]
-                  </span>
-                )}
-              </div>
+        {/* progress bar: persen di kiri, sisanya garis diagonal */}
+        <div className="relative flex h-7 md:h-8 border-y border-white/40 bg-[#070b1d]/50">
+          <div className="w-16 md:w-20 shrink-0 flex items-center justify-center bg-[#070b1d] text-lg md:text-2xl font-semibold">
+            {percent}%
+          </div>
+          <div className={`relative flex-1 ${styles.hatch}`}>
+            <div className="absolute inset-y-0 left-0 bg-[#c7d6ff]/70 transition-[width] duration-500" style={{ width: `${percent}%` }} />
+          </div>
+        </div>
 
-              <div className={`w-full flex-1 min-h-62.5 bg-[#030712] border transition-colors duration-300 p-2 relative flex items-center justify-center group overflow-hidden ${hasImages ? 'border-cyan-800/60' : 'border-red-900 shadow-[0_0_20px_rgba(185,28,28,0.15)]'}`}>
-                
-                {/* Frame Sudut */}
-                <div className={`absolute top-2 left-2 w-4 h-4 border-t border-l opacity-50 ${hasImages ? 'border-cyan-400' : 'border-red-500'}`}></div>
-                <div className={`absolute top-2 right-2 w-4 h-4 border-t border-r opacity-50 ${hasImages ? 'border-cyan-400' : 'border-red-500'}`}></div>
-                <div className={`absolute bottom-2 left-2 w-4 h-4 border-b border-l opacity-50 ${hasImages ? 'border-cyan-400' : 'border-red-500'}`}></div>
-                <div className={`absolute bottom-2 right-2 w-4 h-4 border-b border-r opacity-50 ${hasImages ? 'border-cyan-400' : 'border-red-500'}`}></div>
-
-                <div className={`w-full h-full border relative overflow-hidden transition-colors duration-300 flex items-center justify-center p-4 ${hasImages ? 'border-cyan-900/40 bg-cyan-950/40' : 'border-red-950/60 bg-red-950/20'}`}>
-                  
-                  {hasImages ? (
-                    <>
-                      <AnimatePresence mode="wait">
-                        <motion.img 
-                          key={currentImageIndex}
-                          initial={{ opacity: 0, scale: 0.98 }}
-                          animate={{ opacity: 1, scale: 1 }}
-                          exit={{ opacity: 0, scale: 1.02 }}
-                          transition={{ duration: 0.3 }}
-                          src={activeImage} 
-                          alt={`${currentProject.title} visual ${currentImageIndex + 1}`} 
-                          className="absolute inset-0 w-full h-full p-2 md:p-6 object-contain opacity-80 group-hover:opacity-100 transition-opacity duration-500 z-10"
-                        />
-                      </AnimatePresence>
-                      
-                      {/* Kontrol Navigasi Carousel */}
-                      {currentProject.images.length > 1 && (
-                        <>
-                          <button onClick={prevImage} className="absolute left-2 top-1/2 -translate-y-1/2 z-20 p-2 bg-[#050b16]/80 border border-cyan-800/50 text-cyan-500 hover:text-cyan-200 hover:bg-cyan-900/50 transition-all backdrop-blur-sm group/nav">
-                            <ChevronLeft className="w-5 h-5 group-hover/nav:-translate-x-0.5 transition-transform" />
-                          </button>
-                          <button onClick={nextImage} className="absolute right-2 top-1/2 -translate-y-1/2 z-20 p-2 bg-[#050b16]/80 border border-cyan-800/50 text-cyan-500 hover:text-cyan-200 hover:bg-cyan-900/50 transition-all backdrop-blur-sm group/nav">
-                            <ChevronRight className="w-5 h-5 group-hover/nav:translate-x-0.5 transition-transform" />
-                          </button>
-                          
-                          {/* Titik Navigasi */}
-                          <div className="absolute bottom-3 left-1/2 -translate-x-1/2 flex gap-2 z-20 p-1.5 bg-[#030712]/80 backdrop-blur-md rounded-full border border-cyan-900/30">
-                            {currentProject.images.map((_, idx) => (
-                              <div key={idx} className={`h-1.5 transition-all duration-300 rounded-full ${idx === currentImageIndex ? 'w-4 bg-cyan-400 shadow-[0_0_5px_rgba(34,211,238,0.8)]' : 'w-1.5 bg-cyan-900'}`} />
-                            ))}
-                          </div>
-                        </>
-                      )}
-                    </>
-                  ) : (
-                    <motion.div
-                      initial={{ opacity: 0 }} animate={{ opacity: [0, 1, 0.5, 1] }} transition={{ duration: 0.5, times: [0, 0.2, 0.4, 1] }}
-                      className="flex flex-col items-center gap-3 z-10 text-center"
-                    >
-                      <TerminalSquare className="w-8 h-8 text-red-600 opacity-80" />
-                      <span className="text-red-500 text-sm md:text-base tracking-[0.2em] uppercase font-black z-0 drop-shadow-[0_0_8px_rgba(239,68,68,0.7)]">
-                        SIGNAL NOT FOUND [!]
-                      </span>
-                      <span className="text-red-800 text-[9px] uppercase tracking-widest mt-1">Amphoreus Visual Sensor not responding.</span>
-                    </motion.div>
-                  )}
-
-                  {/* Efek Garis Scan Monitor */}
-                  <div className={`absolute inset-0 bg-[linear-gradient(transparent_50%,rgba(0,0,0,0.25)_50%)] bg-size-[100%_4px] pointer-events-none z-30 ${hasImages ? 'opacity-40' : 'opacity-60'}`}></div>
-                </div>
-              </div>
-            </div>
-          </motion.div>
-        </AnimatePresence>
+        {/* garis kursor dari bawah project aktif nembus progress bar, + segitiga di bawahnya */}
+        <div className="absolute left-1/2 md:left-[22%] top-42 md:top-48 bottom-0 w-px bg-white/80 pointer-events-none" />
+        <div className="absolute left-1/2 md:left-[22%] top-full mt-0.5 -translate-x-1/2 border-x-[7px] border-x-transparent border-b-[9px] border-b-white pointer-events-none" />
       </div>
+
+      {/* --- PANEL BAWAH: tree kiri + detail kanan --- */}
+      <div className="relative flex-1 min-h-0 grid grid-cols-1 md:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] gap-3 md:gap-4 p-3 md:p-5 pt-6 md:pt-7">
+        <nav className="flex flex-col min-h-0 p-3 md:p-4 border border-white/25 bg-[#141c45]/35 backdrop-blur-sm" aria-label="Project sections">
+          <div className="px-4 py-2 bg-[#6db8ff] text-[#0a1430] text-sm md:text-base font-semibold truncate">
+            {project.title}
+          </div>
+          <div className="ml-4 mt-2 pl-3 border-l-2 border-white/35 flex flex-col gap-0.5">
+            {sections.map((id) => (
+              <button
+                key={id}
+                onClick={() => setSection(id)}
+                className={`text-left px-2 py-1.5 text-sm transition ${
+                  id === section ? 'bg-white/10 text-white font-semibold' : 'text-white/70 hover:text-white'
+                }`}
+              >
+                {SECTION_LABEL[id]}
+              </button>
+            ))}
+          </div>
+
+          <div className="mt-auto pt-4 flex justify-between text-xs uppercase tracking-wider">
+            <button
+              onClick={() => goTo(activeIndex - 1)}
+              disabled={activeIndex === 0}
+              className="flex items-center gap-1 px-2 py-1 text-white/80 hover:text-white disabled:opacity-30 transition"
+            >
+              <ChevronLeft className="w-4 h-4" /> Previous
+            </button>
+            <button
+              onClick={() => goTo(activeIndex + 1)}
+              disabled={activeIndex === projects.length - 1}
+              className="flex items-center gap-1 px-2 py-1 text-white/80 hover:text-white disabled:opacity-30 transition"
+            >
+              Next <ChevronRight className="w-4 h-4" />
+            </button>
+          </div>
+        </nav>
+
+        <section className="flex flex-col min-h-70 md:min-h-0 p-3 md:p-4 border border-white/25 bg-[#141c45]/35 backdrop-blur-sm">
+          <div className="flex items-center gap-2 text-base md:text-lg">
+            <CirclePlus className="w-4 h-4 text-white/70" />
+            <span>{SECTION_LABEL[section]}</span>
+            <span className="flex-1 h-px ml-2 bg-white/40" />
+          </div>
+          {/* gallery dapet seluruh kotak (tanpa padding & scroll), bagian lain pake padding biasa */}
+          <div
+            className={`relative mt-3 flex-1 min-h-0 border border-white/20 bg-[#0b1233]/45 ${styles.scan} ${
+              section === 'gallery' ? 'overflow-hidden p-1' : 'overflow-y-auto p-4'
+            }`}
+          >
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={`${project.id}-${section}`}
+                initial={{ opacity: 0, y: 6 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.2 }}
+                className="h-full"
+              >
+                <SectionContent
+                  project={project}
+                  section={section}
+                  imageIndex={imageIndex}
+                  onImageChange={setImageIndex}
+                  onOpenViewer={() => setIsViewerOpen(true)}
+                />
+              </motion.div>
+            </AnimatePresence>
+          </div>
+        </section>
+      </div>
+
+      <AnimatePresence>
+        {isViewerOpen && project.images.length > 0 && (
+          <ImageViewer
+            title={shortTitle(project.title)}
+            images={project.images}
+            index={imageIndex}
+            onChange={setImageIndex}
+            onClose={closeViewer}
+          />
+        )}
+      </AnimatePresence>
     </div>
   );
 }

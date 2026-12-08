@@ -11,7 +11,7 @@ Versi: web asli = tag `v1.0.0` / branch `v1` (dikunci). Hasil enhancement ini ma
 | 0 | Fondasi: `npm install`, benerin bug kecil (lihat "Temuan") | ✅ selesai |
 | 1 | Loader montase multibahasa (ref: bagian "Loader" di hsr-reference) | ✅ selesai |
 | 2 | Bingkai monitor + chrome jendela (app penuh di dalam bingkai, breadcrumb, tombol ↩) + restyle desktop | ✅ selesai |
-| 3 | Projects → gaya δ-me13 (rak folder timeline, progress bar hatch, tree + panel detail) | ⏳ belum mulai |
+| 3 | Projects → gaya δ-me13 (rak folder timeline, progress bar hatch, tree + panel detail) | ✅ selesai |
 | 4 | Profile → "Penulis Penciptaan" (bikin ornamen buku di sini, dipakai ulang di tahap 5) | ⏳ belum mulai |
 | 5 | Chronicles → tab Romawi, Daftar Isi, halaman cerita | ⏳ belum mulai |
 | 6 | Resume → Mem.exe (dialog Continue / Recap / Switch) | ⏳ belum mulai |
@@ -51,12 +51,12 @@ Konten:
 - `data/projects.ts` (Columbina, proj-10): deskripsi bilang unit test dan Docker belum ada, tapi daftar `features` menyantumkan keduanya. Tanyakan pemilik mana yang benar.
 - `components/ProfileApp.tsx`: bio masih menyebut "Golang, PowerBI, and Next.js", padahal stack utama sekarang C#/.NET. Tanyakan pemilik.
 - `data/song.ts` + `public/audio/shatter-the-gods-rown.mp3`: typo nama file ("crown").
-- `components/ProjectsApp.tsx`: teks "Go to Repositori".
+- ✅ (tahap 3) `components/ProjectsApp.tsx`: teks "Go to Repositori" sekarang "Open Repository".
 - `components/ExperienceApp.tsx`: tombol kiri berlabel NEXT tapi memanggil `handlePrev` (urutannya dari terbaru). Dibenerin di tahap 5.
 
 Lint: kondisi awal v1 ada 13 error dan 8 warning, tapi `next build` tetap lolos. Dirapikan waktu tahap yang menyentuh file-nya, jangan sekaligus:
 - `react/no-unescaped-entities` (`'` dan `"` di teks JSX): ProfileApp, ResumeApp, dll.
-- `react-hooks/set-state-in-effect`: ProjectsApp (reset index gambar). Yang di MusicPlayer (portal node) ✅ udah beres di tahap 2: wadah video sekarang dikirim dari page lewat callback ref.
+- `react-hooks/set-state-in-effect`: ✅ ProjectsApp beres di tahap 3 (reset index gambar sekarang terjadi di `goTo`, bukan di effect). Yang di MusicPlayer (portal node) ✅ udah beres di tahap 2: wadah video sekarang dikirim dari page lewat callback ref.
 - `react-hooks/exhaustive-deps` di MusicPlayer: sengaja dibiarkan. Kalau `isPlaying` dimasukkan ke deps, audio bakal di-load ulang tiap play/pause. Perbaikan yang bener butuh refactor alur audio, jadi dikerjakan terpisah kalau pemilik minta.
 - `@next/next/no-img-element`: lihat bagian Performa.
 

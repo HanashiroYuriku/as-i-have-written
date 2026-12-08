@@ -1,0 +1,111 @@
+/* --- latar: navy gelap di atas ke biru-lavender di bawah --- */
+.root {
+  background: linear-gradient(#070b1d 0%, #121a40 40%, #3a4793 75%, #6f7bc9 100%);
+}
+
+/* kolom digit biner yang jatuh pelan di pojok kanan atas */
+.binary {
+  position: absolute;
+  top: -40%;
+  font: 600 11px/1.15 var(--font-jetbrains-mono), ui-monospace, monospace;
+  color: rgba(120, 200, 255, 0.35);
+  white-space: pre;
+  animation: rain linear infinite;
+  pointer-events: none;
+}
+@keyframes rain {
+  to { transform: translateY(60%); }
+}
+
+/* kotak glitch biru yang nyala-mati */
+.glitch {
+  position: absolute;
+  background: rgba(70, 110, 255, 0.55);
+  opacity: 0;
+  animation: glitchBlink 5s steps(1) infinite;
+  pointer-events: none;
+}
+@keyframes glitchBlink {
+  0%, 100% { opacity: 0; }
+  12%, 30% { opacity: 0.7; }
+  31%, 64% { opacity: 0; }
+  65%, 72% { opacity: 0.4; }
+}
+
+/* --- rak: panel kaca tipis yang berdiri miring --- */
+.panel {
+  position: relative;
+  flex-shrink: 0;
+  width: 18px;
+  height: 84px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: linear-gradient(rgba(60, 80, 160, 0.3), rgba(20, 30, 70, 0.45));
+  transform: perspective(500px) rotateY(-32deg);
+  transform-origin: left center;
+  transition: transform 0.35s ease, box-shadow 0.35s ease, background 0.35s ease, border-color 0.35s ease, margin 0.35s ease;
+}
+@media (min-width: 768px) {
+  .panel { width: 22px; height: 100px; }
+}
+.filler { opacity: 0.5; }
+
+/* panel milik sebuah project: lebih terang */
+.groupPanel {
+  border-color: rgba(255, 255, 255, 0.75);
+  background: linear-gradient(rgba(120, 150, 255, 0.32), rgba(40, 60, 140, 0.5));
+}
+/* tab folder kecil di panel tengah */
+.tab::after {
+  content: '';
+  position: absolute;
+  top: 44%;
+  left: -2px;
+  right: -2px;
+  height: 11px;
+  background: #e8ecff;
+}
+
+.group:hover .groupPanel { border-color: #fff; }
+
+/* project aktif: panel mekar ke depan + glow cyan */
+.active .groupPanel {
+  margin: 0 3px;
+  border-color: #fff;
+  background: linear-gradient(rgba(170, 225, 255, 0.55), rgba(60, 120, 220, 0.45));
+  box-shadow: 0 0 18px rgba(125, 211, 252, 0.75);
+  transform: perspective(500px) rotateY(-14deg) scale(1.14);
+}
+.active .tab::after { opacity: 0; }
+
+/* titik-titik cahaya yang naik di sekitar project aktif */
+.spark {
+  position: absolute;
+  width: 3px;
+  height: 3px;
+  border-radius: 9999px;
+  background: #e0f7ff;
+  box-shadow: 0 0 6px #7dd3fc;
+  animation: sparkRise 1.8s ease-out infinite;
+  pointer-events: none;
+}
+@keyframes sparkRise {
+  from { transform: translateY(0); opacity: 0; }
+  20% { opacity: 1; }
+  to { transform: translateY(-40px); opacity: 0; }
+}
+
+/* --- progress bar: sisa yang belum terisi pake garis diagonal --- */
+.hatch {
+  background: repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.16) 0 6px, transparent 6px 12px);
+}
+
+/* scanline tipis buat kotak konten */
+.scan {
+  background: repeating-linear-gradient(transparent 0 3px, rgba(255, 255, 255, 0.035) 3px 4px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .binary, .glitch, .spark { animation: none; }
+  .spark { display: none; }
+  .panel { transition: none; }
+}
