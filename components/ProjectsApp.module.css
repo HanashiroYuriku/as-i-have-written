@@ -99,13 +99,55 @@
   background: repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.16) 0 6px, transparent 6px 12px);
 }
 
+/* --- mode "error": progress udah deket ujung, sekelilingnya ikut merah --- */
+.binary, .glitch { transition: color 0.5s ease, background-color 0.5s ease; }
+.error .binary { color: rgba(255, 95, 115, 0.4); }
+.error .glitch { background: rgba(255, 60, 85, 0.55); }
+.error .active .groupPanel {
+  background: linear-gradient(rgba(255, 170, 180, 0.55), rgba(200, 50, 75, 0.45));
+  box-shadow: 0 0 18px rgba(255, 80, 100, 0.75);
+}
+.error .spark { background: #ffe0e4; box-shadow: 0 0 6px #ff5a6a; }
+.error .hatch {
+  background: repeating-linear-gradient(135deg, rgba(255, 90, 110, 0.22) 0 6px, transparent 6px 12px);
+}
+
+/* kedip glitch merah selama mode error: pelan dan tipis biar gak ganggu baca.
+   satu siklus 7 detik: kedip ganda pendek di awal (jadi pas masuk mode error langsung kerasa) + satu kedip di tengah */
+.errorFlash {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  pointer-events: none;
+  background: rgba(255, 40, 70, 0.14);
+  mix-blend-mode: screen;
+  opacity: 0;
+  animation: errorFlash 7s steps(1) infinite;
+}
+@keyframes errorFlash {
+  0% { opacity: 0.7; transform: translateX(-3px); }
+  2% { opacity: 0; transform: none; }
+  3.5% { opacity: 0.45; transform: translateX(2px); }
+  5%, 54% { opacity: 0; transform: none; }
+  55% { opacity: 0.4; transform: translateX(-2px); }
+  56.5%, 100% { opacity: 0; transform: none; }
+}
+
+/* label [ERROR] di bawah kotak persen, kedip pelan */
+.errorTag { animation: errorBlink 1.6s steps(1) infinite; }
+@keyframes errorBlink {
+  0%, 60% { opacity: 1; }
+  61%, 100% { opacity: 0.25; }
+}
+
 /* scanline tipis buat kotak konten */
 .scan {
   background: repeating-linear-gradient(transparent 0 3px, rgba(255, 255, 255, 0.035) 3px 4px);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .binary, .glitch, .spark { animation: none; }
+  .binary, .glitch, .spark, .errorTag { animation: none; }
+  .errorFlash { display: none; }
   .spark { display: none; }
   .panel { transition: none; }
 }

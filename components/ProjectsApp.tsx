@@ -75,6 +75,20 @@ const SPARKS = [
 
 const shortTitle = (title: string) => title.split(' [')[0];
 
+// warna isi progress bar: abu di awal, biru sekitar 25% (ditahan sampe 65%), terus geser ke merah error di 100%
+// dicampur pake oklch biar biru ke merahnya lewat ungu-magenta, bukan warna lumpur
+const BAR_GREY = '#8f97ad';
+const BAR_BLUE = '#6db8ff';
+const BAR_RED = '#ff4d5e';
+const barColor = (percent: number) => {
+  if (percent <= 25) return `color-mix(in oklch, ${BAR_BLUE} ${(percent / 25) * 100}%, ${BAR_GREY})`;
+  if (percent <= 65) return BAR_BLUE;
+  return `color-mix(in oklch, ${BAR_RED} ${((percent - 65) / 35) * 100}%, ${BAR_BLUE})`;
+};
+
+// mulai persen segini sekelilingnya ikut jadi merah "error"
+const ERROR_FROM = 85;
+
 function sectionsFor(project: Project): SectionId[] {
   const list: SectionId[] = ['overview'];
   if (project.features?.length) list.push('specs');
@@ -229,6 +243,7 @@ export default function ProjectsApp() {
   const project = projects[activeIndex];
   const sections = sectionsFor(project);
   const percent = projects.length > 1 ? Math.round((activeIndex / (projects.length - 1)) * 100) : 100;
+  const isError = percent >= ERROR_FROM;
 
   // ganti project = balik ke Overview + gambar pertama (direset di sini, bukan di effect)
   const goTo = useCallback((index: number) => {
@@ -356,7 +371,7 @@ export default function ProjectsApp() {
   }, [activeIndex, goTo]);
 
   return (
-    <div className={`${styles.root} relative min-h-full md:h-full flex flex-col overflow-hidden text-white font-mono`}>
+    <div className={`${styles.root} ${isError ? styles.error : ''} relative min-h-full md:h-full flex flex-col overflow-hidden text-white font-mono`}>
 
       {/* --- DEKORASI LATAR --- */}
       <div className="hidden md:block absolute inset-0 overflow-hidden pointer-events-none" aria-hidden>
@@ -369,6 +384,14 @@ export default function ProjectsApp() {
           <span key={i} className={styles.glitch} style={{ ...pos, width: w, height: h, animationDelay: `${delay}s` }} />
         ))}
       </div>
+
+      {/* lapisan merah "error" di belakang konten, nyala pelan pas udah deket ujung */}
+      <div
+        className={`absolute inset-0 pointer-events-none transition-opacity duration-700 bg-[radial-gradient(ellipse_at_top,rgba(255,60,80,0.3),transparent_70%)] ${isError ? 'opacity-100' : 'opacity-0'}`}
+        aria-hidden
+      />
+      {/* kedip glitch merah pelan selama mode error (di-mount ulang tiap masuk mode error, jadi kedip pertamanya langsung jalan) */}
+      {isError && <div className={styles.errorFlash} aria-hidden />}
 
       {/* --- RAK FOLDER + PROGRESS BAR --- */}
       <div className="relative shrink-0 pt-4 md:pt-6">
@@ -407,7 +430,7 @@ export default function ProjectsApp() {
                           {/* label nama project di atas kelompok panel */}
                           <span
                             className={`absolute bottom-full mb-2 left-1/2 -translate-x-1/2 whitespace-nowrap px-2 py-0.5 text-[11px] md:text-xs transition ${
-                              isActive ? 'bg-[#46588f]/90 text-white' : 'text-white/80'
+                              isActive ? `${isError ? 'bg-[#9a2c3f]/90' : 'bg-[#46588f]/90'} text-white` : 'text-white/80'
                             }`}
                           >
                             {shortTitle(item.title)}
@@ -422,8 +445,8 @@ export default function ProjectsApp() {
 
                           {isActive && (
                             <>
-                              <span className="absolute -inset-6 -z-10 bg-[radial-gradient(circle,rgba(125,211,252,0.35),transparent_65%)] pointer-events-none" />
-                              <Folder className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-8 h-8 md:w-10 md:h-10 fill-white text-white drop-shadow-[0_0_10px_rgba(125,211,252,0.9)] pointer-events-none" />
+                              <span className={`absolute -inset-6 -z-10 ${isError ? 'bg-[radial-gradient(circle,rgba(255,80,100,0.4),transparent_65%)]' : 'bg-[radial-gradient(circle,rgba(125,211,252,0.35),transparent_65%)]'} pointer-events-none`} />
+                              <Folder className={`absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-8 h-8 md:w-10 md:h-10 fill-white text-white ${isError ? 'drop-shadow-[0_0_10px_rgba(255,80,100,0.95)]' : 'drop-shadow-[0_0_10px_rgba(125,211,252,0.9)]'} pointer-events-none`} />
                               {SPARKS.map((spark, s) => (
                                 <span key={s} className={styles.spark} style={{ left: spark.left, bottom: '20%', animationDelay: `${spark.delay}s` }} />
                               ))}
@@ -442,26 +465,30 @@ export default function ProjectsApp() {
           </div>
         </div>
 
-        {/* progress bar: persen di kiri, sisanya garis diagonal */}
-        <div className="relative flex h-7 md:h-8 border-y border-white/40 bg-[#070b1d]/50">
-          <div className="w-16 md:w-20 shrink-0 flex items-center justify-center bg-[#070b1d] text-lg md:text-2xl font-semibold">
+        {/* progress bar: persen di kiri, sisanya garis diagonal. warna isinya abu -> biru -> merah error */}
+        <div className={`relative flex h-7 md:h-8 border-y transition-colors duration-500 bg-[#070b1d]/50 ${isError ? 'border-[#ff6b7a]/70' : 'border-white/40'}`}>
+          <div className={`relative w-16 md:w-20 shrink-0 flex items-center justify-center bg-[#070b1d] text-lg md:text-2xl font-semibold transition-colors duration-500 ${isError ? 'text-[#ff6b7a]' : ''}`}>
             {percent}%
+            {/* label [ERROR] kedip pelan di bawah kotak persen pas udah mentok 100% */}
+            {percent === 100 && (
+              <span className={`${styles.errorTag} absolute left-0 top-full mt-1.5 px-1 text-[10px] md:text-[11px] font-bold tracking-widest text-[#ff6b7a]`}>[ERROR]</span>
+            )}
           </div>
           <div className={`relative flex-1 ${styles.hatch}`}>
-            <div className="absolute inset-y-0 left-0 bg-[#c7d6ff]/70 transition-[width] duration-500" style={{ width: `${percent}%` }} />
+            <div className="absolute inset-y-0 left-0 opacity-80 transition-[width,background-color] duration-500" style={{ width: `${percent}%`, backgroundColor: barColor(percent) }} />
           </div>
         </div>
 
         {/* garis kursor dari bawah project aktif nembus progress bar, + segitiga di bawahnya */}
-        <div className="absolute left-1/2 md:left-[22%] top-42 md:top-48 bottom-0 w-px bg-white/80 pointer-events-none" />
-        <div className="absolute left-1/2 md:left-[22%] top-full mt-0.5 -translate-x-1/2 border-x-[7px] border-x-transparent border-b-[9px] border-b-white pointer-events-none" />
+        <div className={`absolute left-1/2 md:left-[22%] top-42 md:top-48 bottom-0 w-px transition-colors duration-500 ${isError ? 'bg-[#ff6b7a]' : 'bg-white/80'} pointer-events-none`} />
+        <div className={`absolute left-1/2 md:left-[22%] top-full mt-0.5 -translate-x-1/2 border-x-[7px] border-x-transparent border-b-[9px] ${isError ? 'border-b-[#ff6b7a]' : 'border-b-white'} pointer-events-none`} />
       </div>
 
       {/* --- PANEL BAWAH: tree kiri + detail kanan --- */}
       <div className="relative flex-1 min-h-0 grid grid-cols-1 md:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] gap-3 md:gap-4 p-3 md:p-5 pt-6 md:pt-7">
         <nav className="flex flex-col min-h-0 p-3 md:p-4 border border-white/25 bg-[#141c45]/35 backdrop-blur-sm" aria-label="Project sections">
           {/* judul ditengahin vertikal: tinggi tetap + teks dipangkas ke tinggi huruf (text-box), py-1 biar ekor huruf y/p nggak kepotong truncate */}
-          <div className="flex items-center h-10 md:h-11 px-4 bg-[#6db8ff] text-[#0a1430] text-sm md:text-base font-semibold">
+          <div className={`flex items-center h-10 md:h-11 px-4 text-sm md:text-base font-semibold transition-colors duration-500 ${isError ? 'bg-[#ff5a6a] text-[#2a0710]' : 'bg-[#6db8ff] text-[#0a1430]'}`}>
             <span className="block min-w-0 truncate py-1 [text-box:trim-both_cap_alphabetic]">{project.title}</span>
           </div>
           <div className="ml-4 mt-2 pl-3 border-l-2 border-white/35 flex flex-col gap-0.5">
