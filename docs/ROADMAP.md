@@ -12,7 +12,7 @@ Versi: web asli = tag `v1.0.0` / branch `v1` (dikunci). Hasil enhancement ini ma
 | 1 | Loader montase multibahasa (ref: bagian "Loader" di hsr-reference) | ✅ selesai |
 | 2 | Bingkai monitor + chrome jendela (app penuh di dalam bingkai, breadcrumb, tombol ↩) + restyle desktop | ✅ selesai |
 | 3 | Projects → gaya δ-me13 (rak folder timeline, progress bar hatch, tree + panel detail) | ✅ selesai |
-| 4 | Profile → "Penulis Penciptaan" (bikin ornamen buku di sini, dipakai ulang di tahap 5) | ⏳ belum mulai |
+| 4 | Profile → "Penulis Penciptaan" (bikin ornamen buku di sini, dipakai ulang di tahap 5) | ✅ selesai |
 | 5 | Chronicles → tab Romawi, Daftar Isi, halaman cerita | ⏳ belum mulai |
 | 6 | Resume → Mem.exe (dialog Continue / Recap / Switch) | ⏳ belum mulai |
 | 7 | Contact (Kotak Pesan) + Display → gaya panel kaca | ⏳ belum mulai |
@@ -41,6 +41,11 @@ Pilihan default di tahap 2 (diambil agent, belum dikonfirmasi pemilik, gampang d
 - Tagline "A Story about Tomorrow, dedicated to you." dan kutipan epilog tetap ada di dalam layar.
 - Di HP: bingkai lebih tipis, tombol bulat dan UID disembunyikan, separuh kelopak dimatikan.
 
+Pilihan default di tahap 4 (diambil agent, belum dikonfirmasi pemilik):
+- Kartu foto ikut gaya kartu tarot referensi (bingkai garis runcing, tepi hologram, gradasi terakota, pilar garis). Atas permintaan pemilik, pita nama dan busur medali di atas kepala dihapus.
+- Viewer gambar fullscreen dipisah ke `components/ImageViewer.tsx` biar bisa dipake ulang (sekarang cuma Projects; zoom foto di Profile dihapus atas permintaan pemilik).
+- Ornamen buku (`BookSpread`, `BookPillar`, `BookCloud`) ada di `components/BookSpread.tsx`, disiapin buat dipake ulang di tahap 5.
+
 ## Temuan di kode
 
 Bug:
@@ -55,7 +60,7 @@ Konten:
 - `components/ExperienceApp.tsx`: tombol kiri berlabel NEXT tapi memanggil `handlePrev` (urutannya dari terbaru). Dibenerin di tahap 5.
 
 Lint: kondisi awal v1 ada 13 error dan 8 warning, tapi `next build` tetap lolos. Dirapikan waktu tahap yang menyentuh file-nya, jangan sekaligus:
-- `react/no-unescaped-entities` (`'` dan `"` di teks JSX): ProfileApp, ResumeApp, dll.
+- `react/no-unescaped-entities` (`'` dan `"` di teks JSX): ✅ ProfileApp beres di tahap 4. Sisa: ResumeApp, dll.
 - `react-hooks/set-state-in-effect`: ✅ ProjectsApp beres di tahap 3 (reset index gambar sekarang terjadi di `goTo`, bukan di effect). Yang di MusicPlayer (portal node) ✅ udah beres di tahap 2: wadah video sekarang dikirim dari page lewat callback ref.
 - `react-hooks/exhaustive-deps` di MusicPlayer: sengaja dibiarkan. Kalau `isPlaying` dimasukkan ke deps, audio bakal di-load ulang tiap play/pause. Perbaikan yang bener butuh refactor alur audio, jadi dikerjakan terpisah kalau pemilik minta.
 - `@next/next/no-img-element`: lihat bagian Performa.
