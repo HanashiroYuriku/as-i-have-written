@@ -2,7 +2,7 @@
 
 Tujuan: tampilan yang **udah ada** (desktop + 6 app + loader) di-enhance supaya semirip mungkin dengan UI "As I've Written" di Honkai: Star Rail. Acuan visualnya ada di [design/hsr-reference.md](design/hsr-reference.md).
 
-Versi: web asli = tag `v1.0.0` / branch `v1` (dikunci). Hasil enhancement ini masuk ke `master` dan dirilis sebagai **`v2.0.0`**.
+Versi: web asli = tag `v1.0.0` / branch `v1` (dikunci). Hasil enhancement ini masuk ke `master` dan dirilis sebagai **`v2.0.0`** (udah dirilis: tag `v2.0.0`, tahap 0–9 selesai). Patch keamanan `next`/`sharp` dikerjain pemilik sendiri setelah rilis.
 
 ## Status tahap
 
@@ -17,7 +17,7 @@ Versi: web asli = tag `v1.0.0` / branch `v1` (dikunci). Hasil enhancement ini ma
 | 6 | Resume → Mem.exe (dialog Continue / Recap / Switch) | ✅ selesai |
 | 7 | Contact (Kotak Pesan) + Display → gaya panel kaca, + Author's Reward jadi panel Colophon | ✅ selesai |
 | 8 | Polish HP: tampilan HP berdiri (8a), HP miring/landscape (8b), warna bar loading Projects (8c) | ✅ selesai |
-| 9 | Polish lanjutan: bar bawah baru (9a), keterangan fungsi ikon desktop (9b), judul buku Cormorant (9c), animasi buka-tutup app (9d), favicon + gambar preview link (9e) | ✅ 9a–9d selesai · 🔍 9e menunggu review |
+| 9 | Polish lanjutan: bar bawah baru (9a), keterangan fungsi ikon desktop (9b), judul buku Cormorant (9c), animasi buka-tutup app (9d), favicon + gambar preview link (9e) | ✅ selesai |
 
 Aturan main: satu tahap selesai → direview pemilik → baru lanjut ke tahap berikutnya.
 
@@ -75,7 +75,7 @@ Pilihan default di tahap 7 (diambil agent, belum dikonfirmasi pemilik):
 - Judul layar utama di header: "A Story About Tomorrow, Dedicated to You" (pilihan pemilik, gantiin "Beyond Mythology" yang merupakan nama desktop di game). Tagline di dalam layar (`HeroHeader`) dihapus biar area desktop lebih lega.
 - Ikon desktop diganti ilustrasi dua warna putih + biru periwinkle buatan sendiri (`components/DesktopIcons.tsx`), kotaknya gelap transparan bergradasi tanpa garis tepi, ikut gaya referensi.
 - Aturan font (disetujui pemilik): **mode komputer/OS pakai mono** (JetBrains Mono): Contact, Display, Projects, label ikon desktop, breadcrumb header, UID, label Author's Reward, Main Menu, tanggal + jam, tagline, music player. **Mode buku tetap** pakai font buku (Profile, Chronicles, Resume, Colophon). Kutipan epilog tetap serif miring, loader tetap sans multibahasa.
-- Versi di Colophon ditulis `2.0.0` di data. `package.json` masih `0.1.0`, disamain waktu rilis `v2.0.0`.
+- Versi di Colophon ditulis `2.0.0` di data. `package.json` udah disamain jadi `2.0.0` waktu rilis `v2.0.0`.
 - Scrollbar global (cyan, warisan tema lama) disembunyiin di app buku (Profile, Chronicles, Resume) karena nggak nyambung. Daftar Recap pakai scrollbar tipis warna emas.
 
 Tahap 8 (polish HP, hasil cek pakai Chrome headless di 390×844, 360×740, dan 844×390):
