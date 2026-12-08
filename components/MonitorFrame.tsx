@@ -16,7 +16,7 @@ const PIXELS = [
 ];
 
 interface MonitorFrameProps {
-  title: string;          // baris kedua breadcrumb: "Beyond Mythology" atau nama app
+  title: string;          // baris kedua breadcrumb: tagline atau nama app
   isAppOpen: boolean;
   onBack: () => void;
   onReward: () => void;
@@ -44,7 +44,8 @@ export default function MonitorFrame({ title, isAppOpen, onBack, onReward, child
           <BookOpenText className="w-7 h-7 text-[#e4c58d] shrink-0" strokeWidth={1.5} />
           <div className="leading-tight min-w-0">
             <p className="font-mono text-[11px] tracking-wide text-[#e4c58d]">As I&apos;ve Written</p>
-            <p className="font-mono text-sm md:text-base font-medium text-white truncate">{title}</p>
+            {/* di HP judul panjang boleh jadi dua baris (masih muat di h-14), di desktop cukup dipotong */}
+            <p className="font-mono text-[13px] sm:text-sm md:text-base font-medium text-white text-balance md:truncate">{title}</p>
           </div>
         </div>
 

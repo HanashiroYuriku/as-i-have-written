@@ -108,12 +108,12 @@ export default function ResumeApp() {
             </div>
             <p className="text-xs md:text-sm italic text-[#8b6b4a] text-center">&ldquo;Mem has helped write this down for you!&rdquo;</p>
 
-            {/* Switch bahasa CV + download, kiri bawah */}
-            <div className="mt-4 md:short:mt-2 w-full flex flex-wrap items-center gap-2">
+            {/* Switch bahasa CV + download: di HP numpuk di tengah dengan lebar sama, di desktop sejajar di kiri bawah */}
+            <div className="mt-4 md:short:mt-2 w-full max-w-60 md:max-w-none flex flex-col md:flex-row md:flex-wrap items-stretch md:items-center gap-2">
               <button
                 type="button"
                 onClick={() => setLang(lang === 'EN' ? 'ID' : 'EN')}
-                className="flex items-center gap-2 px-4 py-2.5 rounded-full bg-[#7a5636] text-[#f8f4e6] text-sm font-bold shadow-sm hover:bg-[#5f4129] transition-colors"
+                className="flex items-center justify-center gap-2 px-4 py-2.5 rounded-full bg-[#7a5636] text-[#f8f4e6] text-sm font-bold shadow-sm hover:bg-[#5f4129] transition-colors"
                 aria-label={`Switch CV language, currently ${lang}`}
               >
                 <Diamond /> <span className="[text-box:trim-both_cap_alphabetic]">Switch CV</span>
@@ -123,7 +123,7 @@ export default function ResumeApp() {
                 href={CV[lang]}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex items-center gap-1.5 px-4 py-1.5 rounded-full border border-[#7a5636] text-[#7a5636] text-sm font-bold hover:bg-[#7a5636] hover:text-[#f8f4e6] transition-colors"
+                className="flex items-center justify-center gap-1.5 px-4 py-2.5 md:py-1.5 rounded-full border border-[#7a5636] text-[#7a5636] text-sm font-bold hover:bg-[#7a5636] hover:text-[#f8f4e6] transition-colors"
               >
                 <Download size={14} /> Download CV
               </a>
@@ -132,15 +132,17 @@ export default function ResumeApp() {
         }
         right={
           <div className="relative h-full flex flex-col px-6 py-6 md:px-10 md:py-8 md:short:py-5 text-[#4a3b32]">
-            {/* judul di antara dua garis + tombol Recap */}
-            <div className="flex items-center gap-3">
-              <span className="flex-1 h-px bg-[#8b6b4a]/60" />
-              <h2 className="font-(family-name:--font-cormorant) text-lg sm:text-xl md:text-[1.6rem] md:short:text-[1.4rem] font-semibold uppercase tracking-[0.12em] text-[#3d2e25] whitespace-nowrap">Echoes of the Past</h2>
-              <span className="flex-1 h-px bg-[#8b6b4a]/60" />
+            {/* judul di antara dua garis + tombol Recap; di HP tombolnya turun ke baris sendiri biar gak kepotong */}
+            <div className="flex flex-wrap md:flex-nowrap items-center justify-center gap-3">
+              <div className="flex items-center gap-3 w-full md:w-auto md:flex-1">
+                <span className="flex-1 h-px bg-[#8b6b4a]/60" />
+                <h2 className="font-(family-name:--font-cormorant) text-lg sm:text-xl md:text-[1.6rem] md:short:text-[1.4rem] font-semibold uppercase tracking-[0.12em] text-[#3d2e25] whitespace-nowrap">Echoes of the Past</h2>
+                <span className="flex-1 h-px bg-[#8b6b4a]/60" />
+              </div>
               <button
                 type="button"
                 onClick={() => setIsRecap(!isRecap)}
-                className="flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-[#d9bc82] text-[#5c3d22] text-xs md:text-sm font-bold shadow-sm hover:bg-[#e6cb92] transition-colors"
+                className="shrink-0 flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-[#d9bc82] text-[#5c3d22] text-xs md:text-sm font-bold shadow-sm hover:bg-[#e6cb92] transition-colors"
               >
                 <History size={14} /> {isRecap ? 'Back' : 'Recap'}
               </button>

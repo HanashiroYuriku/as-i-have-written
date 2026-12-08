@@ -16,6 +16,7 @@ Versi: web asli = tag `v1.0.0` / branch `v1` (dikunci). Hasil enhancement ini ma
 | 5 | Chronicles → tab Romawi, Daftar Isi, halaman cerita | ✅ selesai |
 | 6 | Resume → Mem.exe (dialog Continue / Recap / Switch) | ✅ selesai |
 | 7 | Contact (Kotak Pesan) + Display → gaya panel kaca, + Author's Reward jadi panel Colophon | ✅ selesai |
+| 8 | Polish HP: tampilan HP berdiri (8a), HP miring/landscape (8b), warna bar loading Projects (8c) | ✅ 8a selesai · 8c dikerjakan |
 
 Aturan main: satu tahap selesai → direview pemilik → baru lanjut ke tahap berikutnya.
 
@@ -75,6 +76,12 @@ Pilihan default di tahap 7 (diambil agent, belum dikonfirmasi pemilik):
 - Aturan font (disetujui pemilik): **mode komputer/OS pakai mono** (JetBrains Mono): Contact, Display, Projects, label ikon desktop, breadcrumb header, UID, label Author's Reward, Main Menu, tanggal + jam, tagline, music player. **Mode buku tetap** pakai font buku (Profile, Chronicles, Resume, Colophon). Kutipan epilog tetap serif miring, loader tetap sans multibahasa.
 - Versi di Colophon ditulis `2.0.0` di data. `package.json` masih `0.1.0`, disamain waktu rilis `v2.0.0`.
 - Scrollbar global (cyan, warisan tema lama) disembunyiin di app buku (Profile, Chronicles, Resume) karena nggak nyambung. Daftar Recap pakai scrollbar tipis warna emas.
+
+Tahap 8 (polish HP, hasil cek pakai Chrome headless di 390×844, 360×740, dan 844×390):
+- 8a, HP berdiri: tombol Recap di Resume turun ke baris sendiri di bawah judul (sebelumnya kepotong/hilang). Tombol Switch CV + Download CV di HP numpuk di tengah dengan lebar sama, di desktop tetap sejajar di kiri bawah. Kartu Contact di HP lebih ramping dan isinya boleh turun baris (email dipotong per karakter), di desktop tetap dipotong. Tab bab Chronicles dikecilkan di bawah 640px biar 7 tab muat di 360px. Judul header di HP pakai 13px dan boleh dua baris. Angka Romawi di sampul bab digeser masuk ke dalam sampul dan diganti krem dengan bayangan gelap (atas permintaan pemilik).
+- Ruang kosong di bawah halaman bab yang sempat kelihatan ternyata cuma efek scroll pas animasi ganti halaman, bukan bug (tinggi konten diam = tinggi wadah).
+- 8b, belum dikerjakan: HP miring (lebar ≥768 tapi tinggi sekitar 390) kena layout desktop dua kolom dan rusak (label ikon ketutup bar bawah, Mem numpuk di teks Resume, foto Chronicles kecil). Rencana: varian layar sangat pendek, app buku balik ke layout satu kolom yang bisa di-scroll.
+- 8c, belum dikerjakan: bar loading Projects berubah warna abu → biru → merah error, sekelilingnya ikut merah di ujung (permintaan pemilik, desain belum disepakati).
 
 ## Temuan di kode
 

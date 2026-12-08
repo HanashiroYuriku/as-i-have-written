@@ -29,11 +29,11 @@ export default function ContactApp() {
                       href={social.link}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="group flex items-center gap-4 p-3.5 border border-white/20 bg-white/5 hover:border-white/70 hover:bg-white/12 transition-colors"
+                      className="group flex items-center gap-3 md:gap-4 p-3 md:p-3.5 border border-white/20 bg-white/5 hover:border-white/70 hover:bg-white/12 transition-colors"
                     >
                       {/* ikon custom di data nggak nerima className, jadi ukurannya diatur dari wadah */}
                       <span
-                        className="w-11 h-11 shrink-0 rounded-full border border-white/40 bg-white/10 flex items-center justify-center text-white/90 transition-shadow group-hover:shadow-[0_0_16px_rgba(255,255,255,0.35)] [&>svg]:w-5 [&>svg]:h-5"
+                        className="w-9 h-9 md:w-11 md:h-11 shrink-0 rounded-full border border-white/40 bg-white/10 flex items-center justify-center text-white/90 transition-shadow group-hover:shadow-[0_0_16px_rgba(255,255,255,0.35)] [&>svg]:w-4 [&>svg]:h-4 md:[&>svg]:w-5 md:[&>svg]:h-5"
                         aria-hidden
                       >
                         <social.icon />
@@ -41,7 +41,8 @@ export default function ContactApp() {
 
                       <span className="flex flex-col min-w-0 flex-1">
                         <span className="text-[10px] uppercase tracking-[0.2em] text-white/55 mb-1">{social.label}</span>
-                        <span className="text-sm font-bold tracking-wider text-white truncate">{social.value}</span>
+                        {/* di HP boleh turun baris biar isinya kebaca utuh, di desktop cukup dipotong */}
+                        <span className="text-sm font-bold tracking-wide md:tracking-wider text-white [overflow-wrap:anywhere] md:truncate">{social.value}</span>
                       </span>
 
                       <Send className="w-4 h-4 shrink-0 text-white/35 group-hover:text-white transition-colors" />

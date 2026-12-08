@@ -80,7 +80,7 @@ export default function ExperienceApp() {
         </button>
 
         {/* tab bulat bab: di desktop numpuk di sisi kanan buku, di HP jadi baris di atas buku */}
-        <nav className="flex gap-1.5 mb-3 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:overflow-visible md:mb-0 md:flex-col md:gap-2 md:absolute md:right-0 md:top-10 md:short:top-8 md:w-14" aria-label="Chapters">
+        <nav className="flex gap-1 sm:gap-1.5 mb-3 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:overflow-visible md:mb-0 md:flex-col md:gap-2 md:absolute md:right-0 md:top-10 md:short:top-8 md:w-14" aria-label="Chapters">
           <ChapterTab active={chapter === null} onClick={() => openChapter(null)} label="Contents">
             <BookOpen size={16} />
           </ChapterTab>
@@ -136,7 +136,7 @@ export default function ExperienceApp() {
                           <div className="relative w-full h-full overflow-hidden border border-[#c2a878]">
                             <ChapterCover cover={c.cover} alt={c.title} sizes="(min-width: 768px) 12vw, 45vw" />
                           </div>
-                          <span className="absolute -top-2.5 left-1 text-2xl md:text-3xl md:short:text-2xl font-bold text-[#b5583a] [text-shadow:0_0_3px_#f8f4e6,0_0_3px_#f8f4e6]">{toRoman(i + 1)}</span>
+                          <span className="absolute top-1 left-1.5 text-2xl md:text-3xl md:short:text-2xl font-bold text-[#f8f4e6] [text-shadow:0_1px_3px_rgba(20,12,8,0.6)]">{toRoman(i + 1)}</span>
                         </div>
                         <p className="mt-1.5 text-[9px] md:text-[10px] text-[#b5583a] truncate">{c.period}</p>
                         <p className="min-h-[2.5em] text-xs md:text-sm md:short:text-xs font-bold leading-snug text-[#3d2e25] line-clamp-2 group-hover:text-[#b5583a] transition-colors">{c.title}</p>
@@ -267,7 +267,7 @@ function ChapterTab({ active, onClick, label, children }: { active: boolean; onC
       onClick={onClick}
       aria-label={label}
       aria-current={active ? 'page' : undefined}
-      className={`shrink-0 w-10 h-10 rounded-full md:w-14 md:h-11 md:short:h-9 md:rounded-l-none md:rounded-r-full md:pl-3 flex items-center justify-center text-sm border shadow-sm transition-all ${
+      className={`shrink-0 w-9 h-9 sm:w-10 sm:h-10 rounded-full md:w-14 md:h-11 md:short:h-9 md:rounded-l-none md:rounded-r-full md:pl-3 flex items-center justify-center text-sm border shadow-sm transition-all ${
         active
           ? 'bg-[#f8f4e6] text-[#b5583a] border-[#c2a878] md:translate-x-2'
           : 'bg-[#e6dcc6] text-[#6b5848] border-[#c9b896] hover:bg-[#f3ead6]'
