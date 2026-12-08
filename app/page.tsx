@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import dynamic from 'next/dynamic';
 import Image from 'next/image';
+import { Gift } from 'lucide-react';
 import Preloader from '@/components/Preloader';
 import DesktopMenu, { apps } from '@/components/DesktopMenu';
 import MonitorFrame from '@/components/MonitorFrame';
@@ -11,7 +12,6 @@ import ScreenParticles from '@/components/ScreenParticles';
 import RealTimeClock from '@/components/RealTimeClock';
 import SystemWindow from '@/components/SystemWindow';
 import EpilogueText from '@/components/EpilogueText';
-import HeroHeader from '@/components/HeroHeader';
 import MusicPlayer from '@/components/MusicPlayer';
 import { WallpaperProvider, useWallpaper } from '@/context/WallpaperContext';
 
@@ -21,6 +21,7 @@ const ProjectsApp = dynamic(() => import('@/components/ProjectsApp'));
 const ResumeApp = dynamic(() => import('@/components/ResumeApp'));
 const ContactApp = dynamic(() => import('@/components/ContactApp'));
 const WallpaperApp = dynamic(() => import('@/components/WallpaperApp'));
+const ColophonPanel = dynamic(() => import('@/components/ColophonPanel'));
 
 const GlobalWallpaper = () => {
   const { isWallpaperEnabled, activeWallpaper, isVideoPlaying } = useWallpaper();
@@ -73,6 +74,8 @@ const HologramGlitchOverlay = () => {
 export default function Home() {
   const [isLoading, setIsLoading] = useState(true);
   const [activeApp, setActiveApp] = useState<string | null>(null);
+  // panel Colophon dari tombol Author's Reward
+  const [isColophonOpen, setIsColophonOpen] = useState(false);
   const [isChecking, setIsChecking] = useState(true);
   // wadah video background di dalam layar monitor, diisi lewat callback ref terus dikirim ke MusicPlayer
   const [videoContainer, setVideoContainer] = useState<HTMLDivElement | null>(null);
@@ -97,6 +100,7 @@ export default function Home() {
   }, []);
 
   const closeApp = useCallback(() => setActiveApp(null), []);
+  const closeColophon = useCallback(() => setIsColophonOpen(false), []);
 
   const activeTitle = apps.find((app) => app.id === activeApp)?.name ?? 'System.exe';
 
@@ -114,10 +118,10 @@ export default function Home() {
 
         {!isLoading && (
           <MonitorFrame
-            title={activeApp ? activeTitle : 'Beyond Mythology'}
+            title={activeApp ? activeTitle : 'A Story About Tomorrow, Dedicated to You'}
             isAppOpen={activeApp !== null}
             onBack={closeApp}
-            onReward={() => setActiveApp('resume')}
+            onReward={() => setIsColophonOpen(true)}
           >
             {/* --- LAYAR: langit malam ungu --- */}
             <div className="absolute inset-0 z-0 bg-[radial-gradient(ellipse_at_center,var(--tw-gradient-stops))] from-[#3b2a7a]/70 via-[#140f33] to-[#070512]">
@@ -138,7 +142,6 @@ export default function Home() {
             <div className="relative z-10 h-full flex flex-col">
               {/* cadangan kalo layar pendek banget: masih bisa di-scroll, tapi scrollbar-nya disembunyiin */}
               <div className="flex-1 min-h-0 overflow-y-auto flex flex-col [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-                <HeroHeader />
 
                 <div className="flex-1 flex items-center justify-center px-4 py-6 short:py-3">
                   <DesktopMenu onOpenApp={setActiveApp} />
@@ -159,7 +162,16 @@ export default function Home() {
                   <MusicPlayer videoContainer={videoContainer} />
                 </div>
                 <div className="ml-auto flex items-center gap-4 text-slate-300">
-                  <span className="hidden sm:inline text-sm tracking-wide">Main Menu</span>
+                  {/* versi HP dari tombol Author's Reward (tombol bulatnya cuma muncul di layar lebar) */}
+                  <button
+                    type="button"
+                    onClick={() => setIsColophonOpen(true)}
+                    className="md:hidden p-1.5 rounded-full border border-[#7aa2ff]/70 text-white"
+                    aria-label="Author's Reward"
+                  >
+                    <Gift className="w-4 h-4" strokeWidth={1.5} />
+                  </button>
+                  <span className="hidden sm:inline font-mono text-sm tracking-wide">Main Menu</span>
                   <RealTimeClock />
                 </div>
               </div>
@@ -176,6 +188,10 @@ export default function Home() {
                   {activeApp === 'wallpaper' && <WallpaperApp />}
                 </SystemWindow>
               )}
+            </AnimatePresence>
+
+            <AnimatePresence>
+              {isColophonOpen && <ColophonPanel onClose={closeColophon} />}
             </AnimatePresence>
           </MonitorFrame>
         )}

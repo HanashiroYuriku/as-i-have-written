@@ -2,45 +2,56 @@
 
 import { motion } from 'framer-motion';
 import { Send } from 'lucide-react';
-import { socials } from '@/data/contacts';
+import { socials, type SocialGroup } from '@/data/contacts';
+import { GlassBlock, GlassPanel } from './GlassPanel';
 
+// urutan + judul blok >>>
+const GROUPS: { id: SocialGroup; heading: string }[] = [
+  { id: 'Professional', heading: 'For work and collaboration' },
+  { id: 'Chat', heading: 'For a quick chat' },
+  { id: 'Social', heading: 'For everyday moments' },
+];
+
+// gabungan: kerangka blok >>> ala "Catatan Admin", isinya grid kartu 2 kolom ala versi lama. font mono ikut versi lama
 export default function ContactApp() {
   return (
-    <div className="w-full h-full bg-[#050a14] flex flex-col items-center p-6 md:p-8 font-mono overflow-y-auto custom-scrollbar">
-      
-      <div className="mb-8 text-center mt-4">
-        <h2 className="text-cyan-400 font-bold tracking-widest uppercase mb-2">Signal Transmission</h2>
-        <p className="text-cyan-100/50 text-xs md:text-sm max-w-md">The communication path is active. Please select the network protocol you wish to use.</p>
-      </div>
+    <GlassPanel className="font-mono" title="Signal Transmission" subtitle="The communication path is active. Please select the network protocol you wish to use.">
+      <div className="w-full max-w-4xl mx-auto pt-3">
+        {GROUPS.map((group, gi) => (
+          <motion.div key={group.id} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: gi * 0.08 }}>
+            <GlassBlock heading={group.heading} last={gi === GROUPS.length - 1}>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3 pt-1">
+                {socials
+                  .filter((s) => s.group === group.id)
+                  .map((social) => (
+                    <a
+                      key={social.link}
+                      href={social.link}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="group flex items-center gap-4 p-3.5 border border-white/20 bg-white/5 hover:border-white/70 hover:bg-white/12 transition-colors"
+                    >
+                      {/* ikon custom di data nggak nerima className, jadi ukurannya diatur dari wadah */}
+                      <span
+                        className="w-11 h-11 shrink-0 rounded-full border border-white/40 bg-white/10 flex items-center justify-center text-white/90 transition-shadow group-hover:shadow-[0_0_16px_rgba(255,255,255,0.35)] [&>svg]:w-5 [&>svg]:h-5"
+                        aria-hidden
+                      >
+                        <social.icon />
+                      </span>
 
-      {/* --- GRID 2 --- */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 w-full max-w-4xl relative z-10 pb-10">
-        {socials.map((social, idx) => (
-          <motion.a
-            key={idx}
-            href={social.link}
-            target="_blank"
-            rel="noopener noreferrer"
-            initial={{ opacity: 0, scale: 0.95 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ delay: idx * 0.05 }}
-            className="group flex items-center gap-4 md:gap-5 p-4 bg-[#0a1122] border border-cyan-900/50 hover:border-cyan-400 hover:bg-[#0d1b33] transition-all shadow-lg rounded-sm"
-          >
-            <div className="p-3 bg-cyan-950 rounded-full text-cyan-400 group-hover:scale-110 group-hover:shadow-[0_0_15px_rgba(34,211,238,0.5)] transition-all shrink-0">
-              <social.icon className="w-5 h-5" />
-            </div>
-            
-            <div className="flex flex-col min-w-0 flex-1">
-              <span className="text-[10px] text-cyan-600 uppercase tracking-[0.2em] mb-1">{social.label}</span>
-              <span className="text-cyan-50 group-hover:text-cyan-300 transition-colors font-bold tracking-wider truncate text-sm">
-                {social.value}
-              </span>
-            </div>
-            
-            <Send className="w-4 h-4 text-cyan-900 group-hover:text-cyan-400 transition-colors shrink-0" />
-          </motion.a>
+                      <span className="flex flex-col min-w-0 flex-1">
+                        <span className="text-[10px] uppercase tracking-[0.2em] text-white/55 mb-1">{social.label}</span>
+                        <span className="text-sm font-bold tracking-wider text-white truncate">{social.value}</span>
+                      </span>
+
+                      <Send className="w-4 h-4 shrink-0 text-white/35 group-hover:text-white transition-colors" />
+                    </a>
+                  ))}
+              </div>
+            </GlassBlock>
+          </motion.div>
         ))}
       </div>
-    </div>
+    </GlassPanel>
   );
 }

@@ -21,7 +21,7 @@ export default function RealTimeClock() {
 
   return (
     <div className="flex items-center gap-3 shrink-0">
-      <span className="hidden lg:inline text-xs tracking-wider text-slate-400 uppercase">{date}</span>
+      <span className="hidden lg:inline font-mono text-xs tracking-wider text-slate-400 uppercase">{date}</span>
       <span className="font-mono text-base md:text-lg text-white drop-shadow-[0_0_8px_rgba(255,255,255,0.5)]">{time}</span>
     </div>
   );

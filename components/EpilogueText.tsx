@@ -31,7 +31,14 @@ export default function EpilogueText() {
   }, [index]);
 
   return (
-    <div className="pointer-events-auto flex justify-center w-full px-4 lg:px-12">
+    // semua kutipan ditumpuk di satu sel grid: yang nggak aktif cuma "invisible" (tetap makan tempat),
+    // jadi tinggi area ini selalu setinggi kutipan terpanjang dan menu di atasnya nggak naik-turun
+    <div className="pointer-events-auto grid justify-items-center items-center w-full px-4 lg:px-12">
+      {epilogues.map((e) => (
+        <div key={e.character} className="invisible [grid-area:1/1] max-w-3xl" aria-hidden>
+          <Quote text={e.text} character={e.character} />
+        </div>
+      ))}
       <AnimatePresence mode="wait">
         <motion.div
           key={index}
@@ -39,17 +46,25 @@ export default function EpilogueText() {
           animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
           exit={{ opacity: 0, y: -10, filter: "blur(4px)" }}
           transition={{ duration: 1.2, ease: "easeInOut" }}
-          className="flex flex-col items-center justify-center gap-2 lg:gap-3 text-center max-w-3xl"
+          className="[grid-area:1/1] max-w-3xl"
         >
-          <span className="text-indigo-50 font-serif italic text-xs lg:text-sm xl:text-base drop-shadow-[0_0_8px_rgba(255,255,255,0.4)] leading-tight lg:leading-relaxed">
-            "{epilogues[index].text}"
-          </span>
-          
-          <span className="text-indigo-400 font-mono tracking-widest text-[10px] lg:text-xs uppercase drop-shadow-[0_0_5px_rgba(99,102,241,0.8)] mt-1">
-            ~ {epilogues[index].character}
-          </span>
+          <Quote text={epilogues[index].text} character={epilogues[index].character} />
         </motion.div>
       </AnimatePresence>
+    </div>
+  );
+}
+
+function Quote({ text, character }: { text: string; character: string }) {
+  return (
+    <div className="flex flex-col items-center justify-center gap-2 lg:gap-3 text-center">
+      <span className="text-indigo-50 font-serif italic text-xs lg:text-sm xl:text-base drop-shadow-[0_0_8px_rgba(255,255,255,0.4)] leading-tight lg:leading-relaxed">
+        &ldquo;{text}&rdquo;
+      </span>
+
+      <span className="text-indigo-400 font-mono tracking-widest text-[10px] lg:text-xs uppercase drop-shadow-[0_0_5px_rgba(99,102,241,0.8)] mt-1">
+        ~ {character}
+      </span>
     </div>
   );
 }

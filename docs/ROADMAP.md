@@ -15,7 +15,7 @@ Versi: web asli = tag `v1.0.0` / branch `v1` (dikunci). Hasil enhancement ini ma
 | 4 | Profile → "Penulis Penciptaan" (bikin ornamen buku di sini, dipakai ulang di tahap 5) | ✅ selesai |
 | 5 | Chronicles → tab Romawi, Daftar Isi, halaman cerita | ✅ selesai |
 | 6 | Resume → Mem.exe (dialog Continue / Recap / Switch) | ✅ selesai |
-| 7 | Contact (Kotak Pesan) + Display → gaya panel kaca, + Author's Reward jadi panel Colophon | ⏳ belum mulai |
+| 7 | Contact (Kotak Pesan) + Display → gaya panel kaca, + Author's Reward jadi panel Colophon | ✅ selesai |
 
 Aturan main: satu tahap selesai → direview pemilik → baru lanjut ke tahap berikutnya.
 
@@ -60,15 +60,27 @@ Pilihan default di tahap 6 (diambil agent, belum dikonfirmasi pemilik):
 - Enter / panah kanan = Continue. Kalau `prefers-reduced-motion`, teks langsung muncul tanpa efek mengetik.
 - "Recap" = daftar semua baris dari yang terbaru ke terlama (atas permintaan pemilik), klik salah satu buat lompat ke sana.
 - "Switch CV" = ganti bahasa CV (EN/ID) buat tombol "Download CV" di sebelahnya. Default EN. Labelnya awalnya cuma "Switch", diganti atas permintaan pemilik biar jelas.
+- Deskripsi tiap baris (dialog + Recap) tampil kayak kutipan, sama kayak v1: serif italic dan diapit “...”. Tanda kutipnya ikut diketik. Atas permintaan pemilik.
 - Tombol sertifikat + link "Verify" muncul di kotak dialog kalau barisnya punya. Sertifikat dibuka pakai `ImageViewer` (ID sertifikat ada di judul viewer). Modal sertifikat lama dihapus.
 - Judul "ECHOES OF THE PAST" (awalnya "Days With You", diganti pemilik) pakai Cormorant Garamond semibold kapital (`--font-cormorant` dari `app/layout.tsx`) atas permintaan pemilik. Siluet matahari di sudut kiri atas.
 - Ide, belum dikerjakan: judul buku lain (Contents, judul bab, nama di Profile) bisa ikut Cormorant biar seragam. Tunggu keputusan pemilik.
+
+Pilihan default di tahap 7 (diambil agent, belum dikonfirmasi pemilik):
+- Panel kaca bersama di `components/GlassPanel.tsx` (`GlassPanel`, `GlassBlock`, `glassRow`): awan ungu-pink-biru blur + scanline, judul putih kapital, blok `>>>` dengan ikon speaker dan garis vertikal penghubung, baris aktif/hover dapet bingkai persegi tipis.
+- Contact: gabungan dua versi yang dicoba (atas persetujuan pemilik). Judul dan teks pembuka lama ("Signal Transmission"), kerangka blok `>>>` ala "Catatan Admin" (3 kelompok lewat kolom `group` di `data/contacts.tsx`: Professional / Chat / Social), dan isi tiap blok grid kartu 2 kolom ala versi lama dengan warna panel kaca. Ikon TikTok dan Line diganti versi garis tepi (bentuk ikon Tabler, MIT) atas permintaan pemilik.
+- Display: latar panelnya wallpaper aktif yang di-blur (kalau wallpaper nyala). Toggle on/off pakai `role="switch"`.
+- Colophon: panel bergaya halaman buku di atas desktop (bukan app baru), judulnya "See You Tomorrow" (pilihan pemilik), isinya dari `data/colophon.ts`. Esc / klik di luar = tutup. Di HP tombol Author's Reward yang bulat disembunyiin, jadi ada tombol 🎁 kecil di bar bawah.
+- Judul layar utama di header: "A Story About Tomorrow, Dedicated to You" (pilihan pemilik, gantiin "Beyond Mythology" yang merupakan nama desktop di game). Tagline di dalam layar (`HeroHeader`) dihapus biar area desktop lebih lega.
+- Ikon desktop diganti ilustrasi dua warna putih + biru periwinkle buatan sendiri (`components/DesktopIcons.tsx`), kotaknya gelap transparan bergradasi tanpa garis tepi, ikut gaya referensi.
+- Aturan font (disetujui pemilik): **mode komputer/OS pakai mono** (JetBrains Mono): Contact, Display, Projects, label ikon desktop, breadcrumb header, UID, label Author's Reward, Main Menu, tanggal + jam, tagline, music player. **Mode buku tetap** pakai font buku (Profile, Chronicles, Resume, Colophon). Kutipan epilog tetap serif miring, loader tetap sans multibahasa.
+- Versi di Colophon ditulis `2.0.0` di data. `package.json` masih `0.1.0`, disamain waktu rilis `v2.0.0`.
 - Scrollbar global (cyan, warisan tema lama) disembunyiin di app buku (Profile, Chronicles, Resume) karena nggak nyambung. Daftar Recap pakai scrollbar tipis warna emas.
 
 ## Temuan di kode
 
 Bug:
 - ✅ (tahap 0) `app/page.tsx` sekitar baris 40: komentar `//` di dalam JSX ikut kerender sebagai teks. Udah diganti ke `{/* */}`.
+- ✅ (tahap 7) `components/EpilogueText.tsx`: tinggi kutipan beda-beda bikin 6 ikon menu di desktop naik-turun tiap kutipan ganti. Sekarang semua kutipan ditumpuk di satu sel grid (yang nggak aktif `invisible`), jadi tinggi areanya tetap setinggi kutipan terpanjang.
 - ✅ (tahap 0) `components/ProjectsApp.tsx` sekitar baris 187: titik indikator "Visual System" nggak kelihatan waktu project punya gambar. Udah dikasih `bg-cyan-400` + glow.
 
 Konten:

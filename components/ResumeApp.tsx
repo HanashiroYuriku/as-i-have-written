@@ -28,7 +28,9 @@ export default function ResumeApp() {
   const [isCertOpen, setIsCertOpen] = useState(false);
 
   const line = lines[index];
-  const total = line.content.length;
+  // deskripsi ditampilin kayak kutipan (gaya v1), tanda kutipnya ikut "diketik"
+  const quoted = `“${line.content}”`;
+  const total = quoted.length;
   // kalo reduced motion, teksnya langsung muncul semua
   const shown = reduceMotion ? total : typed;
   const isDone = shown >= total;
@@ -171,7 +173,7 @@ export default function ResumeApp() {
                             {l.date}
                             {l.certificateSrc && <Award size={12} className="text-[#8b6b4a]" />}
                           </span>
-                          <span className="block text-xs md:text-sm leading-snug text-[#5c4b3f]">{l.content}</span>
+                          <span className="block font-serif italic text-xs md:text-sm leading-snug text-[#5c4b3f]">&ldquo;{l.content}&rdquo;</span>
                         </button>
                       </li>
                     ))}
@@ -193,10 +195,10 @@ export default function ResumeApp() {
                     </div>
 
                     {/* teks penuh dipake buat jaga tinggi kotak, yang kelihatan cuma bagian yang udah "diketik" */}
-                    <p className="relative text-sm md:text-base leading-relaxed text-[#3d2e25]" aria-live="polite">
-                      <span className="invisible">{line.content}</span>
+                    <p className="relative font-serif italic text-sm md:text-base leading-relaxed text-[#3d2e25]" aria-live="polite">
+                      <span className="invisible">{quoted}</span>
                       <span className="absolute inset-0">
-                        {line.content.slice(0, shown)}
+                        {quoted.slice(0, shown)}
                         {!isDone && <span className="inline-block w-1.5 h-4 align-middle bg-[#8b6b4a]/60 animate-pulse ml-0.5" aria-hidden />}
                       </span>
                     </p>

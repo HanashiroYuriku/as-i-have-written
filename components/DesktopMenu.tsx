@@ -1,16 +1,16 @@
 'use client';
 
 import { motion, Variants } from 'framer-motion';
-import { User, Compass, FolderKanban, FileText, Mail, Monitor } from 'lucide-react';
+import { ChroniclesIcon, ContactIcon, DisplayIcon, ProfileIcon, ProjectsIcon, ResumeIcon } from './DesktopIcons';
 
 // satu-satunya sumber nama app: dipake ikon desktop + breadcrumb di MonitorFrame
 export const apps = [
-  { id: 'profile', name: 'Dionisius.exe', icon: User },
-  { id: 'experience', name: 'Chronicles.exe', icon: Compass },
-  { id: 'projects', name: 'Projects.wav', icon: FolderKanban },
-  { id: 'resume', name: 'CV-Resume.exe', icon: FileText },
-  { id: 'contact', name: 'Transmission.exe', icon: Mail },
-  { id: 'wallpaper', name: 'Display.exe', icon: Monitor },
+  { id: 'profile', name: 'Dionisius.exe', icon: ProfileIcon },
+  { id: 'experience', name: 'Chronicles.exe', icon: ChroniclesIcon },
+  { id: 'projects', name: 'Projects.wav', icon: ProjectsIcon },
+  { id: 'resume', name: 'CV-Resume.exe', icon: ResumeIcon },
+  { id: 'contact', name: 'Transmission.exe', icon: ContactIcon },
+  { id: 'wallpaper', name: 'Display.exe', icon: DisplayIcon },
 ];
 
 // ikon muncul satu-satu
@@ -44,12 +44,12 @@ export default function DesktopMenu({ onOpenApp }: DesktopMenuProps) {
           onClick={() => onOpenApp(app.id)}
           className="flex flex-col items-center gap-2 md:gap-3 group focus:outline-none"
         >
-          {/* kotak ikon flat gelap kayak di game */}
-          <div className="w-20 h-20 md:w-26 md:h-26 md:short:w-20 md:short:h-20 rounded-md bg-[#151530]/75 border border-white/10 backdrop-blur-sm flex items-center justify-center shadow-[0_4px_18px_rgba(0,0,0,0.35)] transition-all duration-300 group-hover:bg-[#25255a]/80 group-hover:border-indigo-200/50 group-hover:shadow-[0_0_22px_rgba(165,180,252,0.45)] group-focus-visible:border-indigo-200">
-            <app.icon className="w-10 h-10 md:w-12 md:h-12 md:short:w-10 md:short:h-10 text-[#dbe4ff] transition-transform duration-300 group-hover:scale-110" strokeWidth={1.5} />
+          {/* kotak ikon: gelap transparan, sedikit lebih terang di atas, tanpa garis tepi */}
+          <div className="w-20 h-20 md:w-26 md:h-26 md:short:w-20 md:short:h-20 rounded-lg bg-linear-to-b from-[#3b4072]/80 to-[#20234a]/80 backdrop-blur-sm flex items-center justify-center shadow-[0_6px_18px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.08)] transition-all duration-300 group-hover:from-[#4a5090]/85 group-hover:to-[#2a2e5e]/85 group-hover:shadow-[0_0_22px_rgba(143,166,255,0.5)] group-focus-visible:ring-2 group-focus-visible:ring-[#8fa6ff]">
+            <app.icon className="w-12 h-12 md:w-16 md:h-16 md:short:w-12 md:short:h-12 drop-shadow-[0_2px_4px_rgba(0,0,0,0.35)] transition-transform duration-300 group-hover:scale-110" />
           </div>
 
-          <span className="text-sm md:text-base font-medium text-white drop-shadow-[0_1px_4px_rgba(0,0,0,0.8)] text-center leading-tight">
+          <span className="font-mono text-xs md:text-sm font-medium text-white drop-shadow-[0_1px_4px_rgba(0,0,0,0.8)] text-center leading-tight">
             {app.name}
           </span>
         </motion.button>

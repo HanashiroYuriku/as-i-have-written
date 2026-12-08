@@ -356,7 +356,7 @@ export default function ProjectsApp() {
   }, [activeIndex, goTo]);
 
   return (
-    <div className={`${styles.root} relative min-h-full md:h-full flex flex-col overflow-hidden text-white`}>
+    <div className={`${styles.root} relative min-h-full md:h-full flex flex-col overflow-hidden text-white font-mono`}>
 
       {/* --- DEKORASI LATAR --- */}
       <div className="hidden md:block absolute inset-0 overflow-hidden pointer-events-none" aria-hidden>
@@ -460,8 +460,9 @@ export default function ProjectsApp() {
       {/* --- PANEL BAWAH: tree kiri + detail kanan --- */}
       <div className="relative flex-1 min-h-0 grid grid-cols-1 md:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] gap-3 md:gap-4 p-3 md:p-5 pt-6 md:pt-7">
         <nav className="flex flex-col min-h-0 p-3 md:p-4 border border-white/25 bg-[#141c45]/35 backdrop-blur-sm" aria-label="Project sections">
-          <div className="px-4 py-2 bg-[#6db8ff] text-[#0a1430] text-sm md:text-base font-semibold truncate">
-            {project.title}
+          {/* judul ditengahin vertikal: tinggi tetap + teks dipangkas ke tinggi huruf (text-box), py-1 biar ekor huruf y/p nggak kepotong truncate */}
+          <div className="flex items-center h-10 md:h-11 px-4 bg-[#6db8ff] text-[#0a1430] text-sm md:text-base font-semibold">
+            <span className="block min-w-0 truncate py-1 [text-box:trim-both_cap_alphabetic]">{project.title}</span>
           </div>
           <div className="ml-4 mt-2 pl-3 border-l-2 border-white/35 flex flex-col gap-0.5">
             {sections.map((id) => (

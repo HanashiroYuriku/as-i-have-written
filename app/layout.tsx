@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Cormorant_Garamond, JetBrains_Mono, Noto_Sans, Space_Grotesk } from "next/font/google";
+import { Cormorant_Garamond, Great_Vibes, JetBrains_Mono, Noto_Sans, Space_Grotesk } from "next/font/google";
 import "./globals.css";
 
 // font di-host sendiri lewat next/font, dipake lewat CSS variable (sekarang baru dipake loader)
@@ -17,6 +17,8 @@ const cormorant = Cormorant_Garamond({
   style: ["normal", "italic"],
   variable: "--font-cormorant",
 });
+// font tulisan tangan buat tanda tangan (mis. di panel Colophon)
+const greatVibes = Great_Vibes({ subsets: ["latin"], weight: "400", variable: "--font-signature" });
 
 export const metadata: Metadata = {
   title: "As I've Written | Hanashiro Yuriku",
@@ -31,7 +33,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`h-full antialiased ${spaceGrotesk.variable} ${jetbrainsMono.variable} ${notoSans.variable} ${cormorant.variable}`}
+      className={`h-full antialiased ${spaceGrotesk.variable} ${jetbrainsMono.variable} ${notoSans.variable} ${cormorant.variable} ${greatVibes.variable}`}
     >
       <body suppressHydrationWarning className="min-h-full flex flex-col">
         {children}

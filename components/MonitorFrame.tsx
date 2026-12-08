@@ -43,8 +43,8 @@ export default function MonitorFrame({ title, isAppOpen, onBack, onReward, child
         <div className="flex items-center gap-3 min-w-0">
           <BookOpenText className="w-7 h-7 text-[#e4c58d] shrink-0" strokeWidth={1.5} />
           <div className="leading-tight min-w-0">
-            <p className="text-[11px] tracking-wide text-[#e4c58d]">As I&apos;ve Written</p>
-            <p className="text-sm md:text-base font-medium text-white truncate">{title}</p>
+            <p className="font-mono text-[11px] tracking-wide text-[#e4c58d]">As I&apos;ve Written</p>
+            <p className="font-mono text-sm md:text-base font-medium text-white truncate">{title}</p>
           </div>
         </div>
 
@@ -68,7 +68,7 @@ export default function MonitorFrame({ title, isAppOpen, onBack, onReward, child
         </div>
       </div>
 
-      {/* --- TOMBOL BULAT KIRI BAWAH (buka Resume/CV), cuma di layar lebar & pas di desktop --- */}
+      {/* --- TOMBOL BULAT KIRI BAWAH (buka panel Colophon), cuma di layar lebar & pas di desktop. di HP ada versi kecilnya di bar bawah --- */}
       {!isAppOpen && (
         <button
           onClick={onReward}
@@ -77,13 +77,13 @@ export default function MonitorFrame({ title, isAppOpen, onBack, onReward, child
           <span className="w-16 h-16 rounded-full border-2 border-[#7aa2ff] bg-[#1c2a5e]/90 flex items-center justify-center shadow-[0_0_18px_rgba(122,162,255,0.6)] transition group-hover:shadow-[0_0_26px_rgba(122,162,255,0.9)]">
             <Gift className="w-8 h-8 text-white" strokeWidth={1.5} />
           </span>
-          <span className="px-2 py-0.5 text-xs text-white bg-[#0b1024]/85 border-b border-white/60">
+          <span className="px-2 py-0.5 font-mono text-xs text-white bg-[#0b1024]/85 border-b border-white/60">
             Author&apos;s Reward
           </span>
         </button>
       )}
 
-      <p className="hidden md:block absolute z-20 left-4 bottom-1 text-[10px] tracking-wide text-slate-400">
+      <p className="hidden md:block absolute z-20 left-4 bottom-1 font-mono text-[10px] tracking-wide text-slate-400">
         UID: HanashiroYuriku
       </p>
     </>
