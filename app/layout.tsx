@@ -21,6 +21,8 @@ const cormorant = Cormorant_Garamond({
 const greatVibes = Great_Vibes({ subsets: ["latin"], weight: "400", variable: "--font-signature" });
 
 export const metadata: Metadata = {
+  // domain asli (Vercel + domain dari Cloudflare), dipake buat bikin URL absolut gambar preview /og
+  metadataBase: new URL('https://dionisius.seleniasync.com'),
   title: "As I've Written | Hanashiro Yuriku",
   description: "Dionisius Geovanni Caesario's personal profile website, showcasing projects, skills, and contact information in a unique terminal-inspired design.",
   // gambar preview link, digambar di app/og/route.tsx
