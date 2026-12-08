@@ -21,6 +21,7 @@ Web portfolio pribadi bertema UI "As I've Written" (Honkai: Star Rail, Amphoreus
 - Versi: web asli dikunci di tag `v1.0.0` + branch `v1` (jangan diubah). Enhancement masuk ke `master` dan akan dirilis sebagai `v2.0.0`. Kerjakan di branch `feat/...` atau langsung di `master` sesuai arahan pemilik.
 - Ornamen bergaya game (bingkai, trim, pilar, medali, panel kaca) **dibuat sendiri pakai CSS/SVG**. Jangan ambil atau menjiplak artwork/aset game. Kartu tarot dan potret karakter diganti foto/gambar milik pemilik.
 - Animasi berat (3D, partikel, hujan biner) dikurangi di mobile dan dimatikan kalau `prefers-reduced-motion`.
+- Pesan commit pakai **bahasa Inggris** (format `feat: ... (stage N)`, `fix: ...`, `chore: ...`), tanpa baris co-author. Yang pakai bahasa Indonesia santai cuma komentar kode dan dokumen di `docs/`.
 - Komentar pakai `//` gaya Indonesia santai, tanpa JSDoc. Di JSX pakai `{/* ... */}`, jangan `//` (itu kerender jadi teks).
 - Refactor di luar scope tahap yang sedang dikerjakan dicatat dulu di ROADMAP, jangan diselipkan.
 - Setelah tiap perubahan, laporkan lokasi perubahan per file dengan link `[file:line](path#Lline)` (nomor baris diambil lewat grep).
