@@ -1,5 +1,8 @@
 @import "tailwindcss";
 
+/* varian "short:" buat layar pendek (mis. laptop dengan scaling 150%), biar desktop muat tanpa scroll */
+@custom-variant short (@media (max-height: 720px));
+
 body {
   background-color: #0f172a; 
   color: #f1f5f9;

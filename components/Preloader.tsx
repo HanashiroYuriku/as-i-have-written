@@ -104,25 +104,33 @@ function SlideContent({ slide }: { slide: LoaderSlide }) {
 export default function Preloader({ onComplete }: { onComplete: () => void }) {
   // kalo user matiin animasi di OS-nya, langsung lompat ke slide terakhir
   const [index, setIndex] = useState(() => (prefersReducedMotion() ? LAST_INDEX : 0));
+  // pas di-skip, slide dibekuin biar gak lanjut ganti-ganti selama animasi fade keluar
+  const [isSkipped, setIsSkipped] = useState(false);
+
+  const skip = () => {
+    setIsSkipped(true);
+    onComplete();
+  };
 
   useEffect(() => {
+    if (isSkipped) return;
     const hold = loaderSlides[index].hold ?? 1;
     const timer = setTimeout(() => {
       if (index === LAST_INDEX) onComplete();
       else setIndex(index + 1);
     }, LOADER_SLIDE_MS * hold);
     return () => clearTimeout(timer);
-  }, [index, onComplete]);
+  }, [index, isSkipped, onComplete]);
 
   const slide = loaderSlides[index];
 
   return (
     <motion.div
-      onClick={onComplete}
+      onClick={skip}
       role="status"
       aria-label="Loading"
       className={`fixed inset-0 z-50 cursor-pointer overflow-hidden bg-black ${styles.stage}`}
-      exit={{ opacity: 0, transition: { duration: 1, ease: 'easeInOut' } }}
+      exit={{ opacity: 0, transition: { duration: 0.5, ease: 'easeInOut' } }}
     >
       {/* potongan keras: slide lama langsung diganti tanpa fade, key bikin animasi CSS-nya mulai ulang */}
       <div key={index} lang={slide.lang} dir={slide.dir} className={`${styles.slide} ${styles[slide.variant]}`}>

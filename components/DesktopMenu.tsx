@@ -3,59 +3,53 @@
 import { motion, Variants } from 'framer-motion';
 import { User, Compass, FolderKanban, FileText, Mail, Monitor } from 'lucide-react';
 
-const apps = [
+// satu-satunya sumber nama app: dipake ikon desktop + breadcrumb di MonitorFrame
+export const apps = [
   { id: 'profile', name: 'Dionisius.exe', icon: User },
-  { id: 'experience', name: "Chronicles.exe", icon: Compass },
+  { id: 'experience', name: 'Chronicles.exe', icon: Compass },
   { id: 'projects', name: 'Projects.wav', icon: FolderKanban },
   { id: 'resume', name: 'CV-Resume.exe', icon: FileText },
   { id: 'contact', name: 'Transmission.exe', icon: Mail },
-  { id: 'wallpaper', name: 'Display.exe', icon: Monitor }
+  { id: 'wallpaper', name: 'Display.exe', icon: Monitor },
 ];
 
-// staggered animation
-const containerVariants = {
+// ikon muncul satu-satu
+const containerVariants: Variants = {
   hidden: { opacity: 0 },
-  show: {
-    opacity: 1,
-    transition: { staggerChildren: 0.15 }
-  }
+  show: { opacity: 1, transition: { staggerChildren: 0.1 } },
+};
+
+const itemVariants: Variants = {
+  hidden: { opacity: 0, y: 12 },
+  show: { opacity: 1, y: 0, transition: { type: 'spring', stiffness: 220, damping: 20 } },
 };
 
 interface DesktopMenuProps {
   onOpenApp: (appId: string) => void;
 }
 
-const itemVariants: Variants = {
-  hidden: { opacity: 0, scale: 0.8, y: 20 },
-  show: { opacity: 1, scale: 1, y: 0, transition: { type: "spring", stiffness: 200 } }
-};
-
 export default function DesktopMenu({ onOpenApp }: DesktopMenuProps) {
   return (
-    <motion.div 
+    <motion.div
       variants={containerVariants}
       initial="hidden"
       animate="show"
-      className="grid grid-cols-2 md:grid-cols-3 gap-8 md:gap-12 max-w-4xl w-full px-4"
+      className="grid grid-cols-2 md:grid-cols-3 gap-x-10 gap-y-6 md:gap-x-24 md:gap-y-10 md:short:gap-y-5"
     >
       {apps.map((app) => (
         <motion.button
           key={app.id}
           variants={itemVariants}
-          whileHover={{ scale: 1.05 }}
           whileTap={{ scale: 0.95 }}
           onClick={() => onOpenApp(app.id)}
-          className="flex flex-col items-center justify-center gap-3 group focus:outline-none"
+          className="flex flex-col items-center gap-2 md:gap-3 group focus:outline-none"
         >
-          {/* icon */}
-          <div className="w-20 h-20 md:w-24 md:h-24 rounded-2xl bg-slate-800/40 backdrop-blur-md border border-slate-600/50 flex items-center justify-center shadow-lg transition-all duration-300 group-hover:bg-indigo-900/50 group-hover:border-indigo-400 group-hover:shadow-[0_0_20px_rgba(99,102,241,0.4)] relative overflow-hidden">
-            <div className="absolute top-0 left-0 w-full h-1/2 bg-linear-to-b from-white/10 to-transparent"></div>
-            
-            <app.icon className="w-10 h-10 md:w-12 md:h-12 text-slate-300 group-hover:text-indigo-300 transition-colors" />
+          {/* kotak ikon flat gelap kayak di game */}
+          <div className="w-20 h-20 md:w-26 md:h-26 md:short:w-20 md:short:h-20 rounded-md bg-[#151530]/75 border border-white/10 backdrop-blur-sm flex items-center justify-center shadow-[0_4px_18px_rgba(0,0,0,0.35)] transition-all duration-300 group-hover:bg-[#25255a]/80 group-hover:border-indigo-200/50 group-hover:shadow-[0_0_22px_rgba(165,180,252,0.45)] group-focus-visible:border-indigo-200">
+            <app.icon className="w-10 h-10 md:w-12 md:h-12 md:short:w-10 md:short:h-10 text-[#dbe4ff] transition-transform duration-300 group-hover:scale-110" strokeWidth={1.5} />
           </div>
 
-          {/* Nama Aplikasi */}
-          <span className="text-xs md:text-sm font-medium tracking-wide text-slate-300 group-hover:text-white drop-shadow-md max-w-30 md:max-w-37.5 leading-tight text-center wrap-break-word">
+          <span className="text-sm md:text-base font-medium text-white drop-shadow-[0_1px_4px_rgba(0,0,0,0.8)] text-center leading-tight">
             {app.name}
           </span>
         </motion.button>

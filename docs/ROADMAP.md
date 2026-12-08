@@ -10,7 +10,7 @@ Versi: web asli = tag `v1.0.0` / branch `v1` (dikunci). Hasil enhancement ini ma
 |---|---|---|
 | 0 | Fondasi: `npm install`, benerin bug kecil (lihat "Temuan") | ✅ selesai |
 | 1 | Loader montase multibahasa (ref: bagian "Loader" di hsr-reference) | ✅ selesai |
-| 2 | Bingkai monitor + chrome jendela (app penuh di dalam bingkai, breadcrumb, tombol ↩) + restyle desktop | ⏳ belum mulai |
+| 2 | Bingkai monitor + chrome jendela (app penuh di dalam bingkai, breadcrumb, tombol ↩) + restyle desktop | ✅ selesai |
 | 3 | Projects → gaya δ-me13 (rak folder timeline, progress bar hatch, tree + panel detail) | ⏳ belum mulai |
 | 4 | Profile → "Penulis Penciptaan" (bikin ornamen buku di sini, dipakai ulang di tahap 5) | ⏳ belum mulai |
 | 5 | Chronicles → tab Romawi, Daftar Isi, halaman cerita | ⏳ belum mulai |
@@ -34,6 +34,13 @@ Ide yang ditunda (cuma dikerjakan kalau pemilik minta):
 
 Kalau sebuah keputusan udah dijawab, catat di `docs/decisions/NNNN-judul.md` (ADR singkat) dan update bagian ini.
 
+Pilihan default di tahap 2 (diambil agent, belum dikonfirmasi pemilik, gampang diganti):
+- Tombol bulat kiri bawah ("Author's Reward") membuka app Resume/CV.
+- Teks kiri bawah: `UID: HanashiroYuriku`.
+- Tombol ✕ di desktop dan tombol pindah mode ("⇄ Open 'As I've Written'") nggak dibuat, karena belum ada mode buku. Tombol ↩ cuma muncul waktu app terbuka, dan Esc juga bisa dipakai buat kembali.
+- Tagline "A Story about Tomorrow, dedicated to you." dan kutipan epilog tetap ada di dalam layar.
+- Di HP: bingkai lebih tipis, tombol bulat dan UID disembunyikan, separuh kelopak dimatikan.
+
 ## Temuan di kode
 
 Bug:
@@ -49,8 +56,8 @@ Konten:
 
 Lint: kondisi awal v1 ada 13 error dan 8 warning, tapi `next build` tetap lolos. Dirapikan waktu tahap yang menyentuh file-nya, jangan sekaligus:
 - `react/no-unescaped-entities` (`'` dan `"` di teks JSX): ProfileApp, ResumeApp, dll.
-- `react-hooks/set-state-in-effect`: ProjectsApp (reset index gambar), MusicPlayer (portal node), dll.
-- `react-hooks/exhaustive-deps`: MusicPlayer.
+- `react-hooks/set-state-in-effect`: ProjectsApp (reset index gambar). Yang di MusicPlayer (portal node) ✅ udah beres di tahap 2: wadah video sekarang dikirim dari page lewat callback ref.
+- `react-hooks/exhaustive-deps` di MusicPlayer: sengaja dibiarkan. Kalau `isPlaying` dimasukkan ke deps, audio bakal di-load ulang tiap play/pause. Perbaikan yang bener butuh refactor alur audio, jadi dikerjakan terpisah kalau pemilik minta.
 - `@next/next/no-img-element`: lihat bagian Performa.
 
 Dependency (dicatat 2026-12-08, sengaja belum ditangani atas keputusan pemilik): `npm audit` melaporkan 20 vulnerability.

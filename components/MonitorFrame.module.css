@@ -1,0 +1,58 @@
+/* kotak piksel biru di luar bingkai yang nyala-mati kayak glitch */
+.pixel {
+  position: absolute;
+  background: #3550c8;
+  opacity: 0;
+  animation: pixelBlink 4s steps(1) infinite;
+}
+@keyframes pixelBlink {
+  0%, 100% { opacity: 0; }
+  10%, 35% { opacity: 0.8; }
+  36%, 60% { opacity: 0; }
+  61%, 70% { opacity: 0.45; }
+}
+
+/* scanline tipis di layar monitor */
+.scanlines {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(transparent 0 3px, rgba(10, 8, 30, 0.18) 3px 4px);
+}
+
+/* kelopak pink yang jatuh miring pelan */
+.petal {
+  position: absolute;
+  top: -5%;
+  border-radius: 80% 0 80% 0;
+  background: linear-gradient(135deg, #ffd1e3, #f498b8);
+  box-shadow: 0 0 8px rgba(244, 152, 184, 0.65);
+  opacity: 0.85;
+  animation-name: fall;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+@keyframes fall {
+  from { transform: translate3d(0, 0, 0) rotate(0deg); }
+  to { transform: translate3d(var(--drift), 110vh, 0) rotate(540deg); }
+}
+
+/* serpihan kristal biru yang ngambang + kelap-kelip */
+.crystal {
+  position: absolute;
+  width: 4px;
+  height: 16px;
+  background: linear-gradient(#e0f2ff, #4f8cff);
+  clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+  filter: drop-shadow(0 0 6px #60a5fa);
+  animation: float 6s ease-in-out infinite alternate;
+}
+@keyframes float {
+  from { transform: translateY(0) rotate(var(--rot)); opacity: 0.4; }
+  to { transform: translateY(-18px) rotate(var(--rot)); opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pixel, .petal, .crystal { animation: none; }
+  .petal { display: none; }
+}

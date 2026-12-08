@@ -1,11 +1,19 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
+import dynamic from 'next/dynamic';
+import Image from 'next/image';
 import Preloader from '@/components/Preloader';
-import DesktopMenu from '@/components/DesktopMenu';
+import DesktopMenu, { apps } from '@/components/DesktopMenu';
+import MonitorFrame from '@/components/MonitorFrame';
+import ScreenParticles from '@/components/ScreenParticles';
 import RealTimeClock from '@/components/RealTimeClock';
 import SystemWindow from '@/components/SystemWindow';
+import EpilogueText from '@/components/EpilogueText';
+import HeroHeader from '@/components/HeroHeader';
+import MusicPlayer from '@/components/MusicPlayer';
+import { WallpaperProvider, useWallpaper } from '@/context/WallpaperContext';
 
 const ProfileApp = dynamic(() => import('@/components/ProfileApp'));
 const ExperienceApp = dynamic(() => import('@/components/ExperienceApp'));
@@ -14,15 +22,6 @@ const ResumeApp = dynamic(() => import('@/components/ResumeApp'));
 const ContactApp = dynamic(() => import('@/components/ContactApp'));
 const WallpaperApp = dynamic(() => import('@/components/WallpaperApp'));
 
-import EpilogueText from '@/components/EpilogueText';
-import HeroHeader from '@/components/HeroHeader';
-import MusicPlayer from '@/components/MusicPlayer';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
-import { WallpaperProvider, useWallpaper } from '@/context/WallpaperContext';
-import dynamic from 'next/dynamic';
-import Image from 'next/image';
-
-
 const GlobalWallpaper = () => {
   const { isWallpaperEnabled, activeWallpaper, isVideoPlaying } = useWallpaper();
   const showWallpaper = isWallpaperEnabled && !isVideoPlaying;
@@ -30,15 +29,15 @@ const GlobalWallpaper = () => {
   return (
     <AnimatePresence>
       {showWallpaper && (
-        <motion.div 
+        <motion.div
           initial={{ opacity: 0 }}
-          animate={{ opacity: 0.25 }} 
+          animate={{ opacity: 0.25 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 1 }}
           className="absolute inset-0 z-2 pointer-events-none mix-blend-screen"
         >
           {/* Image Next.js buat nampilin wallpaper 4K yang udah di-compress */}
-          <Image 
+          <Image
             src={activeWallpaper}
             alt="System Background"
             fill
@@ -50,19 +49,13 @@ const GlobalWallpaper = () => {
     </AnimatePresence>
   );
 };
-// -------------------------------------------------------------
 
 const HologramGlitchOverlay = () => {
   return (
-    <div className="fixed inset-0 z-5 pointer-events-none overflow-hidden mix-blend-screen">
-      <motion.div 
-        className="absolute inset-0 bg-[linear-gradient(transparent_50%,rgba(99,102,241,0.05)_50%)] bg-size-[100%_4px]"
-        animate={{ y: [0, 4] }}
-        transition={{ repeat: Infinity, duration: 0.5, ease: "linear" }}
-      />
+    <div className="absolute inset-0 z-5 pointer-events-none overflow-hidden mix-blend-screen">
       <motion.div
         className="absolute inset-0 bg-indigo-500/5 mix-blend-overlay"
-        animate={{ 
+        animate={{
           opacity: [0, 0.05, 0, 0.1, 0, 0, 0.08, 0],
           scale: [1, 1.01, 1, 1, 1.02, 1, 1, 1]
         }}
@@ -81,61 +74,31 @@ export default function Home() {
   const [isLoading, setIsLoading] = useState(true);
   const [activeApp, setActiveApp] = useState<string | null>(null);
   const [isChecking, setIsChecking] = useState(true);
-
-  const [touchStart, setTouchStart] = useState<number | null>(null);
-  const [touchEnd, setTouchEnd] = useState<number | null>(null);
-  const [activeWidget, setActiveWidget] = useState(0); 
-
-  const handleTouchStart = (e: React.TouchEvent) => {
-    setTouchEnd(null);
-    setTouchStart(e.targetTouches[0].clientX);
-  };
-
-  const handleTouchMove = (e: React.TouchEvent) => {
-    setTouchEnd(e.targetTouches[0].clientX);
-  };
-
-  const handleTouchEnd = () => {
-    if (!touchStart || !touchEnd) return;
-    const distance = touchStart - touchEnd;
-    const minSwipeDistance = 40; 
-
-    if (distance > minSwipeDistance && activeWidget === 0) {
-      setActiveWidget(1); 
-    } else if (distance < -minSwipeDistance && activeWidget === 1) {
-      setActiveWidget(0); 
-    }
-  };
+  // wadah video background di dalam layar monitor, diisi lewat callback ref terus dikirim ke MusicPlayer
+  const [videoContainer, setVideoContainer] = useState<HTMLDivElement | null>(null);
 
   useEffect(() => {
     try {
       const hasSeenIntro = sessionStorage.getItem('hasSeenIntro');
       if (hasSeenIntro) {
-        setIsLoading(false); 
+        setIsLoading(false);
       }
-    } catch (error) {
+    } catch {
       console.warn("Akses sessionStorage diblokir oleh browser.");
     } finally {
       setIsChecking(false);
     }
   }, []);
 
-  const handlePreloaderComplete = () => {
-    try { sessionStorage.setItem('hasSeenIntro', 'true'); } catch (e) {}
+  // useCallback biar timer Preloader gak ke-reset tiap Home render ulang
+  const handlePreloaderComplete = useCallback(() => {
+    try { sessionStorage.setItem('hasSeenIntro', 'true'); } catch {}
     setIsLoading(false);
-  };
+  }, []);
 
-  const getAppTitle = (id: string) => {
-    switch (id) {
-      case 'profile': return 'Dionisius.exe';
-      case 'experience': return "Chronicles.exe";
-      case 'projects': return 'Projects.wav';
-      case 'resume': return 'Resume.exe';
-      case 'contact': return 'Transmission.exe';
-      case 'wallpaper': return 'Display.exe';
-      default: return 'System.exe';
-    }
-  };
+  const closeApp = useCallback(() => setActiveApp(null), []);
+
+  const activeTitle = apps.find((app) => app.id === activeApp)?.name ?? 'System.exe';
 
   if (isChecking) {
     return <main className="w-full h-screen bg-slate-900"></main>;
@@ -143,89 +106,78 @@ export default function Home() {
 
   return (
     <WallpaperProvider>
-      <main className="relative w-full min-h-162.5 h-dvh flex flex-col overflow-y-auto overflow-x-hidden bg-slate-900 text-slate-100 font-sans select-none">
-        
+      <main className="relative w-full h-dvh overflow-hidden bg-[#060918] text-slate-100 font-sans select-none">
+
         <AnimatePresence>
           {isLoading && <Preloader onComplete={handlePreloaderComplete} />}
         </AnimatePresence>
 
         {!isLoading && (
-          <>
-            <div className="fixed inset-0 z-0 bg-[radial-gradient(ellipse_at_center,var(--tw-gradient-stops))] from-indigo-900/60 via-slate-900 to-[#020617]">
-              <div className="absolute inset-0 bg-[linear-gradient(rgba(99,102,241,0.05)_1px,transparent_1px),linear-gradient(90deg,rgba(99,102,241,0.05)_1px,transparent_1px)] bg-size-[4rem_4rem] pointer-events-none"></div>
-              <div className="absolute inset-0 opacity-30 bg-[url('https://www.transparenttextures.com/patterns/stardust.png')] mix-blend-screen pointer-events-none"></div>
-              <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[60vw] h-[60vw] bg-indigo-600/10 rounded-full blur-[120px] pointer-events-none"></div>
+          <MonitorFrame
+            title={activeApp ? activeTitle : 'Beyond Mythology'}
+            isAppOpen={activeApp !== null}
+            onBack={closeApp}
+            onReward={() => setActiveApp('resume')}
+          >
+            {/* --- LAYAR: langit malam ungu --- */}
+            <div className="absolute inset-0 z-0 bg-[radial-gradient(ellipse_at_center,var(--tw-gradient-stops))] from-[#3b2a7a]/70 via-[#140f33] to-[#070512]">
+              <div className="absolute inset-0 bg-[linear-gradient(rgba(129,140,248,0.05)_1px,transparent_1px),linear-gradient(90deg,rgba(129,140,248,0.05)_1px,transparent_1px)] bg-size-[4rem_4rem]"></div>
+              <div className="absolute inset-0 opacity-30 bg-[url('https://www.transparenttextures.com/patterns/stardust.png')] mix-blend-screen"></div>
+              <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[60vw] h-[60vw] bg-indigo-600/10 rounded-full blur-[120px]"></div>
             </div>
 
             <GlobalWallpaper />
 
-            {/* Video Portal */}
-            <div id="video-portal" className="fixed inset-0 z-1 pointer-events-none mix-blend-screen"></div>
+            {/* video background dari MusicPlayer masuk ke sini */}
+            <div ref={setVideoContainer} className="absolute inset-0 z-1 pointer-events-none mix-blend-screen"></div>
 
+            <ScreenParticles />
             <HologramGlitchOverlay />
-            <HeroHeader />
 
-            <div className="relative z-10 flex-1 flex flex-col items-center justify-center w-full p-8 pb-24">
-              <DesktopMenu onOpenApp={(id) => setActiveApp(id)} />
-            </div>
+            {/* --- ISI DESKTOP --- */}
+            <div className="relative z-10 h-full flex flex-col">
+              {/* cadangan kalo layar pendek banget: masih bisa di-scroll, tapi scrollbar-nya disembunyiin */}
+              <div className="flex-1 min-h-0 overflow-y-auto flex flex-col [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+                <HeroHeader />
 
-            <div className="absolute bottom-22 lg:bottom-10 left-1/2 -translate-x-1/2 z-20 w-[95%] lg:w-auto pointer-events-none flex justify-center">
-              <motion.div animate={{ opacity: [1, 0.8, 1, 1, 0.9, 1] }} transition={{ duration: 4, repeat: Infinity, ease: "linear" }}>
-                  <EpilogueText />
-              </motion.div>
-            </div>
-
-            <div className="absolute bottom-0 left-0 right-0 z-20 flex justify-center lg:justify-end items-end p-4 pb-3 lg:p-8 pointer-events-none">
-              
-              <div className="flex items-center gap-1 lg:gap-0 pointer-events-auto w-full max-w-100 lg:max-w-[320px]">
-                
-                <button onClick={() => setActiveWidget(0)} className={`lg:hidden p-1 transition-all duration-300 shrink-0 ${activeWidget === 1 ? 'text-slate-400 hover:text-cyan-400 opacity-100 cursor-pointer' : 'text-transparent opacity-0 pointer-events-none'}`}>
-                  <ChevronLeft className="w-7 h-7" />
-                </button>
-
-                <div 
-                  className="flex-1 lg:flex-auto overflow-hidden lg:overflow-visible h-14 lg:h-auto rounded-sm lg:rounded-none relative lg:w-full"
-                  onTouchStart={handleTouchStart} onTouchMove={handleTouchMove} onTouchEnd={handleTouchEnd}
-                >
-                  <div className={`flex lg:flex-col h-full lg:h-auto w-[200%] lg:w-full lg:gap-2 transition-transform duration-300 ease-in-out ${activeWidget === 1 ? '-translate-x-1/2 lg:translate-x-0' : 'translate-x-0'}`}>
-                    
-                    <div className="w-1/2 lg:w-full h-full lg:h-auto flex items-center justify-center gap-4 text-xs lg:text-sm tracking-widest bg-slate-900/60 px-5 lg:py-2.5 rounded-sm border border-cyan-800/50 backdrop-blur-md shadow-[0_0_15px_rgba(8,145,178,0.2)] transition-all hover:bg-slate-800/80 hover:border-slate-500/50 lg:order-2">
-                      <RealTimeClock />
-                    </div>
-
-                    <div className="w-1/2 lg:w-full h-full lg:h-auto [&>div]:h-full! lg:[&>div]:h-auto! lg:order-1">
-                      <MusicPlayer />
-                    </div>
-
-                  </div>
+                <div className="flex-1 flex items-center justify-center px-4 py-6 short:py-3">
+                  <DesktopMenu onOpenApp={setActiveApp} />
                 </div>
 
-                <button onClick={() => setActiveWidget(1)} className={`lg:hidden p-1 transition-all duration-300 shrink-0 ${activeWidget === 0 ? 'text-slate-400 hover:text-cyan-400 opacity-100 cursor-pointer' : 'text-transparent opacity-0 pointer-events-none'}`}>
-                  <ChevronRight className="w-7 h-7" />
-                </button>
+                <motion.div
+                  className="px-4 pb-3 pointer-events-none"
+                  animate={{ opacity: [1, 0.8, 1, 1, 0.9, 1] }}
+                  transition={{ duration: 4, repeat: Infinity, ease: "linear" }}
+                >
+                  <EpilogueText />
+                </motion.div>
+              </div>
 
+              {/* --- BAR BAWAH: music player | Main Menu + jam --- */}
+              <div className="shrink-0 flex items-center gap-3 px-2 md:pl-14 md:pr-5 py-2 border-t border-white/15 bg-[#070512]/40 backdrop-blur-sm">
+                <div className="flex-1 min-w-0 max-w-xs">
+                  <MusicPlayer videoContainer={videoContainer} />
+                </div>
+                <div className="ml-auto flex items-center gap-4 text-slate-300">
+                  <span className="hidden sm:inline text-sm tracking-wide">Main Menu</span>
+                  <RealTimeClock />
+                </div>
               </div>
             </div>
 
             <AnimatePresence>
               {activeApp && (
-                <SystemWindow title={getAppTitle(activeApp)} onClose={() => setActiveApp(null)}>
+                <SystemWindow title={activeTitle} onClose={closeApp}>
                   {activeApp === 'profile' && <ProfileApp />}
                   {activeApp === 'experience' && <ExperienceApp />}
                   {activeApp === 'projects' && <ProjectsApp />}
                   {activeApp === 'resume' && <ResumeApp />}
                   {activeApp === 'contact' && <ContactApp />}
                   {activeApp === 'wallpaper' && <WallpaperApp />}
-                  
-                  {!['profile', 'experience', 'projects', 'resume', 'contact', 'wallpaper'].includes(activeApp) && (
-                    <div className="flex items-center justify-center w-full h-full p-8 text-center bg-slate-950">
-                      <h3 className="text-2xl text-slate-400 font-mono">Content <span className="text-indigo-400">{activeApp}</span> still booting...</h3>
-                    </div>
-                  )}
                 </SystemWindow>
               )}
             </AnimatePresence>
-          </>
+          </MonitorFrame>
         )}
       </main>
     </WallpaperProvider>

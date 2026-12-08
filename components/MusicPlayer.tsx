@@ -6,19 +6,16 @@ import { Play, Pause, SkipForward, Disc } from 'lucide-react';
 import { playlist } from '@/data/song';
 import { useWallpaper } from '@/context/WallpaperContext';
 
-export default function MusicPlayer() {
+// videoContainer = elemen di dalam layar monitor tempat video background ditaruh (dikirim dari page)
+export default function MusicPlayer({ videoContainer }: { videoContainer: HTMLElement | null }) {
   const [isPlaying, setIsPlaying] = useState(false);
   const [currentSongIndex, setCurrentSongIndex] = useState(0);
-  const [portalNode, setPortalNode] = useState<HTMLElement | null>(null);
+  const portalNode = videoContainer;
 
   const audioRef = useRef<HTMLAudioElement | null>(null);
-  const videoRef = useRef<HTMLVideoElement | null>(null); 
+  const videoRef = useRef<HTMLVideoElement | null>(null);
 
   const { setIsVideoPlaying } = useWallpaper();
-
-  useEffect(() => {
-    setPortalNode(document.getElementById('video-portal'));
-  }, []);
 
   /**
    * Syncs video playing state with the global wallpaper context.
@@ -90,7 +87,7 @@ export default function MusicPlayer() {
           loop
           muted
           playsInline
-          className={`absolute top-0 left-0 w-screen h-screen object-cover scale-[1.35] transition-opacity duration-1000 ${
+          className={`absolute inset-0 w-full h-full object-cover scale-[1.35] transition-opacity duration-1000 ${
             isPlaying ? 'opacity-15' : 'opacity-0'
           }`}
         />,
