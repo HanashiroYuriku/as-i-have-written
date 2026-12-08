@@ -37,7 +37,7 @@ const GlobalWallpaper = () => {
           transition={{ duration: 1 }}
           className="absolute inset-0 z-2 pointer-events-none mix-blend-screen"
         >
-          // 2. Komponen Image Next.js murni bertugas menampilkan gambar 4K yang sudah di-compress
+          {/* Image Next.js buat nampilin wallpaper 4K yang udah di-compress */}
           <Image 
             src={activeWallpaper}
             alt="System Background"

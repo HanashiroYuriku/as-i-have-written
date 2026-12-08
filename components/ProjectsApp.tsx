@@ -184,7 +184,7 @@ export default function ProjectsApp() {
             {/* Sisi Kanan: Visual Data / Gambar */}
             <div className="flex flex-col h-full">
               <div className={`flex items-center gap-2 mb-4 transition-colors duration-300 ${hasImages ? 'opacity-70' : ''}`}>
-                <div className={`w-1.5 h-1.5 rounded-full animate-pulse ${hasImages ? 'border-cyan-800/60 shadow-[0_0_20px_rgba(8,145,178,0.15)]' : 'bg-red-500 shadow-[0_0_8px_rgba(239,68,68,0.8)]'}`}></div>
+                <div className={`w-1.5 h-1.5 rounded-full animate-pulse ${hasImages ? 'bg-cyan-400 shadow-[0_0_8px_rgba(34,211,238,0.8)]' : 'bg-red-500 shadow-[0_0_8px_rgba(239,68,68,0.8)]'}`}></div>
                 <span className={`text-[10px] tracking-widest uppercase ${hasImages ? 'text-cyan-400' : 'text-red-400 font-bold'}`}>
                   {hasImages ? 'Visual System' : 'Visual System Error'}
                 </span>

@@ -8,7 +8,7 @@ Versi: web asli = tag `v1.0.0` / branch `v1` (dikunci). Hasil enhancement ini ma
 
 | Tahap | Isi | Status |
 |---|---|---|
-| 0 | Fondasi: `npm install`, benerin bug kecil (lihat "Temuan") | ⏳ belum mulai |
+| 0 | Fondasi: `npm install`, benerin bug kecil (lihat "Temuan") | ✅ selesai |
 | 1 | Loader montase multibahasa (ref: bagian "Loader" di hsr-reference) | ⏳ belum mulai |
 | 2 | Bingkai monitor + chrome jendela (app penuh di dalam bingkai, breadcrumb, tombol ↩) + restyle desktop | ⏳ belum mulai |
 | 3 | Projects → gaya δ-me13 (rak folder timeline, progress bar hatch, tree + panel detail) | ⏳ belum mulai |
@@ -19,14 +19,13 @@ Versi: web asli = tag `v1.0.0` / branch `v1` (dikunci). Hasil enhancement ini ma
 
 Aturan main: satu tahap selesai → direview pemilik → baru lanjut ke tahap berikutnya.
 
-## Keputusan yang masih terbuka
+## Keputusan
 
-Belum dijawab pemilik. **Tanyakan dulu sebelum mulai tahap terkait.**
-
-1. **Scope:** fokus ke yang udah ada aja (tanpa hub sampul buku dua mode, tanpa app baru)? Usulan: iya.
-2. **Urutan:** ikut tabel di atas, atau Projects (tahap 3) duluan? Projects adalah bagian yang paling diinginkan pemilik.
-3. **Bahasa label UI:** Inggris ("Main Menu", "Continue") seperti konten sekarang, atau Indonesia seperti di screenshot game?
-4. **Loader:** jumlah slide sekitar 9 (usulan) atau tetap 15 sapaan? Kecepatan sekitar 300 ms per slide?
+Udah diputuskan, detailnya di [decisions/0001-hsr-enhance-scope.md](decisions/0001-hsr-enhance-scope.md):
+1. Konsepnya tetap (desktop OS + app + loader), tampilannya di-enhance semirip mungkin dengan referensi.
+2. Urutan kerja ikut tabel tahap 0 sampai 7.
+3. Label UI pakai bahasa Inggris.
+4. Loader dicoba dulu: sekitar 9 slide, sekitar 300 ms per slide, lalu disesuaikan.
 
 Ide yang ditunda (cuma dikerjakan kalau pemilik minta):
 - Hub sampul buku dengan dua mode: "As I've Written" (mode buku) dan "Beyond Mythology" (mode OS).
@@ -35,11 +34,11 @@ Ide yang ditunda (cuma dikerjakan kalau pemilik minta):
 
 Kalau sebuah keputusan udah dijawab, catat di `docs/decisions/NNNN-judul.md` (ADR singkat) dan update bagian ini.
 
-## Temuan di kode (belum dibenerin)
+## Temuan di kode
 
 Bug:
-- `app/page.tsx` (sekitar baris 40): komentar `// 2. Komponen Image ...` ditulis di dalam JSX, jadi ikut kerender sebagai teks. Ganti ke `{/* */}`. → tahap 0
-- `components/ProjectsApp.tsx` (sekitar baris 187): titik indikator "Visual System" nggak kelihatan waktu project punya gambar (class `border-...` tanpa `border`/`bg`). → tahap 0 (atau otomatis hilang di tahap 3)
+- ✅ (tahap 0) `app/page.tsx` sekitar baris 40: komentar `//` di dalam JSX ikut kerender sebagai teks. Udah diganti ke `{/* */}`.
+- ✅ (tahap 0) `components/ProjectsApp.tsx` sekitar baris 187: titik indikator "Visual System" nggak kelihatan waktu project punya gambar. Udah dikasih `bg-cyan-400` + glow.
 
 Konten:
 - `data/projects.ts` (Columbina, proj-10): deskripsi bilang unit test dan Docker belum ada, tapi daftar `features` menyantumkan keduanya. Tanyakan pemilik mana yang benar.
@@ -47,6 +46,17 @@ Konten:
 - `data/song.ts` + `public/audio/shatter-the-gods-rown.mp3`: typo nama file ("crown").
 - `components/ProjectsApp.tsx`: teks "Go to Repositori".
 - `components/ExperienceApp.tsx`: tombol kiri berlabel NEXT tapi memanggil `handlePrev` (urutannya dari terbaru). Dibenerin di tahap 5.
+
+Lint: kondisi awal v1 ada 13 error dan 8 warning, tapi `next build` tetap lolos. Dirapikan waktu tahap yang menyentuh file-nya, jangan sekaligus:
+- `react/no-unescaped-entities` (`'` dan `"` di teks JSX): ProfileApp, ResumeApp, dll.
+- `react-hooks/set-state-in-effect`: ProjectsApp (reset index gambar), MusicPlayer (portal node), dll.
+- `react-hooks/exhaustive-deps`: MusicPlayer.
+- `@next/next/no-img-element`: lihat bagian Performa.
+
+Dependency (dicatat 2026-12-08, sengaja belum ditangani atas keputusan pemilik): `npm audit` melaporkan 20 vulnerability.
+- 18 cuma ada di tooling dev/build (ESLint, Babel, PostCSS, browserslist, cross-spawn, dll.). Nggak ikut ke situs produksi, risikonya rendah.
+- `next` (critical, kebanyakan DoS di Server Components) dan `sharp` (high, libvips) **ikut jalan di produksi** lewat image optimizer. Situsnya full static, jadi paparannya kecil, tapi **jangan ditunda lama**. Usulan: naik patch `next` 16.x sebagai tugas kecil tersendiri setelah tahap 1.
+- Install script `sharp` dan `unrs-resolver` belum di-approve npm (`npm install-scripts approve`), tapi build tetap jalan.
 
 Performa (dikerjakan bareng tahap terkait, jangan diselipkan):
 - Video PV total sekitar 83 MB, dan `MusicPlayer.tsx` udah memanggil `load()` sebelum musik diputar. Sebaiknya dimuat waktu play aja.
