@@ -17,7 +17,7 @@ Versi: web asli = tag `v1.0.0` / branch `v1` (dikunci). Hasil enhancement ini ma
 | 6 | Resume → Mem.exe (dialog Continue / Recap / Switch) | ✅ selesai |
 | 7 | Contact (Kotak Pesan) + Display → gaya panel kaca, + Author's Reward jadi panel Colophon | ✅ selesai |
 | 8 | Polish HP: tampilan HP berdiri (8a), HP miring/landscape (8b), warna bar loading Projects (8c) | ✅ selesai |
-| 9 | Polish lanjutan: bar bawah baru (9a), keterangan fungsi ikon desktop (9b), judul buku Cormorant (9c), animasi buka-tutup app (9d), favicon + gambar preview link (9e) | ✅ 9a, 9b selesai · 🔍 9c menunggu review |
+| 9 | Polish lanjutan: bar bawah baru (9a), keterangan fungsi ikon desktop (9b), judul buku Cormorant (9c), animasi buka-tutup app (9d), favicon + gambar preview link (9e) | ✅ 9a, 9b, 9c selesai · 🔍 9d menunggu review |
 
 Aturan main: satu tahap selesai → direview pemilik → baru lanjut ke tahap berikutnya.
 
@@ -88,6 +88,7 @@ Tahap 9 (disetujui pemilik, efek suara klik dibatalin karena bakal berisik, kota
 - 9a, bar bawah: pemutar musik ganti gaya "tray" tanpa kotak dan tanpa cyan (putih + periwinkle kayak ikon desktop), label "Phonograph.exe" dihapus, judul lagu geser pelan bolak-balik kalo kepanjangan (`@keyframes marquee` di `globals.css`, jaraknya diitung pake ResizeObserver; reduced motion = dipotong "..."). Pemutar musik + jam pindah ke kanan dipisah garis tipis, jam dua baris (jam di atas, tanggal kecil di bawah). Teks "Main Menu" dihapus karena di web ini gak ada fungsinya. Kiri bar dikosongin buat tombol Author's Reward. Awalan "[VID]" di judul lagu (`data/song.ts`) dihapus, gantinya ikon film kecil yang muncul otomatis kalo lagunya punya `video` (usulan agent, disetujui pemilik).
 - 9b, keterangan fungsi di ikon desktop (`hint` di daftar `apps`, `components/DesktopMenu.tsx`): `// about me`, `// experience`, `// projects`, `// resume`, `// contact`, `// wallpaper`, mono periwinkle redup. Cuma disembunyiin di layar lebar yang pake mouse (`md:pointer-fine:`), muncul pas hover/fokus. Di HP dan tablet layar sentuh selalu keliatan karena gak ada hover. Tempatnya selalu disediain (cuma opacity yang berubah) biar ikon gak lompat.
 - 9c, judul buku pake Cormorant (`components/ExperienceApp.tsx`): "Contents" kapital semibold dengan jarak huruf lebar (senada sama "Echoes of the Past" di loader dan "See You Tomorrow"), judul bab Cormorant semibold huruf biasa (bukan kapital, soalnya judulnya panjang) dan ukurannya dinaikin dikit karena huruf kecil Cormorant emang lebih mungil. Nama di Profile tetap serif v1.
+- 9d, animasi buka-tutup app (`components/SystemWindow.tsx`, prop `variant`; daftar app buku ada di `BOOK_APPS` di `app/page.tsx`): app buku (Profile, Chronicles, Resume) kebuka kayak sampul, mulai dari tengah, agak kecil, miring dikit (rotateY + rotate tipis), terus rata dalam ~0.45 detik. App OS (Projects, Contact, Display) pake glitch ~0.25 detik: geser kiri-kanan dikit + kedip, plus satu garis scan periwinkle nyapu dari atas ke bawah. Kalo `prefers-reduced-motion`, dua-duanya jadi fade biasa. Perspective cuma dipasang selama rotateY belum 0, biar pas diem transform-nya `none` dan teks gak buram.
 - Temuan, belum dikerjain: `MusicPlayer.tsx` dari dulu punya 2 warning lint `react-hooks/exhaustive-deps` (effect ganti lagu + effect video). Logika audio sengaja gak disentuh di 9a.
 
 ## Temuan di kode

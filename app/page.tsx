@@ -23,6 +23,9 @@ const ContactApp = dynamic(() => import('@/components/ContactApp'));
 const WallpaperApp = dynamic(() => import('@/components/WallpaperApp'));
 const ColophonPanel = dynamic(() => import('@/components/ColophonPanel'));
 
+// app yang tampilannya buku, animasi bukanya kayak sampul kebuka. sisanya app OS, animasinya glitch
+const BOOK_APPS = ['profile', 'experience', 'resume'];
+
 const GlobalWallpaper = () => {
   const { isWallpaperEnabled, activeWallpaper, isVideoPlaying } = useWallpaper();
   const showWallpaper = isWallpaperEnabled && !isVideoPlaying;
@@ -180,7 +183,7 @@ export default function Home() {
 
             <AnimatePresence>
               {activeApp && (
-                <SystemWindow title={activeTitle} onClose={closeApp}>
+                <SystemWindow title={activeTitle} variant={BOOK_APPS.includes(activeApp) ? 'book' : 'os'} onClose={closeApp}>
                   {activeApp === 'profile' && <ProfileApp />}
                   {activeApp === 'experience' && <ExperienceApp />}
                   {activeApp === 'projects' && <ProjectsApp />}
