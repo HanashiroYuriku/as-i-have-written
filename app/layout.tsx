@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { JetBrains_Mono, Noto_Sans, Space_Grotesk } from "next/font/google";
+import { Cormorant_Garamond, JetBrains_Mono, Noto_Sans, Space_Grotesk } from "next/font/google";
 import "./globals.css";
 
 // font di-host sendiri lewat next/font, dipake lewat CSS variable (sekarang baru dipake loader)
@@ -9,6 +9,13 @@ const notoSans = Noto_Sans({
   subsets: ["latin", "cyrillic", "greek", "devanagari"],
   style: ["normal", "italic"],
   variable: "--font-noto-sans",
+});
+// serif klasik buat judul bernuansa buku cerita (mis. "Days With You" di Mem.exe)
+const cormorant = Cormorant_Garamond({
+  subsets: ["latin"],
+  weight: ["500", "600", "700"],
+  style: ["normal", "italic"],
+  variable: "--font-cormorant",
 });
 
 export const metadata: Metadata = {
@@ -24,7 +31,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`h-full antialiased ${spaceGrotesk.variable} ${jetbrainsMono.variable} ${notoSans.variable}`}
+      className={`h-full antialiased ${spaceGrotesk.variable} ${jetbrainsMono.variable} ${notoSans.variable} ${cormorant.variable}`}
     >
       <body suppressHydrationWarning className="min-h-full flex flex-col">
         {children}

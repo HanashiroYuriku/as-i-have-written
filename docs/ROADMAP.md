@@ -14,8 +14,8 @@ Versi: web asli = tag `v1.0.0` / branch `v1` (dikunci). Hasil enhancement ini ma
 | 3 | Projects → gaya δ-me13 (rak folder timeline, progress bar hatch, tree + panel detail) | ✅ selesai |
 | 4 | Profile → "Penulis Penciptaan" (bikin ornamen buku di sini, dipakai ulang di tahap 5) | ✅ selesai |
 | 5 | Chronicles → tab Romawi, Daftar Isi, halaman cerita | ✅ selesai |
-| 6 | Resume → Mem.exe (dialog Continue / Recap / Switch) | ⏳ belum mulai |
-| 7 | Contact (Kotak Pesan) + Display → gaya panel kaca | ⏳ belum mulai |
+| 6 | Resume → Mem.exe (dialog Continue / Recap / Switch) | ✅ selesai |
+| 7 | Contact (Kotak Pesan) + Display → gaya panel kaca, + Author's Reward jadi panel Colophon | ⏳ belum mulai |
 
 Aturan main: satu tahap selesai → direview pemilik → baru lanjut ke tahap berikutnya.
 
@@ -35,14 +35,14 @@ Ide yang ditunda (cuma dikerjakan kalau pemilik minta):
 Kalau sebuah keputusan udah dijawab, catat di `docs/decisions/NNNN-judul.md` (ADR singkat) dan update bagian ini.
 
 Pilihan default di tahap 2 (diambil agent, belum dikonfirmasi pemilik, gampang diganti):
-- Tombol bulat kiri bawah ("Author's Reward") membuka app Resume/CV.
+- Tombol bulat kiri bawah ("Author's Reward") membuka app Resume/CV. **Diputuskan pemilik (tahap 6):** isinya dobel dengan ikon Resume di desktop, jadi di tahap 7 diganti jadi panel **Colophon** (ucapan terima kasih, info situs v2.0.0 + stack + link repo, disclaimer fan-made tema HSR milik HoYoverse).
 - Teks kiri bawah: `UID: HanashiroYuriku`.
 - Tombol ✕ di desktop dan tombol pindah mode ("⇄ Open 'As I've Written'") nggak dibuat, karena belum ada mode buku. Tombol ↩ cuma muncul waktu app terbuka, dan Esc juga bisa dipakai buat kembali.
 - Tagline "A Story about Tomorrow, dedicated to you." dan kutipan epilog tetap ada di dalam layar.
 - Di HP: bingkai lebih tipis, tombol bulat dan UID disembunyikan, separuh kelopak dimatikan.
 
 Pilihan default di tahap 4 (diambil agent, belum dikonfirmasi pemilik):
-- Kartu foto ikut gaya kartu tarot referensi (bingkai garis runcing, tepi hologram, gradasi terakota, pilar garis). Atas permintaan pemilik, pita nama dan busur medali di atas kepala dihapus.
+- Kartu foto ikut gaya kartu tarot referensi (bingkai garis runcing, tepi hologram, gradasi terakota). Atas permintaan pemilik, pita nama, busur medali di atas kepala, dan garis pilar putih di sisi foto dihapus.
 - Viewer gambar fullscreen dipisah ke `components/ImageViewer.tsx` biar bisa dipake ulang (sekarang cuma Projects; zoom foto di Profile dihapus atas permintaan pemilik).
 - Ornamen buku (`BookSpread`, `BookPillar`, `BookCloud`) ada di `components/BookSpread.tsx`, disiapin buat dipake ulang di tahap 5.
 
@@ -54,6 +54,16 @@ Pilihan default di tahap 5 (diambil agent, belum dikonfirmasi pemilik):
 - Halaman cerita: kiri label "Chapter N", periode, judul, ornamen —∞—, role italic, deskripsi rata tengah. Kanan foto dokumentasi dengan tepi pudar, caption, dan tombol fullscreen (pakai `ImageViewer`, biar sertifikat tetap kebaca).
 - Panah kiri/kanan keyboard buat pindah bab.
 - `BookSpread` dapet prop `trim="gold"` (pita emas bergerigi).
+
+Pilihan default di tahap 6 (diambil agent, belum dikonfirmasi pemilik):
+- Mem nyeritain timeline CV dari yang paling lama ke terbaru (`data/resume.ts` nggak diubah, dibalik di komponen). Satu baris per klik dengan efek mengetik. Continue waktu teks lagi diketik = langsung tampilin semua. Abis baris terakhir tombolnya jadi "From the start".
+- Enter / panah kanan = Continue. Kalau `prefers-reduced-motion`, teks langsung muncul tanpa efek mengetik.
+- "Recap" = daftar semua baris dari yang terbaru ke terlama (atas permintaan pemilik), klik salah satu buat lompat ke sana.
+- "Switch CV" = ganti bahasa CV (EN/ID) buat tombol "Download CV" di sebelahnya. Default EN. Labelnya awalnya cuma "Switch", diganti atas permintaan pemilik biar jelas.
+- Tombol sertifikat + link "Verify" muncul di kotak dialog kalau barisnya punya. Sertifikat dibuka pakai `ImageViewer` (ID sertifikat ada di judul viewer). Modal sertifikat lama dihapus.
+- Judul "ECHOES OF THE PAST" (awalnya "Days With You", diganti pemilik) pakai Cormorant Garamond semibold kapital (`--font-cormorant` dari `app/layout.tsx`) atas permintaan pemilik. Siluet matahari di sudut kiri atas.
+- Ide, belum dikerjakan: judul buku lain (Contents, judul bab, nama di Profile) bisa ikut Cormorant biar seragam. Tunggu keputusan pemilik.
+- Scrollbar global (cyan, warisan tema lama) disembunyiin di app buku (Profile, Chronicles, Resume) karena nggak nyambung. Daftar Recap pakai scrollbar tipis warna emas.
 
 ## Temuan di kode
 
@@ -69,7 +79,7 @@ Konten:
 - ✅ (tahap 5) `components/ExperienceApp.tsx`: tombol kiri berlabel NEXT tapi memanggil `handlePrev`. Sekarang bab urut dari yang lama, "Previous" mundur dan "›" maju.
 
 Lint: kondisi awal v1 ada 13 error dan 8 warning, tapi `next build` tetap lolos. Dirapikan waktu tahap yang menyentuh file-nya, jangan sekaligus:
-- `react/no-unescaped-entities` (`'` dan `"` di teks JSX): ✅ ProfileApp beres di tahap 4. Sisa: ResumeApp, dll.
+- `react/no-unescaped-entities` (`'` dan `"` di teks JSX): ✅ ProfileApp beres di tahap 4, ✅ ResumeApp di tahap 6. Sisa: app lain yang belum disentuh.
 - `react-hooks/set-state-in-effect`: ✅ ProjectsApp beres di tahap 3 (reset index gambar sekarang terjadi di `goTo`, bukan di effect). Yang di MusicPlayer (portal node) ✅ udah beres di tahap 2: wadah video sekarang dikirim dari page lewat callback ref.
 - `react-hooks/exhaustive-deps` di MusicPlayer: sengaja dibiarkan. Kalau `isPlaying` dimasukkan ke deps, audio bakal di-load ulang tiap play/pause. Perbaikan yang bener butuh refactor alur audio, jadi dikerjakan terpisah kalau pemilik minta.
 - `@next/next/no-img-element`: lihat bagian Performa.
@@ -81,6 +91,6 @@ Dependency (dicatat 2026-12-08, sengaja belum ditangani atas keputusan pemilik):
 
 Performa (dikerjakan bareng tahap terkait, jangan diselipkan):
 - Video PV total sekitar 83 MB, dan `MusicPlayer.tsx` udah memanggil `load()` sebelum musik diputar. Sebaiknya dimuat waktu play aja.
-- `ResumeApp` masih pakai `<img>`, padahal README mengklaim `next/image`. ✅ `ProfileApp` (tahap 4) dan `ExperienceApp` (tahap 5) udah pindah ke `next/image`.
+- ✅ `<img>` → `next/image`: `ProfileApp` (tahap 4), `ExperienceApp` (tahap 5), `ResumeApp` (tahap 6).
 - `app/page.tsx`: texture stardust diambil dari transparenttextures.com (situs eksternal). Sebaiknya di-host sendiri atau dibuat pakai CSS.
 - `next.config.ts`: `allowedDevOrigins` di-hardcode ke IP LAN `192.168.1.42`.

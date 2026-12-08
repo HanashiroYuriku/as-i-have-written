@@ -26,7 +26,7 @@ const PHOTO = '/profile-pict-ayaka.jpeg';
 export default function ProfileApp() {
   return (
     // latar kosmik gelap di belakang buku
-    <div className="w-full h-full overflow-y-auto md:overflow-hidden bg-[radial-gradient(ellipse_at_top,#1d2347_0%,#0b0e1f_55%,#05060d_100%)] p-3 md:p-8 md:short:p-4">
+    <div className="w-full h-full overflow-y-auto md:overflow-hidden [scrollbar-width:none] [&::-webkit-scrollbar]:hidden bg-[radial-gradient(ellipse_at_top,#1d2347_0%,#0b0e1f_55%,#05060d_100%)] p-3 md:p-8 md:short:p-4">
       <BookSpread
         left={
           <motion.div
@@ -38,8 +38,9 @@ export default function ProfileApp() {
             {/* awan samar di pojok halaman */}
             <BookCloud className="absolute top-4 right-6 w-28 md:w-40 text-[#8b6b4a]/10 pointer-events-none" />
 
-            <p className="text-lg md:text-2xl md:short:text-xl font-medium italic text-[#b5583a] mb-1">Hi, I&apos;m</p>
-            <h1 className="text-3xl md:text-5xl md:short:text-4xl font-bold leading-tight text-[#3d2e25]">
+            {/* font serif + gaya "Hi, I'm" ikut versi v1 atas permintaan pemilik */}
+            <p className="text-lg md:text-xl font-serif text-[#8b6b4a] mb-2 tracking-widest uppercase">Hi, I&apos;m</p>
+            <h1 className="text-3xl md:text-5xl md:short:text-4xl font-bold font-serif leading-tight text-[#3d2e25]">
               Dionisius Geovanni<br />Caesario
             </h1>
             <div className="mt-3 mb-6 md:short:mb-4 flex items-center gap-2" aria-hidden>
@@ -115,14 +116,6 @@ export default function ProfileApp() {
                     <div className="absolute inset-0 pointer-events-none" aria-hidden>
                       {/* langit terakota di bagian atas kartu */}
                       <div className="absolute inset-x-0 top-0 h-[45%] bg-linear-to-b from-[#b5583a]/70 via-[#b5583a]/25 to-transparent" />
-
-                      {/* pilar garis di sisi bawah kartu */}
-                      {['left-[5%]', 'right-[5%]'].map((side) => (
-                        <div key={side} className={`absolute ${side} top-[52%] bottom-[4%] w-1.5 flex justify-between`}>
-                          <span className="w-px bg-[#f8f4e6]/85" />
-                          <span className="w-px bg-[#f8f4e6]/85" />
-                        </div>
-                      ))}
                     </div>
                   </div>
                 </div>
