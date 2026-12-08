@@ -17,6 +17,7 @@ Versi: web asli = tag `v1.0.0` / branch `v1` (dikunci). Hasil enhancement ini ma
 | 6 | Resume → Mem.exe (dialog Continue / Recap / Switch) | ✅ selesai |
 | 7 | Contact (Kotak Pesan) + Display → gaya panel kaca, + Author's Reward jadi panel Colophon | ✅ selesai |
 | 8 | Polish HP: tampilan HP berdiri (8a), HP miring/landscape (8b), warna bar loading Projects (8c) | ✅ selesai |
+| 9 | Polish lanjutan: bar bawah baru (9a), keterangan fungsi ikon desktop (9b), judul buku Cormorant (9c), animasi buka-tutup app (9d), favicon + gambar preview link (9e) | ✅ 9a selesai · 9b dikerjakan |
 
 Aturan main: satu tahap selesai → direview pemilik → baru lanjut ke tahap berikutnya.
 
@@ -83,6 +84,10 @@ Tahap 8 (polish HP, hasil cek pakai Chrome headless di 390×844, 360×740, dan 8
 - 8b, HP miring: sebelumnya HP miring (lebar ≥768 tapi tinggi sekitar 390) kena layout desktop dua kolom dan rusak. Sekarang varian `md:` ditimpa di `app/globals.css` jadi butuh lebar ≥48rem **dan** tinggi ≥30rem (480px), jadi HP miring otomatis pakai layout HP (satu kolom, bisa di-scroll). Laptop pendek (varian `short:`, tinggi sampai 720px) tetap dapat layout desktop. Yang ikut disamain: titik snap rak Projects di JS (`MD_QUERY`) dan ukuran panel di `ProjectsApp.module.css`, karena dua-duanya harus cocok sama posisi garis kursor. Tambah varian `phone-land:` (lebar ≥40rem, tinggi <30rem) buat ngerapetin: 6 ikon desktop sebaris (desktop muat tanpa scroll) dan Mem dikecilin. Kartu Contact jadi 2 kolom mulai 640px.
 - 8c, bar loading Projects (permintaan pemilik): warna isi abu di 0%, biru `#6db8ff` sekitar 25% (ditahan sampai 65%), lalu geser ke merah `#ff4d5e` di 100%. Campurannya pakai `color-mix` oklch biar transisinya lewat ungu-magenta. Mulai 85% masuk mode error: kotak persen, garis miring, kursor, glow folder, label, hujan biner, kotak glitch, dan kotak judul project jadi merah, ditambah lapisan merah di belakang konten dan kedip glitch merah tipis yang terus berulang pelan selama mode error (siklus 7 detik: kedip ganda di awal + satu di tengah), atas permintaan pemilik biar gak ganggu. Di 100% muncul label `[ERROR]` yang kedip pelan. Kedip dan animasi mati kalau `prefers-reduced-motion`.
 
+Tahap 9 (disetujui pemilik, efek suara klik dibatalin karena bakal berisik, kotak glitch biru di luar bingkai dibiarin):
+- 9a, bar bawah: pemutar musik ganti gaya "tray" tanpa kotak dan tanpa cyan (putih + periwinkle kayak ikon desktop), label "Phonograph.exe" dihapus, judul lagu geser pelan bolak-balik kalo kepanjangan (`@keyframes marquee` di `globals.css`, jaraknya diitung pake ResizeObserver; reduced motion = dipotong "..."). Pemutar musik + jam pindah ke kanan dipisah garis tipis, jam dua baris (jam di atas, tanggal kecil di bawah). Teks "Main Menu" dihapus karena di web ini gak ada fungsinya. Kiri bar dikosongin buat tombol Author's Reward. Awalan "[VID]" di judul lagu (`data/song.ts`) dihapus, gantinya ikon film kecil yang muncul otomatis kalo lagunya punya `video` (usulan agent, disetujui pemilik).
+- Temuan, belum dikerjain: `MusicPlayer.tsx` dari dulu punya 2 warning lint `react-hooks/exhaustive-deps` (effect ganti lagu + effect video). Logika audio sengaja gak disentuh di 9a.
+
 ## Temuan di kode
 
 Bug:
@@ -105,7 +110,7 @@ Lint: kondisi awal v1 ada 13 error dan 8 warning, tapi `next build` tetap lolos.
 
 Dependency (dicatat 2026-12-08, sengaja belum ditangani atas keputusan pemilik): `npm audit` melaporkan 20 vulnerability.
 - 18 cuma ada di tooling dev/build (ESLint, Babel, PostCSS, browserslist, cross-spawn, dll.). Nggak ikut ke situs produksi, risikonya rendah.
-- `next` (critical, kebanyakan DoS di Server Components) dan `sharp` (high, libvips) **ikut jalan di produksi** lewat image optimizer. Situsnya full static, jadi paparannya kecil, tapi **jangan ditunda lama**. Usulan: naik patch `next` 16.x sebagai tugas kecil tersendiri setelah tahap 1.
+- `next` (critical, kebanyakan DoS di Server Components) dan `sharp` (high, libvips) **ikut jalan di produksi** lewat image optimizer. Situsnya full static, jadi paparannya kecil, tapi **jangan ditunda lama**. Usulan: naik patch `next` 16.x sebagai tugas kecil tersendiri setelah tahap 1. **Update: dikerjakan sendiri oleh pemilik di laptopnya**, agent nggak perlu menyentuh ini.
 - Install script `sharp` dan `unrs-resolver` belum di-approve npm (`npm install-scripts approve`), tapi build tetap jalan.
 
 Performa (dikerjakan bareng tahap terkait, jangan diselipkan):

@@ -156,22 +156,23 @@ export default function Home() {
                 </motion.div>
               </div>
 
-              {/* --- BAR BAWAH: music player | Main Menu + jam --- */}
-              <div className="shrink-0 flex items-center gap-3 px-2 md:pl-14 md:pr-5 py-2 border-t border-white/15 bg-[#070512]/40 backdrop-blur-sm">
-                <div className="flex-1 min-w-0 max-w-xs">
-                  <MusicPlayer videoContainer={videoContainer} />
-                </div>
-                <div className="ml-auto flex items-center gap-4 text-slate-300">
-                  {/* versi HP dari tombol Author's Reward (tombol bulatnya cuma muncul di layar lebar) */}
-                  <button
-                    type="button"
-                    onClick={() => setIsColophonOpen(true)}
-                    className="md:hidden p-1.5 rounded-full border border-[#7aa2ff]/70 text-white"
-                    aria-label="Author's Reward"
-                  >
-                    <Gift className="w-4 h-4" strokeWidth={1.5} />
-                  </button>
-                  <span className="hidden sm:inline font-mono text-sm tracking-wide">Main Menu</span>
+              {/* --- BAR BAWAH: kiri dikosongin buat tombol Author's Reward, kanan "tray": music player | jam --- */}
+              <div className="shrink-0 flex items-center gap-3 px-3 md:pl-14 md:pr-5 py-2 min-h-14 border-t border-white/15 bg-[#070512]/40 backdrop-blur-sm">
+                {/* versi HP dari tombol Author's Reward (tombol bulatnya cuma muncul di layar lebar) */}
+                <button
+                  type="button"
+                  onClick={() => setIsColophonOpen(true)}
+                  className="md:hidden shrink-0 p-1.5 rounded-full border border-[#7aa2ff]/70 text-white"
+                  aria-label="Author's Reward"
+                >
+                  <Gift className="w-4 h-4" strokeWidth={1.5} />
+                </button>
+
+                <div className="ml-auto flex-1 min-w-0 flex items-center justify-end gap-3 md:gap-4">
+                  <div className="flex-1 min-w-0 max-w-xs">
+                    <MusicPlayer videoContainer={videoContainer} />
+                  </div>
+                  <span className="shrink-0 w-px h-8 bg-white/20" aria-hidden />
                   <RealTimeClock />
                 </div>
               </div>

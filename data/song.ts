@@ -7,31 +7,31 @@ export interface Song {
 
 export const playlist: Song[] = [
   {
-    title: "[VID]Ripples of Past Reverie",
+    title: "Ripples of Past Reverie",
     src: "/audio/ripples-pv.mp3",
     artwork: "/artworks/ripples-of-past-reverie.png",
     video: "/video/ripples-pv.webm",
   },
   {
-    title: "[VID]With You Once More",
+    title: "With You Once More",
     src: "/audio/with-you-once-more-pv.mp3",
     artwork: "/artworks/with-you-once-more.png",
     video: "/video/with-you-once-more-pv.webm",
   },
   {
-    title: "[VID]Nameless Faces",
+    title: "Nameless Faces",
     src: "/audio/nameless-faces-pv.mp3",
     artwork: "/artworks/nameless-faces.png",
     video: "/video/nameless-faces-pv.webm",
   },
   {
-    title: "[VID]Proi Proi",
+    title: "Proi Proi",
     src: "/audio/proi-proi-pv.mp3",
     artwork: "/artworks/proi-proi.png",
     video: "/video/proi-proi-pv.webm",
   },
   {
-    title: "[VID]Nameless Faces JP",
+    title: "Nameless Faces JP",
     src: "/audio/nameless-faces-jp.mp3",
     artwork: "/artworks/nameless-faces.png",
     video: "/video/nameless-faces-pv.webm",
