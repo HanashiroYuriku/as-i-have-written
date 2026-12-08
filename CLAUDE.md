@@ -1,1 +1,26 @@
 @AGENTS.md
+
+# As I've Written — konvensi proyek
+
+Web portfolio pribadi bertema UI "As I've Written" (Honkai: Star Rail, Amphoreus). Next.js 16 (App Router, dev pakai `--webpack`), React 19, TypeScript, Tailwind v4, Framer Motion, Lucide.
+
+## Baca dulu sebelum kerja
+- `docs/ROADMAP.md`: rencana enhancement, status tiap tahap, keputusan yang masih terbuka, dan temuan bug.
+- `docs/design/hsr-reference.md`: deskripsi detail screenshot referensi game + spesifikasi loader. Screenshot aslinya **nggak ada di repo**, jadi dokumen ini satu-satunya acuan visual.
+- `docs/decisions/`: catatan keputusan (ADR), kalau udah ada.
+
+## Struktur
+- `app/page.tsx`: shell desktop (preloader, wallpaper, overlay glitch, menu ikon, music player, jam, `SystemWindow`).
+- `components/*App.tsx`: isi tiap "aplikasi" (Profile, Experience/Chronicles, Projects, Resume, Contact, Wallpaper/Display).
+- `data/*.ts`: **semua konten** ada di sini. Update konten = edit data, bukan komponen.
+- `context/WallpaperContext.tsx`: satu-satunya state global (wallpaper + flag video lagi diputar).
+- `public/`: aset (audio, video, wallpaper, sertifikat, CV).
+
+## Aturan
+- Kerja bertahap sesuai `docs/ROADMAP.md`. Satu tahap selesai → tunggu review pemilik sebelum lanjut ke tahap berikutnya.
+- Enhancement dikerjakan di branch `feat/...`, lalu di-merge ke `master`.
+- Ornamen bergaya game (bingkai, trim, pilar, medali, panel kaca) **dibuat sendiri pakai CSS/SVG**. Jangan ambil atau menjiplak artwork/aset game. Kartu tarot dan potret karakter diganti foto/gambar milik pemilik.
+- Animasi berat (3D, partikel, hujan biner) dikurangi di mobile dan dimatikan kalau `prefers-reduced-motion`.
+- Komentar pakai `//` gaya Indonesia santai, tanpa JSDoc. Di JSX pakai `{/* ... */}`, jangan `//` (itu kerender jadi teks).
+- Refactor di luar scope tahap yang sedang dikerjakan dicatat dulu di ROADMAP, jangan diselipkan.
+- Setelah tiap perubahan, laporkan lokasi perubahan per file dengan link `[file:line](path#Lline)` (nomor baris diambil lewat grep).
