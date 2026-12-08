@@ -23,6 +23,14 @@ const greatVibes = Great_Vibes({ subsets: ["latin"], weight: "400", variable: "-
 export const metadata: Metadata = {
   title: "As I've Written | Hanashiro Yuriku",
   description: "Dionisius Geovanni Caesario's personal profile website, showcasing projects, skills, and contact information in a unique terminal-inspired design.",
+  // gambar preview link, digambar di app/og/route.tsx
+  openGraph: {
+    title: "As I've Written",
+    description: 'A Story About Tomorrow, Dedicated to You',
+    images: [{ url: '/og', width: 1200, height: 630, alt: "As I've Written: a story about tomorrow, dedicated to you" }],
+  },
+  // biar di X/Twitter gambarnya tampil gede
+  twitter: { card: 'summary_large_image', images: ['/og'] },
 };
 
 export default function RootLayout({
