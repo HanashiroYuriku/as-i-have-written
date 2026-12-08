@@ -104,7 +104,8 @@ export default function ExperienceApp() {
                   <div className="flex items-end justify-between gap-4">
                     <div>
                       <p className="text-[10px] md:text-xs font-bold tracking-[0.3em] uppercase text-[#b5583a]">Chronicles</p>
-                      <h1 className="text-3xl md:text-5xl md:short:text-4xl font-bold text-[#3d2e25]">Contents</h1>
+                      {/* judul buku pake Cormorant kapital, sama kayak "Echoes of the Past" + "See You Tomorrow" */}
+                      <h1 className="font-(family-name:--font-cormorant) text-3xl md:text-5xl md:short:text-4xl font-semibold uppercase tracking-[0.12em] text-[#3d2e25]">Contents</h1>
                       <p className="mt-1 text-xs md:text-sm italic text-[#8b6b4a]">From the first page to the latest.</p>
                     </div>
 
@@ -157,7 +158,8 @@ export default function ExperienceApp() {
                         Chapter {toRoman(chapter! + 1)}
                       </span>
                       <p className="mt-3 text-xs md:text-sm tracking-wide text-[#8b6b4a]">{current.period}</p>
-                      <h1 className="mt-1 text-2xl md:text-3xl md:short:text-2xl font-bold leading-tight text-[#3d2e25]">{current.title}</h1>
+                      {/* judul bab: Cormorant juga, tapi huruf biasa (bukan kapital) karena judulnya panjang-panjang. ukurannya digedein dikit soalnya huruf kecil Cormorant emang lebih kecil */}
+                      <h1 className="mt-1 font-(family-name:--font-cormorant) text-[1.75rem] md:text-[2.4rem] md:short:text-[1.9rem] font-semibold leading-tight text-[#3d2e25]">{current.title}</h1>
                       <div className="my-3 flex items-center gap-2 text-[#8b6b4a]" aria-hidden>
                         <span className="h-px w-14 bg-[#8b6b4a]" />
                         <InfinityIcon size={14} />
