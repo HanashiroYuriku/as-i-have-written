@@ -3,7 +3,7 @@
 export const colophon = {
   version: '2.0.0',
   thanks:
-    'Thank you for reading this far. Every page of this little book was written by hand, one line at a time, and you are the reason it was worth finishing.',
+    'Thank you for your hard work all this while. From now on, no more goodbyes. The place you reside is the gentle sea of flowers. The seeds you\'ve sown are already sprouting. Let\'s walk towards tomorrow together! ',
   signature: 'Hanashiro Yuriku',
   stack: ['Next.js', 'React', 'TypeScript', 'Tailwind CSS', 'Framer Motion'],
   repoUrl: 'https://github.com/HanashiroYuriku/as-i-have-written',

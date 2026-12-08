@@ -3,14 +3,15 @@
 import { motion, Variants } from 'framer-motion';
 import { ChroniclesIcon, ContactIcon, DisplayIcon, ProfileIcon, ProjectsIcon, ResumeIcon } from './DesktopIcons';
 
-// satu-satunya sumber nama app: dipake ikon desktop + breadcrumb di MonitorFrame
+// satu-satunya sumber nama app: dipake ikon desktop + breadcrumb di MonitorFrame.
+// hint = keterangan fungsi app di bawah nama (biar pengunjung tau Transmission.exe itu kontak, dst)
 export const apps = [
-  { id: 'profile', name: 'Dionisius.exe', icon: ProfileIcon },
-  { id: 'experience', name: 'Chronicles.exe', icon: ChroniclesIcon },
-  { id: 'projects', name: 'Projects.wav', icon: ProjectsIcon },
-  { id: 'resume', name: 'CV-Resume.exe', icon: ResumeIcon },
-  { id: 'contact', name: 'Transmission.exe', icon: ContactIcon },
-  { id: 'wallpaper', name: 'Display.exe', icon: DisplayIcon },
+  { id: 'profile', name: 'Dionisius.exe', hint: 'about me', icon: ProfileIcon },
+  { id: 'experience', name: 'Chronicles.exe', hint: 'experience', icon: ChroniclesIcon },
+  { id: 'projects', name: 'Projects.wav', hint: 'projects', icon: ProjectsIcon },
+  { id: 'resume', name: 'CV-Resume.exe', hint: 'resume', icon: ResumeIcon },
+  { id: 'contact', name: 'Transmission.exe', hint: 'contact', icon: ContactIcon },
+  { id: 'wallpaper', name: 'Display.exe', hint: 'wallpaper', icon: DisplayIcon },
 ];
 
 // ikon muncul satu-satu
@@ -51,6 +52,14 @@ export default function DesktopMenu({ onOpenApp }: DesktopMenuProps) {
 
           <span className="font-mono text-xs md:text-sm font-medium text-white drop-shadow-[0_1px_4px_rgba(0,0,0,0.8)] text-center leading-tight">
             {app.name}
+          </span>
+
+          {/* keterangan fungsi: cuma disembunyiin di layar lebar yang pake mouse (muncul pas hover/fokus).
+              di HP + tablet layar sentuh selalu keliatan, soalnya gak ada hover.
+              tempatnya selalu disediain (cuma opacity yang berubah) biar ikon gak lompat */}
+          <span className="-mt-1 md:-mt-2 font-mono text-[10px] md:text-xs tracking-wide text-[#8fa6ff]/80 transition-opacity duration-300 md:pointer-fine:opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100">
+            <span aria-hidden>{'// '}</span>
+            {app.hint}
           </span>
         </motion.button>
       ))}
