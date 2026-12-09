@@ -1,0 +1,475 @@
+'use client';
+
+import { useRef, type PointerEvent as ReactPointerEvent } from 'react';
+import { motion, useReducedMotion } from 'framer-motion';
+import { BookOpen, BookOpenText, Orbit, PenLine } from 'lucide-react';
+import ScreenParticles from '@/components/ScreenParticles';
+import { RewardButton } from '@/components/MonitorFrame';
+import styles from './HubCover.module.css';
+
+// hub sampul buku, layar penuh di luar monitor (ref: screenshot hub di hsr-reference bagian 8, keputusan di ADR 0002).
+// langit malam + siluet jauh + lantai air ungu, buku perak berdiri miring di tengah.
+// semua bentuk digambar sendiri pake SVG/CSS, cuma komposisi + suasananya yang ngikut referensi
+
+export type HubMode = 'book' | 'os';
+
+// tinggi buku (--bh) ngikut tinggi layar. lebar + tebel buku diitung dari situ di CSS
+const BOOK_SIZE = '[--bh:min(42vh,24rem)] md:[--bh:min(52vh,32rem)] phone-land:[--bh:min(58vh,20rem)]';
+
+const NAVY = '#0d1747';
+const SILVER = '#dfe5f2';
+const CX = 150;
+const CY = 205;
+
+const polar = (r: number, deg: number) => {
+  const a = ((deg - 90) * Math.PI) / 180;
+  return { x: CX + r * Math.cos(a), y: CY + r * Math.sin(a) };
+};
+const fmt = (n: number) => n.toFixed(1);
+
+// cincin gerhana: 18 bulatan, bayangannya geser dari kiri ke kanan.
+// tengah urutan = gerhana total (ketutup penuh, sisa cincin korona tipis)
+const ECLIPSES = Array.from({ length: 18 }, (_, i) => {
+  const p = polar(80, i * 20);
+  const t = i / 17; // 0..1 keliling
+  const shift = (t * 2 - 1) * 16; // -16..16: bayangan lewat dari kiri ke kanan
+  return { ...p, shift, total: Math.abs(shift) < 2.5 };
+});
+
+// sinar matahari: belah ketupat tipis, panjang-pendek selang-seling
+const RAYS = Array.from({ length: 16 }, (_, i) => {
+  const deg = i * 22.5;
+  const long = i % 2 === 0;
+  const tip = polar(long ? 52 : 36, deg);
+  const l = polar(15, deg - (long ? 7 : 9));
+  const r = polar(15, deg + (long ? 7 : 9));
+  const base = polar(10, deg);
+  return `${fmt(base.x)},${fmt(base.y)} ${fmt(l.x)},${fmt(l.y)} ${fmt(tip.x)},${fmt(tip.y)} ${fmt(r.x)},${fmt(r.y)}`;
+});
+
+// bintang kecil di panel sampul (posisi dari rumus, bukan random, biar sama tiap render)
+const COVER_STARS = Array.from({ length: 26 }, (_, i) => ({
+  x: 44 + ((i * 53) % 212),
+  y: 76 + ((i * 89) % 272),
+  r: 0.6 + ((i * 7) % 3) * 0.35,
+}));
+
+// bintang di langit background
+// (pake sin biar nyebar acak tapi tetep deterministik, rumus kelipatan biasa malah bikin kolom-kolom)
+const hash = (n: number) => {
+  const v = Math.sin(n * 12.9898) * 43758.5453;
+  return v - Math.floor(v);
+};
+const SKY_STARS = Array.from({ length: 70 }, (_, i) => ({
+  x: hash(i + 1) * 100,
+  y: hash(i + 101) * 58,
+  r: 0.5 + ((i * 13) % 4) * 0.3,
+  o: 0.3 + ((i * 17) % 6) * 0.1,
+}));
+
+// siluet background (viewBox 1600x220, bawahnya nempel garis air). digambar tangan, sengaja gak rata
+const FAR_RIDGE =
+  'M0 220 V142 Q50 120 104 130 T214 110 Q262 98 318 121 T432 112 Q486 131 544 124 L604 148 Q700 138 764 151 L862 144 Q958 128 1042 137 T1182 117 Q1252 103 1322 121 T1462 109 Q1532 98 1600 118 V220Z';
+const LEFT_RUINS =
+  'M0 220 V160 L28 151 L50 134 L68 138 L94 110 L103 114 L126 86 L139 92 L163 71 L176 80 L194 97 L212 93 L235 118 L260 113 L287 139 L318 135 L349 157 L390 162 L430 183 L468 191 L500 220Z';
+// pilar jembatan (x) + tinggi dek di situ (makin ke kanan makin tinggi, kesan perspektif). pilar ke-3 runtuh
+const PIERS = [
+  { x: 1068, y: 150 },
+  { x: 1136, y: 146 },
+  { x: 1212, y: 142, broken: true },
+  { x: 1282, y: 138 },
+  { x: 1364, y: 134 },
+  { x: 1446, y: 130 },
+];
+// dek: ujung kirinya patah gerigi, ada celah di atas pilar yang runtuh
+const AQUEDUCT_DECK =
+  'M1040 168 L1048 156 L1056 160 L1062 148 L1136 144 L1180 141 L1186 152 L1192 146 L1198 156 L1204 158 L1204 168 L1180 168 L1180 160 L1062 164 Z ' +
+  'M1226 150 L1232 142 L1240 146 L1246 139 L1446 128 L1478 127 L1478 140 L1446 142 L1246 152 Z';
+// tiap bentang: pilar (agak lancip ke bawah) + lengkungan di antaranya
+const AQUEDUCT_SPANS = PIERS.flatMap((p, i) => {
+  const pier = p.broken
+    ? `M${p.x - 9} 220 L${p.x - 7} 186 L${p.x - 2} 180 L${p.x + 3} 188 L${p.x + 7} 183 L${p.x + 9} 220 Z`
+    : `M${p.x - 10} 220 L${p.x - 7} ${p.y + 12} L${p.x + 7} ${p.y + 12} L${p.x + 10} 220 Z`;
+  const next = PIERS[i + 1];
+  if (!next || p.broken || next.broken) return [pier];
+  // spandrel: bidang di antara dek sama lengkungan (atas rata ke dek, bawah melengkung)
+  const yb = Math.max(p.y, next.y) + 40;
+  const ctrl = 2 * (Math.min(p.y, next.y) + 16) - yb;
+  return [pier, `M${p.x} ${p.y + 10} L${next.x} ${next.y + 10} L${next.x} ${yb} Q${(p.x + next.x) / 2} ${ctrl} ${p.x} ${yb} Z`];
+});
+// menara reruntuhan di ujung kanan, puncaknya gerigi
+const TOWER = 'M1480 220 L1482 74 L1489 66 L1495 70 L1501 50 L1509 58 L1516 42 L1524 60 L1531 64 L1534 220 Z M1474 92 H1540 V99 H1474 Z';
+
+// serpihan kelopak sakura pink menyala di belakang buku (ref: kelopak lepas, bukan bunga utuh).
+// kelopaknya ngumpul di "arus" (garis miring): kiri ngalir sekitar cakrawala, kanan naik ke kanan atas,
+// plus beberapa nyebar jarang. koordinat di viewBox 1600x500 yang bawahnya nempel garis air
+const PETAL_STREAMS = [
+  { x1: 120, y1: 470, x2: 700, y2: 400, width: 70, count: 30 },
+  { x1: 920, y1: 330, x2: 1560, y2: 150, width: 90, count: 34 },
+  { x1: 60, y1: 120, x2: 1560, y2: 40, width: 200, count: 14 },
+];
+const PETALS = PETAL_STREAMS.flatMap((st, si) =>
+  Array.from({ length: st.count }, (_, i) => {
+    const n = si * 100 + i;
+    const t = hash(n + 7);
+    return {
+      x: st.x1 + (st.x2 - st.x1) * t + (hash(n + 61) - 0.5) * 40,
+      y: st.y1 + (st.y2 - st.y1) * t + (hash(n + 53) - 0.5) * st.width,
+      s: 6 + hash(n + 91) * 9,
+      rot: hash(n + 13) * 360,
+      o: 0.5 + hash(n + 29) * 0.5,
+    };
+  }),
+);
+// satu kelopak sakura (ujungnya belah dikit), pangkalnya di (0,0), panjangnya 1 satuan ke atas
+const PETAL_PATH = 'M0 0 C-0.5 -0.3 -0.45 -0.85 -0.12 -1 L0 -0.86 L0.12 -1 C0.45 -0.85 0.5 -0.3 0 0Z';
+
+// bintang 4 sudut (dipake di medali + atas panel)
+const sparkle = (x: number, y: number, s: number) =>
+  `M${x} ${y - s} L${x + s * 0.22} ${y - s * 0.22} L${x + s} ${y} L${x + s * 0.22} ${y + s * 0.22} L${x} ${y + s} L${x - s * 0.22} ${y + s * 0.22} L${x - s} ${y} L${x - s * 0.22} ${y - s * 0.22}Z`;
+
+// muka depan sampul
+function CoverArt() {
+  return (
+    <svg viewBox="0 0 300 420" className="w-full h-full" aria-hidden>
+      <defs>
+        <linearGradient id="hub-silver" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="#f6f8fc" />
+          <stop offset="0.4" stopColor="#c9d0e2" />
+          <stop offset="0.7" stopColor="#e9edf6" />
+          <stop offset="1" stopColor="#9aa4c2" />
+        </linearGradient>
+        <linearGradient id="hub-night" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#0b1442" />
+          <stop offset="0.5" stopColor="#1b2d78" />
+          <stop offset="1" stopColor="#0a1238" />
+        </linearGradient>
+        <linearGradient id="hub-gold" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="#fbeec6" />
+          <stop offset="0.5" stopColor="#d9b46a" />
+          <stop offset="1" stopColor="#a77f3a" />
+        </linearGradient>
+        <radialGradient id="hub-sunglow">
+          <stop offset="0" stopColor="#ffffff" stopOpacity="1" />
+          <stop offset="0.3" stopColor="#cfe0ff" stopOpacity="0.8" />
+          <stop offset="1" stopColor="#7d9cff" stopOpacity="0" />
+        </radialGradient>
+        <linearGradient id="hub-sheen" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0.2" stopColor="#fff" stopOpacity="0" />
+          <stop offset="0.42" stopColor="#fff" stopOpacity="0.22" />
+          <stop offset="0.55" stopColor="#fff" stopOpacity="0" />
+        </linearGradient>
+        <clipPath id="hub-panel">
+          <rect x="34" y="66" width="232" height="294" rx="6" />
+        </clipPath>
+      </defs>
+
+      {/* sampul perak */}
+      <rect x="0" y="0" width="300" height="420" rx="6" fill="url(#hub-silver)" />
+      <rect x="6" y="6" width="288" height="408" rx="4" fill="none" stroke="#8e98b8" strokeOpacity="0.6" />
+
+      {/* pita atas: deretan lengkungan kecil kayak serambi berpilar */}
+      <rect x="22" y="14" width="256" height="40" rx="3" fill="#2a3670" fillOpacity="0.15" />
+      {Array.from({ length: 9 }, (_, i) => {
+        const x = 30 + i * 27.5;
+        return <path key={i} d={`M${x} 50 V28 a9 9 0 0 1 18 0 V50 Z`} fill={NAVY} fillOpacity="0.55" stroke="#ffffff" strokeOpacity="0.5" strokeWidth="0.8" />;
+      })}
+      <line x1="22" y1="58" x2="278" y2="58" stroke="#8e98b8" strokeWidth="1.2" />
+
+      {/* panel tengah biru malam */}
+      <rect x="34" y="66" width="232" height="294" rx="6" fill="url(#hub-night)" />
+      <g clipPath="url(#hub-panel)">
+        {COVER_STARS.map((s, i) => (
+          <circle key={i} cx={s.x} cy={s.y} r={s.r} fill="#dfe7ff" fillOpacity="0.7" />
+        ))}
+        {/* garis pilar tipis di sisi panel */}
+        {[48, 252].map((x) => (
+          <g key={x} stroke={SILVER} strokeOpacity="0.35" strokeWidth="0.8">
+            <line x1={x} y1="80" x2={x} y2="346" />
+            <line x1={x + (x < 150 ? 6 : -6)} y1="96" x2={x + (x < 150 ? 6 : -6)} y2="330" />
+          </g>
+        ))}
+      </g>
+      <rect x="34" y="66" width="232" height="294" rx="6" fill="none" stroke={SILVER} strokeWidth="2" />
+      <rect x="40" y="72" width="220" height="282" rx="4" fill="none" stroke={SILVER} strokeOpacity="0.45" strokeWidth="0.8" />
+
+      {/* bintang kecil di atas lambang */}
+      <path d={sparkle(CX, 92, 9)} fill="#f4f8ff" />
+
+      {/* lambang: cincin gerhana + matahari bintang */}
+      <circle cx={CX} cy={CY} r="96" fill="none" stroke={SILVER} strokeOpacity="0.75" strokeWidth="1.4" />
+      <circle cx={CX} cy={CY} r="64" fill="none" stroke={SILVER} strokeOpacity="0.6" strokeWidth="1" />
+      {ECLIPSES.map((e, i) => (
+        <g key={i}>
+          <circle cx={fmt(e.x)} cy={fmt(e.y)} r="8.5" fill="#e8eeff" />
+          {/* bayangan bulan, warnanya sama kayak panel biar keliatan kepotong */}
+          <circle cx={fmt(e.x + e.shift)} cy={fmt(e.y)} r="8.5" fill="#13205c" />
+          {e.total && <circle cx={fmt(e.x)} cy={fmt(e.y)} r="9.6" fill="none" stroke="#e8eeff" strokeOpacity="0.85" strokeWidth="0.9" />}
+        </g>
+      ))}
+      <circle cx={CX} cy={CY} r="58" fill="url(#hub-sunglow)" opacity="0.55" />
+      <g fill="#f4f8ff">
+        {RAYS.map((pts, i) => (
+          <polygon key={i} points={pts} />
+        ))}
+      </g>
+      <circle cx={CX} cy={CY} r="13" fill="#ffffff" />
+      <circle cx={CX} cy={CY} r="17" fill="none" stroke="#ffffff" strokeOpacity="0.6" />
+
+      {/* ornamen bawah: setengah matahari + deretan bulatan */}
+      <g stroke={SILVER} strokeOpacity="0.8" fill="none" strokeWidth="1.2">
+        <path d="M118 342 a32 32 0 0 1 64 0" />
+        {Array.from({ length: 7 }, (_, i) => {
+          const a = ((-90 + (i - 3) * 22) * Math.PI) / 180;
+          return <line key={i} x1={fmt(150 + 36 * Math.cos(a))} y1={fmt(342 + 36 * Math.sin(a))} x2={fmt(150 + 46 * Math.cos(a))} y2={fmt(342 + 46 * Math.sin(a))} />;
+        })}
+      </g>
+      {[96, 123, 150, 177, 204].map((x) => (
+        <circle key={x} cx={x} cy="388" r="7" fill={NAVY} fillOpacity="0.5" stroke="#8e98b8" strokeWidth="1" />
+      ))}
+
+      {/* tutup sudut emas kanan atas + kanan bawah, medali bintang + bulan sabit */}
+      <path d="M232 0 H294 a6 6 0 0 1 6 6 V68 L284 60 V16 H240 Z" fill="url(#hub-gold)" stroke="#8a6a2e" strokeWidth="0.8" />
+      <circle cx="270" cy="30" r="14" fill="url(#hub-gold)" stroke="#8a6a2e" />
+      <path d={sparkle(270, 30, 9)} fill="#fff8e1" />
+      <path d="M232 420 H294 a6 6 0 0 0 6 -6 V352 L284 360 V404 H240 Z" fill="url(#hub-gold)" stroke="#8a6a2e" strokeWidth="0.8" />
+      <circle cx="270" cy="390" r="14" fill="url(#hub-gold)" stroke="#8a6a2e" />
+      <path d="M275 381 a10 10 0 1 0 0 18 a7.5 7.5 0 1 1 0 -18 Z" fill="#fff8e1" />
+
+      {/* kilau logam */}
+      <rect x="0" y="0" width="300" height="420" rx="6" fill="url(#hub-sheen)" />
+    </svg>
+  );
+}
+
+// buku 3D: kotak 6 muka (depan = SVG sampul, sisanya div), miringnya diatur CSS + posisi kursor.
+// dipake dua kali: buku asli + pantulan di air
+function Book3D() {
+  return (
+    <div className={styles.scene}>
+      <div className={styles.body}>
+        <div className={`${styles.face} ${styles.back}`} />
+        <div className={`${styles.face} ${styles.spine}`} />
+        <div className={`${styles.face} ${styles.pagesRight}`} />
+        <div className={`${styles.face} ${styles.pagesTop}`} />
+        <div className={`${styles.face} ${styles.pagesBottom}`} />
+        <div className={`${styles.face} ${styles.front}`}>
+          <CoverArt />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// background: langit, siluet jauh, lantai air. garis cakrawala di --horizon
+function Backdrop() {
+  return (
+    <div className="absolute inset-0 overflow-hidden" aria-hidden>
+      {/* langit */}
+      <div className="absolute inset-0 bg-[linear-gradient(#070a26_0%,#141a52_28%,#3a2f86_52%,#6a4cb0_var(--horizon),#2b2068_calc(var(--horizon)+0.1%),#120c34_100%)]" />
+      <svg className="absolute inset-x-0 top-0 w-full h-(--horizon)" preserveAspectRatio="none" viewBox="0 0 100 58">
+        {SKY_STARS.map((s, i) => (
+          <circle key={i} cx={s.x} cy={s.y} r={s.r * 0.12} fill="#fff" fillOpacity={s.o} />
+        ))}
+      </svg>
+      {/* cahaya ungu-pink di cakrawala */}
+      <div className="absolute left-[8%] top-[calc(var(--horizon)-22%)] w-[30vw] h-[30vh] rounded-full bg-[#7d5cff]/25 blur-3xl" />
+      <div className="absolute right-[6%] top-[calc(var(--horizon)-26%)] w-[34vw] h-[32vh] rounded-full bg-[#ff7ad9]/20 blur-3xl" />
+
+      {/* siluet jauh, dua lapis biar ada kedalaman. semuanya sengaja gak rata/gak simetris biar gak kaku */}
+      <svg className="absolute inset-x-0 bottom-[calc(100%-var(--horizon))] w-full h-[24vh]" viewBox="0 0 1600 220" preserveAspectRatio="xMidYMax slice">
+        {/* lapis jauh: punggung gunung samar, agak blur */}
+        <path d={FAR_RIDGE} fill="#3b2c80" fillOpacity="0.55" style={{ filter: 'blur(1.5px)' }} />
+        <g fill="#1c154c" fillOpacity="0.92">
+          {/* kiri: tebing berbatu + reruntuhan miring + pilar patah */}
+          <path d={LEFT_RUINS} />
+          <path d="M214 220 V126 L219 121 L223 127 L228 119 V220 Z" />
+          <path d="M246 220 V140 L250 134 L256 142 V220 Z" />
+          {/* kanan: jembatan air yang udah runtuh sebagian */}
+          <path d={AQUEDUCT_DECK} />
+          {AQUEDUCT_SPANS.map((d, i) => (
+            <path key={i} d={d} />
+          ))}
+          <path d={TOWER} />
+          <path d="M1015 220 L1022 196 L1040 190 L1052 204 L1068 200 L1080 220 Z" />
+        </g>
+      </svg>
+      {/* kabut tipis di garis cakrawala biar siluetnya nyatu sama air */}
+      <div className="absolute inset-x-0 bottom-[calc(100%-var(--horizon))] h-[7vh] bg-linear-to-t from-[#6a4cb0]/55 to-transparent" />
+
+      {/* serpihan kelopak sakura pink menyala di belakang buku */}
+      <div className="absolute left-[18%] right-[18%] top-[calc(var(--horizon)-30%)] h-[30%] rounded-full bg-[#ff5fb0]/15 blur-3xl" />
+      <svg className="absolute inset-x-0 bottom-[calc(100%-var(--horizon))] w-full h-[42vh]" viewBox="0 0 1600 500" preserveAspectRatio="xMidYMax slice">
+        <defs>
+          <linearGradient id="hub-petal" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stopColor="#ffffff" />
+            <stop offset="0.6" stopColor="#ffd3ec" />
+            <stop offset="1" stopColor="#ff7cc4" />
+          </linearGradient>
+          <filter id="hub-bloom" x="-100%" y="-100%" width="300%" height="300%">
+            <feGaussianBlur stdDeviation="5" result="b" />
+            <feMerge>
+              <feMergeNode in="b" />
+              <feMergeNode in="b" />
+              <feMergeNode in="SourceGraphic" />
+            </feMerge>
+          </filter>
+        </defs>
+        {/* glow pink-ungu di sekitar kelopak: feGaussianBlur dobel + warna dikuatin lewat drop-shadow wadahnya */}
+        <g filter="url(#hub-bloom)" className="drop-shadow-[0_0_6px_rgba(255,110,200,0.9)]">
+          {PETALS.map((p, i) => (
+            <path
+              key={i}
+              d={PETAL_PATH}
+              transform={`translate(${fmt(p.x)} ${fmt(p.y)}) rotate(${fmt(p.rot)}) scale(${fmt(p.s)} ${fmt(p.s * 1.5)})`}
+              fill="url(#hub-petal)"
+              opacity={fmt(p.o)}
+            />
+          ))}
+        </g>
+      </svg>
+
+      {/* lantai air: kilau garis horizontal + pantulan cahaya */}
+      <div className="absolute inset-x-0 top-(--horizon) bottom-0 bg-[radial-gradient(ellipse_45%_30%_at_50%_0%,rgba(190,150,255,0.35),transparent_70%)]" />
+      <div className="absolute inset-x-0 top-(--horizon) h-px bg-linear-to-r from-transparent via-[#e5d9ff]/80 to-transparent" />
+      {[8, 18, 32].map((t, i) => (
+        <div
+          key={t}
+          className={`absolute h-px bg-linear-to-r from-transparent via-[#cdb8ff]/40 to-transparent ${styles.ripple}`}
+          style={{ top: `calc(var(--horizon) + ${t}%)`, left: `${10 + i * 8}%`, right: `${10 + i * 8}%`, animationDelay: `${-i * 2.3}s` }}
+        />
+      ))}
+    </div>
+  );
+}
+
+interface HubCoverProps {
+  onSelect: (mode: HubMode) => void;
+  onReward: () => void;
+}
+
+const ENTRIES: { mode: HubMode; name: string; hint: string; icon: typeof BookOpen; ready: boolean }[] = [
+  // mode buku nyusul di 11b, sementara tampil tapi nonaktif
+  { mode: 'book', name: "As I've Written", hint: '// read it as a book', icon: BookOpen, ready: false },
+  { mode: 'os', name: "The Author's Desk", hint: '// explore every file', icon: Orbit, ready: true },
+];
+
+export default function HubCover({ onSelect, onReward }: HubCoverProps) {
+  const reduceMotion = useReducedMotion();
+  const rootRef = useRef<HTMLDivElement>(null);
+
+  // buku ngelirik dikit ke arah kursor: posisi kursor (-1..1) ditaro di CSS var, rotasinya diitung di CSS.
+  // lewat CSS var (bukan state) biar gak render ulang tiap gerak. cuma mouse; sentuhan + reduced motion = diem
+  const onPointerMove = (e: ReactPointerEvent<HTMLDivElement>) => {
+    if (reduceMotion || e.pointerType !== 'mouse' || !rootRef.current) return;
+    const r = rootRef.current.getBoundingClientRect();
+    rootRef.current.style.setProperty('--mx', (((e.clientX - r.left) / r.width) * 2 - 1).toFixed(3));
+    rootRef.current.style.setProperty('--my', (((e.clientY - r.top) / r.height) * 2 - 1).toFixed(3));
+  };
+  const onPointerLeave = () => {
+    rootRef.current?.style.setProperty('--mx', '0');
+    rootRef.current?.style.setProperty('--my', '0');
+  };
+
+  return (
+    <div
+      ref={rootRef}
+      onPointerMove={onPointerMove}
+      onPointerLeave={onPointerLeave}
+      className={`${BOOK_SIZE} [--horizon:58%] md:[--horizon:64%] phone-land:[--horizon:64%] relative w-full h-full overflow-hidden text-white select-none`}
+    >
+      <Backdrop />
+      <ScreenParticles />
+
+      {/* --- KIRI ATAS: logo (di hub cuma nama buku, kayak referensi) --- */}
+      <header className="absolute top-0 inset-x-0 z-20 h-14 px-4 md:px-8 flex items-center gap-3">
+        <BookOpenText className="w-7 h-7 text-[#e4c58d] shrink-0" strokeWidth={1.5} />
+        <p className="font-mono text-sm md:text-base text-white">As I&apos;ve Written</p>
+      </header>
+
+      {/* --- ISI: buku selalu berdiri di garis air (--horizon). layar lebar + HP landscape: pilihan mode kiri atas,
+             status kanan bawah (posisinya ngikut referensi). HP portrait: dua-duanya di bawah garis air --- */}
+      <div className="relative z-10 h-full">
+        {/* buku + pantulan. wadah luarnya yang ditengahin (bukan motion.div), soalnya transform dipake animasi masuk */}
+        <div className="absolute left-1/2 -translate-x-1/2 bottom-[calc(100%-var(--horizon)-2%)]">
+          <motion.div
+            initial={{ opacity: 0, y: 14 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.7, ease: 'easeOut' }}
+            className="relative flex flex-col items-center"
+          >
+            {/* glow-nya di wadah luar: filter di elemen 3D-nya sendiri bikin bukunya jadi gepeng */}
+            <div className="drop-shadow-[0_0_34px_rgba(170,190,255,0.5)]">
+              <Book3D />
+            </div>
+            <div className={`absolute top-full h-[calc(var(--bh)*0.35)] overflow-hidden pointer-events-none ${styles.water}`} aria-hidden>
+              <div className={styles.reflection}>
+                <Book3D />
+              </div>
+            </div>
+          </motion.div>
+        </div>
+
+        {/* pilih mode */}
+        <motion.nav
+          aria-label="Choose how to read"
+          initial={{ opacity: 0, x: -12 }}
+          animate={{ opacity: 1, x: 0 }}
+          transition={{ duration: 0.5, delay: 0.25, ease: 'easeOut' }}
+          className="absolute left-[12%] top-[calc(var(--horizon)+4%)] flex flex-col gap-3 md:left-[13%] md:top-[28%] md:gap-6 phone-land:left-[7%] phone-land:top-[26%]"
+        >
+          {ENTRIES.map(({ mode, name, hint, icon: Icon, ready }) => (
+            <button
+              key={mode}
+              type="button"
+              onClick={() => ready && onSelect(mode)}
+              disabled={!ready}
+              className="group flex items-center gap-3 text-left focus-visible:outline-none disabled:cursor-default"
+            >
+              <span
+                className={`shrink-0 w-10 h-10 md:w-11 md:h-11 rounded-full border-2 flex items-center justify-center bg-[#141a4a]/80 transition-shadow group-focus-visible:ring-2 group-focus-visible:ring-[#8fa6ff] ${
+                  ready ? 'border-white/85 text-white group-hover:shadow-[0_0_18px_rgba(200,215,255,0.7)]' : 'border-white/30 text-white/40'
+                }`}
+              >
+                <Icon className="w-5 h-5" strokeWidth={1.6} />
+              </span>
+              <span className="min-w-0">
+                <span className={`block font-serif text-lg md:text-2xl font-semibold leading-tight drop-shadow-[0_1px_6px_rgba(0,0,0,0.6)] ${ready ? 'text-white' : 'text-white/45'}`}>
+                  {name}
+                </span>
+                <span className={`block font-mono text-[10px] md:text-xs ${ready ? 'text-[#c9d4ff]/85' : 'text-white/35'}`}>
+                  {ready ? hint : `${hint} · coming soon`}
+                </span>
+              </span>
+            </button>
+          ))}
+        </motion.nav>
+
+        {/* status cerita (ganti "sudah tamat" di referensi: kariernya masih jalan) */}
+        <motion.div
+          initial={{ opacity: 0, x: 12 }}
+          animate={{ opacity: 1, x: 0 }}
+          transition={{ duration: 0.5, delay: 0.4, ease: 'easeOut' }}
+          className="absolute right-[10%] top-[calc(var(--horizon)+22%)] flex items-center gap-3 md:right-[12%] md:top-[60%] phone-land:right-[6%] phone-land:top-[58%]"
+        >
+          <span className="text-right">
+            <span className="block font-serif text-base md:text-xl font-semibold leading-tight drop-shadow-[0_1px_6px_rgba(0,0,0,0.6)]">
+              This story is still
+              <br />
+              being written…
+            </span>
+            <span className="block mt-1 h-px w-40 md:w-56 ml-auto bg-linear-to-l from-white/70 to-transparent" />
+          </span>
+          <span className="shrink-0 w-11 h-11 md:w-12 md:h-12 rounded-full border-2 border-white/85 bg-[#141a4a]/80 flex items-center justify-center shadow-[0_0_16px_rgba(170,190,255,0.5)]">
+            <PenLine className="w-5 h-5" strokeWidth={1.6} />
+          </span>
+        </motion.div>
+      </div>
+
+      {/* --- KIRI BAWAH: Author's Reward + UID, sama kayak di monitor --- */}
+      {/* di HP dikecilin biar gak nabrak status */}
+      <RewardButton onClick={onReward} className="flex absolute z-20 left-4 bottom-6 scale-75 origin-bottom-left md:scale-100 md:left-8 md:bottom-8" />
+      <p className="absolute z-20 left-4 bottom-1 font-mono text-[10px] tracking-wide text-slate-400">UID: HanashiroYuriku</p>
+    </div>
+  );
+}

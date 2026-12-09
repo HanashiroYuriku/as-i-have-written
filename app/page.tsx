@@ -13,6 +13,7 @@ import RealTimeClock from '@/components/RealTimeClock';
 import SystemWindow from '@/components/SystemWindow';
 import EpilogueText from '@/components/EpilogueText';
 import MusicPlayer from '@/components/MusicPlayer';
+import HubCover, { type HubMode } from '@/components/HubCover';
 import { WallpaperProvider, useWallpaper } from '@/context/WallpaperContext';
 // cuma tipe, jadi gak ikut nge-bundle ConstellationApp ke halaman utama (app-nya tetep di-load dinamis)
 import type { MapView } from '@/components/ConstellationApp';
@@ -82,6 +83,8 @@ const HologramGlitchOverlay = () => {
 
 export default function Home() {
   const [isLoading, setIsLoading] = useState(true);
+  // layar yang lagi tampil: hub sampul buku (selalu pertama abis loader) atau salah satu mode (ADR 0002)
+  const [screen, setScreen] = useState<'hub' | HubMode>('hub');
   const [activeApp, setActiveApp] = useState<string | null>(null);
   // panel Colophon dari tombol Author's Reward
   const [isColophonOpen, setIsColophonOpen] = useState(false);
@@ -138,7 +141,27 @@ export default function Home() {
 
   const closeColophon = useCallback(() => setIsColophonOpen(false), []);
 
+  // balik ke sampul buku. kalo ada app kebuka (logo diklik dari dalem app), app-nya sekalian ditutup
+  const backToHub = useCallback(() => {
+    setActiveApp(null);
+    setMapLink(null);
+    setMapReturn(null);
+    setScreen('hub');
+  }, []);
+
+  // Esc di desktop (gak ada app / Colophon kebuka) = balik ke sampul, sama kayak klik logo kiri atas.
+  // pas ada app kebuka, Esc-nya diurus SystemWindow (effect ini gak kepasang)
+  useEffect(() => {
+    if (screen === 'hub' || activeApp || isColophonOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') backToHub();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [screen, activeApp, isColophonOpen, backToHub]);
+
   const activeTitle = apps.find((app) => app.id === activeApp)?.name ?? 'System.exe';
+  const screenTitle = screen === 'os' ? "The Author's Desk" : 'A Story About Tomorrow, Dedicated to You';
 
   if (isChecking) {
     return <main className="w-full h-screen bg-slate-900"></main>;
@@ -153,87 +176,104 @@ export default function Home() {
         </AnimatePresence>
 
         {!isLoading && (
-          <MonitorFrame
-            title={activeApp ? activeTitle : 'A Story About Tomorrow, Dedicated to You'}
-            isAppOpen={activeApp !== null}
-            onBack={closeApp}
-            onReward={() => setIsColophonOpen(true)}
-          >
-            {/* --- LAYAR: langit malam ungu --- */}
-            <div className="absolute inset-0 z-0 bg-[radial-gradient(ellipse_at_center,var(--tw-gradient-stops))] from-[#3b2a7a]/70 via-[#140f33] to-[#070512]">
-              <div className="absolute inset-0 bg-[linear-gradient(rgba(129,140,248,0.05)_1px,transparent_1px),linear-gradient(90deg,rgba(129,140,248,0.05)_1px,transparent_1px)] bg-size-[4rem_4rem]"></div>
-              <div className="absolute inset-0 opacity-30 bg-[url('https://www.transparenttextures.com/patterns/stardust.png')] mix-blend-screen"></div>
-              <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[60vw] h-[60vw] bg-indigo-600/10 rounded-full blur-[120px]"></div>
-            </div>
-
-            <GlobalWallpaper />
-
-            {/* video background dari MusicPlayer masuk ke sini */}
-            <div ref={setVideoContainer} className="absolute inset-0 z-1 pointer-events-none mix-blend-screen"></div>
-
-            <ScreenParticles />
-            <HologramGlitchOverlay />
-
-            {/* --- ISI DESKTOP --- */}
-            <div className="relative z-10 h-full flex flex-col">
-              {/* cadangan kalo layar pendek banget: masih bisa di-scroll, tapi scrollbar-nya disembunyiin */}
-              <div className="flex-1 min-h-0 overflow-y-auto flex flex-col [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-
-                <div className="flex-1 flex items-center justify-center px-4 py-6 short:py-3">
-                  <DesktopMenu onOpenApp={openApp} />
-                </div>
-
-                <motion.div
-                  className="px-4 pb-3 pointer-events-none"
-                  animate={{ opacity: [1, 0.8, 1, 1, 0.9, 1] }}
-                  transition={{ duration: 4, repeat: Infinity, ease: "linear" }}
-                >
-                  <EpilogueText />
-                </motion.div>
+          // pas hub nutupin layar, monitor di belakangnya di-inert biar gak bisa ke-Tab / kebaca screen reader
+          <div inert={screen === 'hub'}>
+            <MonitorFrame
+              title={activeApp ? activeTitle : screenTitle}
+              isAppOpen={activeApp !== null}
+              onBack={closeApp}
+              onReward={() => setIsColophonOpen(true)}
+              onHome={screen === 'hub' ? undefined : backToHub}
+            >
+              {/* --- LAYAR: langit malam ungu --- */}
+              <div className="absolute inset-0 z-0 bg-[radial-gradient(ellipse_at_center,var(--tw-gradient-stops))] from-[#3b2a7a]/70 via-[#140f33] to-[#070512]">
+                <div className="absolute inset-0 bg-[linear-gradient(rgba(129,140,248,0.05)_1px,transparent_1px),linear-gradient(90deg,rgba(129,140,248,0.05)_1px,transparent_1px)] bg-size-[4rem_4rem]"></div>
+                <div className="absolute inset-0 opacity-30 bg-[url('https://www.transparenttextures.com/patterns/stardust.png')] mix-blend-screen"></div>
+                <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[60vw] h-[60vw] bg-indigo-600/10 rounded-full blur-[120px]"></div>
               </div>
 
-              {/* --- BAR BAWAH: kiri dikosongin buat tombol Author's Reward, kanan "tray": music player | jam --- */}
-              <div className="shrink-0 flex items-center gap-3 px-3 md:pl-14 md:pr-5 py-2 min-h-14 border-t border-white/15 bg-[#070512]/40 backdrop-blur-sm">
-                {/* versi HP dari tombol Author's Reward (tombol bulatnya cuma muncul di layar lebar) */}
-                <button
-                  type="button"
-                  onClick={() => setIsColophonOpen(true)}
-                  className="md:hidden shrink-0 p-1.5 rounded-full border border-[#7aa2ff]/70 text-white"
-                  aria-label="Author's Reward"
-                >
-                  <Gift className="w-4 h-4" strokeWidth={1.5} />
-                </button>
+              <GlobalWallpaper />
 
-                <div className="ml-auto flex-1 min-w-0 flex items-center justify-end gap-3 md:gap-4">
-                  <div className="flex-1 min-w-0 max-w-xs">
-                    <MusicPlayer videoContainer={videoContainer} />
+              {/* video background dari MusicPlayer masuk ke sini */}
+              <div ref={setVideoContainer} className="absolute inset-0 z-1 pointer-events-none mix-blend-screen"></div>
+
+              <ScreenParticles />
+              <HologramGlitchOverlay />
+
+              {/* --- ISI DESKTOP --- */}
+              <div className="relative z-10 h-full flex flex-col">
+                {/* cadangan kalo layar pendek banget: masih bisa di-scroll, tapi scrollbar-nya disembunyiin */}
+                <div className="flex-1 min-h-0 overflow-y-auto flex flex-col [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+
+                  <div className="flex-1 flex items-center justify-center px-4 py-6 short:py-3">
+                    <DesktopMenu onOpenApp={openApp} />
                   </div>
-                  <span className="shrink-0 w-px h-8 bg-white/20" aria-hidden />
-                  <RealTimeClock />
+
+                  <motion.div
+                    className="px-4 pb-3 pointer-events-none"
+                    animate={{ opacity: [1, 0.8, 1, 1, 0.9, 1] }}
+                    transition={{ duration: 4, repeat: Infinity, ease: "linear" }}
+                  >
+                    <EpilogueText />
+                  </motion.div>
+                </div>
+
+                {/* --- BAR BAWAH: kiri dikosongin buat tombol Author's Reward, kanan "tray": music player | jam --- */}
+                <div className="shrink-0 flex items-center gap-3 px-3 md:pl-14 md:pr-5 py-2 min-h-14 border-t border-white/15 bg-[#070512]/40 backdrop-blur-sm">
+                  {/* versi HP dari tombol Author's Reward (tombol bulatnya cuma muncul di layar lebar) */}
+                  <button
+                    type="button"
+                    onClick={() => setIsColophonOpen(true)}
+                    className="md:hidden shrink-0 p-1.5 rounded-full border border-[#7aa2ff]/70 text-white"
+                    aria-label="Author's Reward"
+                  >
+                    <Gift className="w-4 h-4" strokeWidth={1.5} />
+                  </button>
+
+                  <div className="ml-auto flex-1 min-w-0 flex items-center justify-end gap-3 md:gap-4">
+                    <div className="flex-1 min-w-0 max-w-xs">
+                      <MusicPlayer videoContainer={videoContainer} />
+                    </div>
+                    <span className="shrink-0 w-px h-8 bg-white/20" aria-hidden />
+                    <RealTimeClock />
+                  </div>
                 </div>
               </div>
-            </div>
 
-            <AnimatePresence>
-              {activeApp && (
-                // key = id app: pindah app langsung (peta <-> Projects) ikut muter animasi tutup + buka window
-                <SystemWindow key={activeApp} title={activeTitle} variant={BOOK_APPS.includes(activeApp) ? 'book' : 'os'} onClose={closeApp}>
-                  {activeApp === 'profile' && <ProfileApp />}
-                  {activeApp === 'experience' && <ExperienceApp />}
-                  {activeApp === 'projects' && <ProjectsApp initialProjectId={mapLink?.projectId} />}
-                  {activeApp === 'constellation' && <ConstellationApp initialTech={mapReturn?.tech} initialView={mapReturn?.view} onOpenProject={openProjectFromMap} />}
-                  {activeApp === 'resume' && <ResumeApp />}
-                  {activeApp === 'contact' && <ContactApp />}
-                  {activeApp === 'wallpaper' && <WallpaperApp />}
-                </SystemWindow>
-              )}
-            </AnimatePresence>
+              <AnimatePresence>
+                {activeApp && (
+                  // key = id app: pindah app langsung (peta <-> Projects) ikut muter animasi tutup + buka window
+                  <SystemWindow key={activeApp} title={activeTitle} variant={BOOK_APPS.includes(activeApp) ? 'book' : 'os'} onClose={closeApp}>
+                    {activeApp === 'profile' && <ProfileApp />}
+                    {activeApp === 'experience' && <ExperienceApp />}
+                    {activeApp === 'projects' && <ProjectsApp initialProjectId={mapLink?.projectId} />}
+                    {activeApp === 'constellation' && <ConstellationApp initialTech={mapReturn?.tech} initialView={mapReturn?.view} onOpenProject={openProjectFromMap} />}
+                    {activeApp === 'resume' && <ResumeApp />}
+                    {activeApp === 'contact' && <ContactApp />}
+                    {activeApp === 'wallpaper' && <WallpaperApp />}
+                  </SystemWindow>
+                )}
+              </AnimatePresence>
 
-            <AnimatePresence>
-              {isColophonOpen && <ColophonPanel onClose={closeColophon} />}
-            </AnimatePresence>
-          </MonitorFrame>
+              <AnimatePresence>
+                {isColophonOpen && screen !== 'hub' && <ColophonPanel onClose={closeColophon} />}
+              </AnimatePresence>
+            </MonitorFrame>
+          </div>
         )}
+
+        {/* hub sampul buku: lapisan layar penuh di atas monitor (ADR 0002). monitor tetep ke-mount di belakang,
+            jadi musik yang lagi diputer gak putus. pindah ke desktop = hub-nya memudar (animasi proper di 11c) */}
+        <AnimatePresence>
+          {!isLoading && screen === 'hub' && (
+            <motion.div key="hub" className="fixed inset-0 z-40" exit={{ opacity: 0 }} transition={{ duration: 0.4 }}>
+              <HubCover onSelect={setScreen} onReward={() => setIsColophonOpen(true)} />
+              <AnimatePresence>
+                {isColophonOpen && <ColophonPanel onClose={closeColophon} />}
+              </AnimatePresence>
+            </motion.div>
+          )}
+        </AnimatePresence>
       </main>
     </WallpaperProvider>
   );

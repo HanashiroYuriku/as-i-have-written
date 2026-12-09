@@ -1,6 +1,6 @@
 'use client';
 
-import { BookOpenText, Gift, Undo2 } from 'lucide-react';
+import { ArrowRightLeft, BookOpenText, Gift, Undo2 } from 'lucide-react';
 import styles from './MonitorFrame.module.css';
 
 // kotak piksel glitch di luar bingkai (posisi + ukuran + kapan nyala)
@@ -15,16 +15,41 @@ const PIXELS = [
   { bottom: '1.5%', left: '30%', w: 10, h: 10, delay: 1.5 },
 ];
 
+// tombol bulat Author's Reward (buka panel Colophon). dipake di bingkai monitor + hub sampul buku.
+// posisi + display (flex/hidden) diatur dari luar lewat className
+export function RewardButton({ onClick, className = '' }: { onClick: () => void; className?: string }) {
+  return (
+    <button type="button" onClick={onClick} className={`${className} flex-col items-center gap-1 group`}>
+      <span className="w-16 h-16 rounded-full border-2 border-[#7aa2ff] bg-[#1c2a5e]/90 flex items-center justify-center shadow-[0_0_18px_rgba(122,162,255,0.6)] transition group-hover:shadow-[0_0_26px_rgba(122,162,255,0.9)]">
+        <Gift className="w-8 h-8 text-white" strokeWidth={1.5} />
+      </span>
+      <span className="px-2 py-0.5 font-mono text-xs text-white bg-[#0b1024]/85 border-b border-white/60">Author&apos;s Reward</span>
+    </button>
+  );
+}
+
 interface MonitorFrameProps {
   title: string;          // baris kedua breadcrumb: tagline atau nama app
   isAppOpen: boolean;
   onBack: () => void;
   onReward: () => void;
+  // balik ke hub sampul buku lewat klik logo + breadcrumb kiri atas. kosong = lagi di hub, logonya cuma hiasan
+  onHome?: () => void;
   children: React.ReactNode; // isi layar monitor
 }
 
 // "casing" mode OS ala As I've Written: breadcrumb di atas, bingkai monitor, dekorasi di luarnya
-export default function MonitorFrame({ title, isAppOpen, onBack, onReward, children }: MonitorFrameProps) {
+export default function MonitorFrame({ title, isAppOpen, onBack, onReward, onHome, children }: MonitorFrameProps) {
+  const crumb = (
+    <>
+      <BookOpenText className="w-7 h-7 text-[#e4c58d] shrink-0 transition group-hover:drop-shadow-[0_0_8px_rgba(228,197,141,0.8)]" strokeWidth={1.5} />
+      <div className="leading-tight min-w-0">
+        <p className="font-mono text-[11px] tracking-wide text-[#e4c58d]">As I&apos;ve Written</p>
+        {/* di HP judul panjang boleh jadi dua baris (masih muat di h-14), di desktop cukup dipotong */}
+        <p className="font-mono text-[13px] sm:text-sm md:text-base font-medium text-white text-balance md:truncate">{title}</p>
+      </div>
+    </>
+  );
   return (
     <>
       {/* --- LATAR DI LUAR BINGKAI: atas gelap, bawah awan terang --- */}
@@ -40,14 +65,32 @@ export default function MonitorFrame({ title, isAppOpen, onBack, onReward, child
 
       {/* --- BAR ATAS: breadcrumb + tombol kembali --- */}
       <header className="absolute top-0 inset-x-0 z-30 h-14 px-4 md:px-8 flex items-center justify-between">
-        <div className="flex items-center gap-3 min-w-0">
-          <BookOpenText className="w-7 h-7 text-[#e4c58d] shrink-0" strokeWidth={1.5} />
-          <div className="leading-tight min-w-0">
-            <p className="font-mono text-[11px] tracking-wide text-[#e4c58d]">As I&apos;ve Written</p>
-            {/* di HP judul panjang boleh jadi dua baris (masih muat di h-14), di desktop cukup dipotong */}
-            <p className="font-mono text-[13px] sm:text-sm md:text-base font-medium text-white text-balance md:truncate">{title}</p>
-          </div>
-        </div>
+        {/* logo = halaman utama: diklik balik ke sampul buku (gantinya tombol ✕ di referensi, permintaan pemilik) */}
+        {onHome ? (
+          <button
+            type="button"
+            onClick={onHome}
+            aria-label={`Back to cover. Current: ${title}`}
+            title="Back to cover (Esc)"
+            className="group flex items-center gap-3 min-w-0 text-left rounded focus-visible:outline-2 focus-visible:outline-[#8fa6ff]"
+          >
+            {crumb}
+          </button>
+        ) : (
+          <div className="flex items-center gap-3 min-w-0">{crumb}</div>
+        )}
+
+        {/* versi HP dari pil ke sampul buku */}
+        {!isAppOpen && onHome && (
+          <button
+            type="button"
+            onClick={onHome}
+            className="md:hidden shrink-0 flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-white/35 bg-[#0b1024]/85 font-mono text-[11px] text-white whitespace-nowrap"
+          >
+            <ArrowRightLeft className="w-4 h-4" strokeWidth={1.6} />
+            Open &ldquo;As I&apos;ve Written&rdquo;
+          </button>
+        )}
 
         {isAppOpen && (
           <button
@@ -70,17 +113,20 @@ export default function MonitorFrame({ title, isAppOpen, onBack, onReward, child
       </div>
 
       {/* --- TOMBOL BULAT KIRI BAWAH (buka panel Colophon), cuma di layar lebar & pas di desktop. di HP ada versi kecilnya di bar bawah --- */}
-      {!isAppOpen && (
+      {!isAppOpen && <RewardButton onClick={onReward} className="hidden md:flex absolute z-20 left-[calc(6%-36px)] bottom-[calc(5%-6px)]" />}
+
+      {/* --- PIL PINDAH KE SAMPUL BUKU, nempel di pinggir kanan bingkai (ref: "⇄ Buka 'Seperti yang Kutulis'" di desktop).
+             lebih keliatan daripada cuma Esc / klik logo. di HP pindah ke bar atas, soalnya bingkainya mepet layar --- */}
+      {!isAppOpen && onHome && (
         <button
-          onClick={onReward}
-          className="hidden md:flex absolute z-20 left-[calc(6%-36px)] bottom-[calc(5%-6px)] flex-col items-center gap-1 group"
+          type="button"
+          onClick={onHome}
+          title="Back to cover (Esc)"
+          className="hidden md:flex absolute z-20 right-2 top-[calc(3.5rem+4%)] items-center gap-2.5 pl-4 pr-5 py-2 rounded-full border border-white/35 bg-[#0b1024]/85 backdrop-blur-sm text-left text-white shadow-[0_0_18px_rgba(0,0,0,0.4)] transition hover:border-white/70 hover:shadow-[0_0_18px_rgba(160,180,255,0.45)] focus-visible:outline-2 focus-visible:outline-[#8fa6ff]"
         >
-          <span className="w-16 h-16 rounded-full border-2 border-[#7aa2ff] bg-[#1c2a5e]/90 flex items-center justify-center shadow-[0_0_18px_rgba(122,162,255,0.6)] transition group-hover:shadow-[0_0_26px_rgba(122,162,255,0.9)]">
-            <Gift className="w-8 h-8 text-white" strokeWidth={1.5} />
-          </span>
-          <span className="px-2 py-0.5 font-mono text-xs text-white bg-[#0b1024]/85 border-b border-white/60">
-            Author&apos;s Reward
-          </span>
+          <ArrowRightLeft className="w-5 h-5 shrink-0" strokeWidth={1.6} />
+          {/* satu baris, gak boleh patah (permintaan pemilik) */}
+          <span className="font-mono text-xs whitespace-nowrap">Open &ldquo;As I&apos;ve Written&rdquo;</span>
         </button>
       )}
 
