@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent as ReactPointerEvent } from 'react';
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent as ReactPointerEvent } from 'react';
 import { AnimatePresence, animate, motion, useMotionValue, useReducedMotion, useTransform } from 'framer-motion';
 import { Minus, Plus, X } from 'lucide-react';
 import { mainStars, minorStars, type TechStar } from '@/data/constellation';
@@ -140,6 +140,15 @@ const clampView = (v: MapView): MapView => {
   return { z, cx: clamp(v.cx, -limit, limit), cy: clamp(v.cy, -limit, limit) };
 };
 
+// panel di samping (desktop/tablet = varian md, HP landscape = varian phone-land di globals.css).
+// selain itu (HP portrait) panelnya di bawah peta. dipake buat milih animasi panel, layout-nya tetep diatur class Tailwind
+const SIDE_PANEL_QUERY = '((width >= 48rem) and (height >= 30rem)), ((width >= 40rem) and (height < 30rem))';
+const subscribeSidePanel = (cb: () => void) => {
+  const mq = window.matchMedia(SIDE_PANEL_QUERY);
+  mq.addEventListener('change', cb);
+  return () => mq.removeEventListener('change', cb);
+};
+
 interface ConstellationAppProps {
   // tech yang langsung kepilih pas dibuka (abis balik dari Projects)
   initialTech?: string | null;
@@ -153,6 +162,11 @@ export default function ConstellationApp({ initialTech = null, initialView = nul
   const [selected, setSelected] = useState<string | null>(() => (initialTech && techByName.has(initialTech) ? initialTech : null));
   const selectedStar = selected ? techByName.get(selected) : undefined;
   const selectedProjects = selectedStar ? projects.filter((p) => selectedStar.projectIds.includes(p.id)) : [];
+  const sidePanel = useSyncExternalStore(
+    subscribeSidePanel,
+    () => window.matchMedia(SIDE_PANEL_QUERY).matches,
+    () => true,
+  );
 
   // --- zoom + geser peta ---
   // tampilan peta disimpen di motion value (bukan state) biar geser/scroll gak bikin React render ulang tiap frame.
@@ -290,9 +304,9 @@ export default function ConstellationApp({ initialTech = null, initialView = nul
 
   return (
     // dua kolom: kiri judul + peta, kanan panel project setinggi window (kayak laci samping).
-    // di HP panelnya numpuk dari bawah (dirapiin di 10c)
-    <div className="relative h-full flex overflow-hidden font-mono text-white bg-[radial-gradient(ellipse_at_center,#1d2a6b_0%,#0d1336_62%,#080b22_100%)]">
-      <div className="flex-1 min-w-0 flex flex-col">
+    // di HP portrait jadi atas-bawah: panel di bawah peta (bukan numpuk), petanya ngecil sendiri jadi tetep keliatan utuh
+    <div className="relative h-full flex flex-col phone-land:flex-row md:flex-row overflow-hidden font-mono text-white bg-[radial-gradient(ellipse_at_center,#1d2a6b_0%,#0d1336_62%,#080b22_100%)]">
+      <div className="flex-1 min-w-0 min-h-0 flex flex-col">
         <header className="relative z-1 px-4 pt-4 md:px-6 md:pt-5">
           <p className="text-xs md:text-sm tracking-[0.3em] uppercase text-white/90">Skill Constellation</p>
           <p className="mt-1 text-[10px] md:text-xs text-[#8fa6ff]/80">
@@ -302,7 +316,9 @@ export default function ConstellationApp({ initialTech = null, initialView = nul
           <p className="mt-0.5 text-[10px] md:text-xs text-[#e4c58d]/85">{'// tap any star, big or small, to see its projects'}</p>
         </header>
 
-        <div className="relative flex-1 min-h-0 flex items-center justify-center p-2 md:p-4">
+        {/* tanpa padding: svg-nya mepet container, jadi pas di-zoom gambar kepotong di pinggir area peta, bukan di garis padding.
+            jarak napas di 1x udah ada dari viewBox (cincin terluar r=470 dari 500) */}
+        <div className="relative flex-1 min-h-0 flex items-center justify-center">
           <motion.svg
             ref={svgRef}
             // viewBox ngikut zoom + geseran (lihat moveTo). awalnya -500..500 = seluruh peta
@@ -578,12 +594,13 @@ export default function ConstellationApp({ initialTech = null, initialView = nul
         {selectedStar && (
           <motion.aside
             key="panel"
-            initial={{ opacity: 0, x: 24 }}
-            animate={{ opacity: 1, x: 0 }}
-            exit={{ opacity: 0, x: 24 }}
+            // samping: geser masuk dari kanan. HP portrait: tingginya tumbuh dari 0, jadi petanya ngecil mulus (gak lompat)
+            initial={sidePanel ? { opacity: 0, x: 24 } : { opacity: 0, height: 0 }}
+            animate={sidePanel ? { opacity: 1, x: 0 } : { opacity: 1, height: 'auto' }}
+            exit={sidePanel ? { opacity: 0, x: 24 } : { opacity: 0, height: 0 }}
             transition={{ duration: 0.2, ease: 'easeOut' }}
             aria-label={`Projects using ${selectedStar.name}`}
-            className="absolute inset-x-0 bottom-0 max-h-[55%] md:static md:max-h-none md:w-80 lg:w-96 shrink-0 flex flex-col border-t md:border-t-0 md:border-l border-[#8fa6ff]/25 bg-[#0b1238]/85 backdrop-blur-md"
+            className="max-h-[45%] phone-land:max-h-none md:max-h-none phone-land:w-64 md:w-80 lg:w-96 shrink-0 flex flex-col overflow-hidden border-t phone-land:border-t-0 md:border-t-0 phone-land:border-l md:border-l border-[#8fa6ff]/25 bg-[#0b1238]/85 backdrop-blur-md"
           >
             <div className="flex items-center gap-3 px-4 pt-4 pb-3 border-b border-white/10">
               {/* tanda tech: logo (atau monogram) emas dalam bingkai bulet, sama kayak node */}
