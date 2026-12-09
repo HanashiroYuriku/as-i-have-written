@@ -2,7 +2,8 @@
 
 import { useRef, type PointerEvent as ReactPointerEvent } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
-import { BookOpen, BookOpenText, Orbit, PenLine } from 'lucide-react';
+import { BookOpen, Orbit, PenLine } from 'lucide-react';
+import { CrumbContent } from './Breadcrumb';
 import ScreenParticles from '@/components/ScreenParticles';
 import { RewardButton } from '@/components/MonitorFrame';
 import styles from './HubCover.module.css';
@@ -383,8 +384,7 @@ export default function HubCover({ onSelect, onReward }: HubCoverProps) {
 
       {/* --- KIRI ATAS: logo (di hub cuma nama buku, kayak referensi) --- */}
       <header className="absolute top-0 inset-x-0 z-20 h-14 px-4 md:px-8 flex items-center gap-3">
-        <BookOpenText className="w-7 h-7 text-[#e4c58d] shrink-0" strokeWidth={1.5} />
-        <p className="font-mono text-sm md:text-base text-white">As I&apos;ve Written</p>
+        <CrumbContent />
       </header>
 
       {/* --- ISI: buku selalu berdiri di garis air (--horizon). layar lebar + HP landscape: pilihan mode kiri atas,

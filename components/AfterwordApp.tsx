@@ -55,7 +55,7 @@ function LinkRow({ link, onOpenApp }: { link: AfterwordLink; onOpenApp?: (id: De
 export default function AfterwordApp({ onOpenApp }: AfterwordAppProps) {
   return (
     // latar kosmik gelap di belakang buku, sama kayak Profile
-    <div className="w-full h-full overflow-y-auto md:overflow-hidden [scrollbar-width:none] [&::-webkit-scrollbar]:hidden bg-[radial-gradient(ellipse_at_top,#1d2347_0%,#0b0e1f_55%,#05060d_100%)] p-3 md:p-8 md:short:p-4">
+    <div className="w-full h-full overflow-y-auto md:overflow-hidden [scrollbar-width:none] [&::-webkit-scrollbar]:hidden book-stage p-3 md:p-8 md:short:p-4">
       <BookSpread
         left={
           <motion.div

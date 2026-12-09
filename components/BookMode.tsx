@@ -2,8 +2,8 @@
 
 import dynamic from 'next/dynamic';
 import { AnimatePresence, motion, useReducedMotion, type Variants } from 'framer-motion';
-import { BookOpenText, ChevronLeft, ChevronRight } from 'lucide-react';
 import { Backdrop } from '@/components/HubCover';
+import { CrumbContent } from '@/components/Breadcrumb';
 import { ModePill } from '@/components/MonitorFrame';
 import type { DeskAppId } from '@/data/book';
 
@@ -54,6 +54,58 @@ const CrescentGlyph = (
     <path d="M18.2 5.2v2.6M16.9 6.5h2.6" />
   </>
 );
+
+// pena bulu pink yang nyembul di belakang pinggir kanan buku (ref: bulu gede di balik sampul). digambar sendiri:
+// tangkai + bulu gradasi putih -> pink -> ungu, serat tipis, sama beberapa kilau bintang
+function Quill({ className = '' }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 140 420" className={className} aria-hidden>
+      <defs>
+        <linearGradient id="quill-vane" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#fff4fb" />
+          <stop offset="0.38" stopColor="#f6a9cf" />
+          <stop offset="0.75" stopColor="#b9a3f0" />
+          <stop offset="1" stopColor="#8c7fe0" />
+        </linearGradient>
+      </defs>
+      <path
+        d="M92 8C128 70 134 190 104 290C92 330 72 350 58 352C44 300 40 200 56 120C64 70 78 30 92 8Z"
+        fill="url(#quill-vane)"
+        fillOpacity="0.78"
+      />
+      <g stroke="#ffffff" strokeOpacity="0.4" strokeWidth="1" strokeLinecap="round" fill="none">
+        <path d="M70 300 100 268M74 250 112 214M78 200 118 160M83 150 116 110M87 100 108 66" />
+        <path d="M66 300 50 262M70 250 48 206M74 200 50 152M79 150 58 108M85 100 68 64" />
+      </g>
+      <path d="M52 415C58 300 72 150 92 8" fill="none" stroke="#fffaf2" strokeWidth="2.2" strokeLinecap="round" />
+      <g fill="#ffffff">
+        <path d="M108 120q1.4 5 6 6-4.6 1-6 6-1.4-5-6-6 4.6-1 6-6Z" />
+        <path d="M62 220q1 3.6 4.4 4.4-3.4.8-4.4 4.4-1-3.6-4.4-4.4 3.4-.8 4.4-4.4Z" opacity="0.8" />
+        <path d="M100 250q.8 2.8 3.4 3.4-2.6.6-3.4 3.4-.8-2.8-3.4-3.4 2.6-.6 3.4-3.4Z" opacity="0.7" />
+      </g>
+    </svg>
+  );
+}
+
+// tab panah terakota yang nempel di pojok bawah buku (ref: pil oranye "‹·" / "·›" di tepi buku).
+// isinya cuma panah, tujuan halamannya ada di aria-label + tooltip
+function PageTab({ dir, label, onClick, className = '' }: { dir: 'prev' | 'next'; label: string; onClick: () => void; className?: string }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-label={label}
+      title={label}
+      className={`${className} items-center justify-center rounded-full bg-linear-to-b from-[#e3845a] to-[#b5583a] text-[#fff4e8] ring-1 ring-[#7a3a22] shadow-[0_4px_14px_rgba(0,0,0,0.45),inset_0_0_0_2px_rgba(255,236,214,0.5)] transition hover:brightness-110 hover:shadow-[0_0_16px_rgba(227,132,90,0.7),inset_0_0_0_2px_rgba(255,236,214,0.6)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#8fa6ff]`}
+    >
+      <svg viewBox="0 0 28 16" className={`w-7 h-4 ${dir === 'next' ? '-scale-x-100' : ''}`} fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+        <path d="M9 2.5 3.5 8 9 13.5" />
+        <path d="M3.5 8h13" />
+        <circle cx="22.5" cy="8" r="1.8" fill="currentColor" stroke="none" />
+      </svg>
+    </button>
+  );
+}
 
 // yang bisa dipake halaman buat ngomong ke luar (sekarang cuma Afterword: buka app di meja)
 interface PageContext {
@@ -133,7 +185,8 @@ export default function BookMode({ section, onSectionChange, dir, onHome, onDesk
   };
 
   return (
-    <div className="[--horizon:58%] md:[--horizon:64%] phone-land:[--horizon:64%] relative w-full h-full overflow-hidden text-white">
+    // data-book-mode: latar gelap app buku (.book-stage) dibuang, jadi yang keliatan di belakang buku langit hub
+    <div data-book-mode className="[--horizon:58%] md:[--horizon:64%] phone-land:[--horizon:64%] relative w-full h-full overflow-hidden text-white">
       {/* latar hub dipake ulang, digelapin biar halamannya yang jadi fokus */}
       <Backdrop />
       <div className="absolute inset-0 bg-[#050816]/60" aria-hidden />
@@ -147,14 +200,7 @@ export default function BookMode({ section, onSectionChange, dir, onHome, onDesk
           title="Back to cover (Esc)"
           className="group flex items-center gap-3 min-w-0 text-left rounded focus-visible:outline-2 focus-visible:outline-[#8fa6ff]"
         >
-          <BookOpenText className="w-7 h-7 text-[#e4c58d] shrink-0 transition group-hover:drop-shadow-[0_0_8px_rgba(228,197,141,0.8)]" strokeWidth={1.5} />
-          <span className="leading-tight min-w-0">
-            <span className="block font-mono text-[11px] tracking-wide text-[#e4c58d]">As I&apos;ve Written</span>
-            <span className="block font-mono text-[13px] sm:text-sm md:text-base font-medium text-white truncate">
-              {current.mark && `${current.mark}. `}
-              {current.label}
-            </span>
-          </span>
+          <CrumbContent title={current.mark ? `${current.mark}. ${current.label}` : current.label} />
         </button>
 
         {/* pil ke meja. beda sama di meja, di sini nongkrong di bar atas (semua ukuran):
@@ -165,8 +211,12 @@ export default function BookMode({ section, onSectionChange, dir, onHome, onDesk
 
       {/* --- HALAMAN: posisinya sama kayak bingkai monitor di meja, biar pindah mode gak loncat --- */}
       <div className="absolute z-10 top-14 bottom-14 inset-x-2 md:inset-x-[6%] md:bottom-[calc(5%+2.5rem)]">
-        {/* isolate: z-index di dalem app (mis. tab bab Chronicles) dikurung di halaman, jadi gak nimpa label medali */}
-        <div className="relative isolate w-full h-full overflow-hidden border border-white/40 bg-slate-950 shadow-[0_0_40px_rgba(129,140,248,0.25)]">
+        {/* pena bulu di belakang pinggir kanan buku: separuhnya ketutup halaman, sisanya nyembul ke kanan (layar lebar aja) */}
+        <Quill className="hidden md:block absolute -right-18 -top-6 h-[82%] w-auto rotate-[8deg] pointer-events-none drop-shadow-[0_0_14px_rgba(246,169,207,0.45)]" />
+
+        {/* isolate: z-index di dalem app (mis. tab bab Chronicles) dikurung di halaman, jadi gak nimpa label medali.
+            gak ada kotak/bingkai lagi: bukunya sendiri (sampul + halaman) yang jadi bingkai, kayak referensi */}
+        <div className="relative isolate w-full h-full overflow-hidden">
           <AnimatePresence mode="wait" initial={false} custom={dir}>
             <motion.section
               key={current.id}
@@ -216,25 +266,23 @@ export default function BookMode({ section, onSectionChange, dir, onHome, onDesk
             );
           })}
         </nav>
+
+        {/* tab panah di pojok bawah buku, separuh nyembul keluar halaman (layar lebar). di HP ada di bar bawah */}
+        {prev && (
+          <PageTab dir="prev" label={`Previous: ${prev.label}`} onClick={() => goTo(index - 1)} className="hidden md:flex absolute z-20 left-0 -translate-x-1/2 bottom-2 h-12 w-32" />
+        )}
+        {next && (
+          <PageTab dir="next" label={`Next: ${next.label}`} onClick={() => goTo(index + 1)} className="hidden md:flex absolute z-20 right-0 translate-x-1/2 bottom-2 h-12 w-32" />
+        )}
       </div>
 
-      {/* --- BAR BAWAH: ‹ sebelumnya · titik posisi · berikutnya › --- */}
+      {/* --- BAR BAWAH: titik posisi (+ tab panah di HP) --- */}
       <nav
         aria-label="Pages"
         className="absolute z-20 bottom-0 inset-x-2 h-14 md:inset-x-[6%] md:h-auto md:bottom-[5%] flex items-center justify-between gap-3"
       >
         <div className="flex-1 min-w-0">
-          {prev && (
-            <button
-              type="button"
-              onClick={() => goTo(index - 1)}
-              aria-label={`Previous: ${prev.label}`}
-              className="flex items-center gap-1 py-1.5 pr-2 font-mono text-xs md:text-sm text-white/80 hover:text-white rounded focus-visible:outline-2 focus-visible:outline-[#8fa6ff]"
-            >
-              <ChevronLeft className="w-5 h-5 shrink-0" strokeWidth={1.6} />
-              <span className="truncate">Previous</span>
-            </button>
-          )}
+          {prev && <PageTab dir="prev" label={`Previous: ${prev.label}`} onClick={() => goTo(index - 1)} className="flex md:hidden h-9 w-16" />}
         </div>
 
         {/* titik posisi. di HP sekaligus jadi daftar isinya (tab kanan cuma muncul di layar lebar) */}
@@ -258,20 +306,7 @@ export default function BookMode({ section, onSectionChange, dir, onHome, onDesk
         </div>
 
         <div className="flex-1 min-w-0 flex justify-end">
-          {next && (
-            <button
-              type="button"
-              onClick={() => goTo(index + 1)}
-              aria-label={`Next: ${next.label}`}
-              className="flex items-center gap-1 py-1.5 pl-2 font-mono text-xs md:text-sm text-white/80 hover:text-white rounded focus-visible:outline-2 focus-visible:outline-[#8fa6ff]"
-            >
-              <span className="truncate">
-                <span className="hidden sm:inline">Next: </span>
-                {next.label}
-              </span>
-              <ChevronRight className="w-5 h-5 shrink-0" strokeWidth={1.6} />
-            </button>
-          )}
+          {next && <PageTab dir="next" label={`Next: ${next.label}`} onClick={() => goTo(index + 1)} className="flex md:hidden h-9 w-16" />}
         </div>
       </nav>
     </div>

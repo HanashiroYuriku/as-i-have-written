@@ -66,13 +66,13 @@ export default function ExperienceApp() {
 
   return (
     // latar kosmik gelap di belakang buku
-    <div className="w-full h-full overflow-y-auto md:overflow-hidden [scrollbar-width:none] [&::-webkit-scrollbar]:hidden bg-[radial-gradient(ellipse_at_top,#1d2347_0%,#0b0e1f_55%,#05060d_100%)] p-3 md:px-8 md:pt-11 md:pb-6 md:short:pt-10 md:short:pb-3">
+    <div className="w-full h-full overflow-y-auto md:overflow-hidden [scrollbar-width:none] [&::-webkit-scrollbar]:hidden book-stage p-3 md:px-8 md:pt-11 md:pb-6 md:short:pt-10 md:short:pb-3">
       <div className="relative md:h-full md:pr-11">
         {/* tab terakota "Contents" yang nempel di tepi atas buku */}
         <button
           type="button"
           onClick={() => openChapter(null)}
-          className={`hidden md:flex absolute -top-8 right-28 h-12 px-6 pt-1.5 items-start rounded-t-md text-sm font-bold tracking-wide shadow-md transition-colors ${
+          className={`hidden md:flex absolute z-20 -top-8 right-28 h-12 px-6 pt-1.5 items-start rounded-t-md text-sm font-bold tracking-wide shadow-md transition-colors ${
             chapter === null ? 'bg-[#c4653f] text-[#fbeee0]' : 'bg-[#a9583a] text-[#f0d9c4] hover:bg-[#c4653f]'
           }`}
         >
@@ -80,7 +80,7 @@ export default function ExperienceApp() {
         </button>
 
         {/* tab bulat bab: di desktop numpuk di sisi kanan buku, di HP jadi baris di atas buku */}
-        <nav className="flex gap-1 sm:gap-1.5 mb-3 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:overflow-visible md:mb-0 md:flex-col md:gap-2 md:absolute md:right-0 md:top-10 md:short:top-8 md:w-14" aria-label="Chapters">
+        <nav className="flex gap-1 sm:gap-1.5 mb-3 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:overflow-visible md:mb-0 md:flex-col md:gap-2 md:absolute md:z-20 md:right-0 md:top-10 md:short:top-8 md:w-14" aria-label="Chapters">
           <ChapterTab active={chapter === null} onClick={() => openChapter(null)} label="Contents">
             <BookOpen size={16} />
           </ChapterTab>

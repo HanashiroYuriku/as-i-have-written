@@ -1,6 +1,7 @@
 'use client';
 
-import { ArrowRightLeft, BookOpenText, Gift, Undo2 } from 'lucide-react';
+import { ArrowRightLeft, Gift, Undo2 } from 'lucide-react';
+import { CrumbContent } from './Breadcrumb';
 import styles from './MonitorFrame.module.css';
 
 // kotak piksel glitch di luar bingkai (posisi + ukuran + kapan nyala)
@@ -61,16 +62,8 @@ interface MonitorFrameProps {
 
 // "casing" mode OS ala As I've Written: breadcrumb di atas, bingkai monitor, dekorasi di luarnya
 export default function MonitorFrame({ title, isAppOpen, onBack, onReward, onHome, children }: MonitorFrameProps) {
-  const crumb = (
-    <>
-      <BookOpenText className="w-7 h-7 text-[#e4c58d] shrink-0 transition group-hover:drop-shadow-[0_0_8px_rgba(228,197,141,0.8)]" strokeWidth={1.5} />
-      <div className="leading-tight min-w-0">
-        <p className="font-mono text-[11px] tracking-wide text-[#e4c58d]">As I&apos;ve Written</p>
-        {/* di HP judul panjang boleh jadi dua baris (masih muat di h-14), di desktop cukup dipotong */}
-        <p className="font-mono text-[13px] sm:text-sm md:text-base font-medium text-white text-balance md:truncate">{title}</p>
-      </div>
-    </>
-  );
+  // di HP judul panjang boleh jadi dua baris (masih muat di h-14), di desktop cukup dipotong
+  const crumb = <CrumbContent title={title} wrap />;
   return (
     <>
       {/* --- LATAR DI LUAR BINGKAI: atas gelap, bawah awan terang --- */}

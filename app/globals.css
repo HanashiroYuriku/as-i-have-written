@@ -25,6 +25,18 @@ body {
   color: #f1f5f9;
 }
 
+/* latar kosmik gelap di belakang buku (Profile, Chronicles, Resume, Dedication, Afterword).
+   di dalem monitor dia jadi "ruang" di belakang buku. di mode buku latarnya dibuang,
+   soalnya di sana udah ada langit hub di belakangnya (BookMode pasang data-book-mode) */
+@layer components {
+  .book-stage {
+    background-image: radial-gradient(ellipse at top, #1d2347 0%, #0b0e1f 55%, #05060d 100%);
+  }
+  [data-book-mode] .book-stage {
+    background-image: none;
+  }
+}
+
 /* --- SCROLLBAR: satu gaya buat semua ---
    dipasang dua cara sekaligus (scrollbar-color + ::-webkit-scrollbar) biar browser yang belum ngerti
    scrollbar-color (beberapa browser HP) tampilannya tetep sama, gak balik ke gaya bawaan / gaya lama.
