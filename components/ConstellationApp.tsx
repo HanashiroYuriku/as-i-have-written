@@ -1,8 +1,8 @@
 'use client';
 
-import { useEffect, useState, type KeyboardEvent as ReactKeyboardEvent } from 'react';
-import { AnimatePresence, motion } from 'framer-motion';
-import { X } from 'lucide-react';
+import { useCallback, useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent as ReactPointerEvent } from 'react';
+import { AnimatePresence, animate, motion, useMotionValue, useReducedMotion, useTransform } from 'framer-motion';
+import { Minus, Plus, X } from 'lucide-react';
 import { mainStars, minorStars, type TechStar } from '@/data/constellation';
 import { projects } from '@/data/projects';
 import styles from './ConstellationApp.module.css';
@@ -120,19 +120,153 @@ const techByName = new Map<string, TechStar>([...mainStars, ...minorStars].map((
 // tanda tech di node/panel: monogram kalo gak ada logonya (C# tetep "C#", sisanya 2 huruf depan)
 const monogram = (name: string) => (name.length <= 3 ? name : name.slice(0, 2));
 
+// posisi tiap bintang (node + bintang kecil), buat geser peta ke bintang yang dipilih pas lagi di-zoom
+const posByName = new Map<string, { x: number; y: number }>([...stars, ...dust].map((s) => [s.name, { x: s.x, y: s.y }]));
+
+// zoom: 1x = seluruh peta keliatan, 2.5x = keliatan ~3-4 node
+const ZOOM_MIN = 1;
+const ZOOM_MAX = 2.5;
+const ZOOM_STEP = 0.25; // per klik tombol - / +
+
+// tampilan peta: z = zoom, (cx, cy) = titik peta yang ada di tengah layar
+export type MapView = { z: number; cx: number; cy: number };
+const HOME: MapView = { z: 1, cx: 0, cy: 0 };
+
+const clamp = (v: number, min: number, max: number) => Math.min(max, Math.max(min, v));
+// zoom dijaga di rentangnya, terus geserannya dibatesin biar pinggir peta gak bisa ketarik masuk ke tengah layar
+const clampView = (v: MapView): MapView => {
+  const z = clamp(v.z, ZOOM_MIN, ZOOM_MAX);
+  const limit = 500 - 500 / z;
+  return { z, cx: clamp(v.cx, -limit, limit), cy: clamp(v.cy, -limit, limit) };
+};
+
 interface ConstellationAppProps {
   // tech yang langsung kepilih pas dibuka (abis balik dari Projects)
   initialTech?: string | null;
-  // buka Projects.wav di project tertentu. tech-nya ikut dibawa biar pas balik node-nya masih kepilih
-  onOpenProject?: (projectId: string, tech: string) => void;
+  // zoom + geseran peta pas dibuka (abis balik dari Projects), biar tampilannya sama persis
+  initialView?: MapView | null;
+  // buka Projects.wav di project tertentu. tech + tampilan peta ikut dibawa biar pas balik semuanya masih sama
+  onOpenProject?: (projectId: string, tech: string, view: MapView) => void;
 }
 
-export default function ConstellationApp({ initialTech = null, onOpenProject }: ConstellationAppProps) {
+export default function ConstellationApp({ initialTech = null, initialView = null, onOpenProject }: ConstellationAppProps) {
   const [selected, setSelected] = useState<string | null>(() => (initialTech && techByName.has(initialTech) ? initialTech : null));
   const selectedStar = selected ? techByName.get(selected) : undefined;
   const selectedProjects = selectedStar ? projects.filter((p) => selectedStar.projectIds.includes(p.id)) : [];
 
-  const toggle = (name: string) => setSelected((cur) => (cur === name ? null : name));
+  // --- zoom + geser peta ---
+  // tampilan peta disimpen di motion value (bukan state) biar geser/scroll gak bikin React render ulang tiap frame.
+  // zoom-nya diterapin lewat viewBox SVG, jadi garis, logo, sama teks tetep tajem di zoom berapa pun
+  const reduceMotion = useReducedMotion();
+  const [startView] = useState(() => clampView(initialView ?? HOME));
+  const vz = useMotionValue(startView.z);
+  const vx = useMotionValue(startView.cx);
+  const vy = useMotionValue(startView.cy);
+  const viewBox = useTransform([vz, vx, vy], ([z, x, y]: number[]) => `${x - 500 / z} ${y - 500 / z} ${1000 / z} ${1000 / z}`);
+  // salinan zoom di state: cuma buat slider, tombol reset, sama kursor
+  const [zoom, setZoom] = useState(startView.z);
+  const isZoomed = zoom > ZOOM_MIN + 0.001;
+  const svgRef = useRef<SVGSVGElement>(null);
+
+  const currentView = useCallback((): MapView => ({ z: vz.get(), cx: vx.get(), cy: vy.get() }), [vz, vx, vy]);
+
+  // pindah ke tampilan tertentu. smooth = dianimasiin (tombol, reset, pindah ke node); geser/scroll/slider langsung
+  const moveTo = useCallback(
+    (target: MapView, smooth: boolean) => {
+      const v = clampView(target);
+      setZoom(v.z);
+      [vz, vx, vy].forEach((m) => m.stop());
+      if (smooth && !reduceMotion) {
+        const t = { duration: 0.35, ease: [0.22, 1, 0.36, 1] as const };
+        animate(vz, v.z, t);
+        animate(vx, v.cx, t);
+        animate(vy, v.cy, t);
+      } else {
+        vz.set(v.z);
+        vx.set(v.cx);
+        vy.set(v.cy);
+      }
+    },
+    [reduceMotion, vz, vx, vy],
+  );
+
+  // zoom pake tombol - / +: titik tengahnya tetep
+  const zoomBy = (delta: number) => moveTo({ ...currentView(), z: vz.get() + delta }, true);
+
+  // zoom pake scroll mouse / trackpad, ke arah kursor: titik peta di bawah kursor tetep di bawah kursor.
+  // dipasang manual karena onWheel React itu passive (gabisa preventDefault, nanti window ikut ke-scroll).
+  // pinch trackpad di laptop juga nyampe sini sebagai wheel + ctrlKey, jadi sekalian ke-handle
+  useEffect(() => {
+    const svg = svgRef.current;
+    if (!svg) return;
+    const onWheel = (e: WheelEvent) => {
+      e.preventDefault();
+      const ctm = svg.getScreenCTM();
+      if (!ctm) return;
+      const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(ctm.inverse());
+      const dy = e.deltaMode === 1 ? e.deltaY * 33 : e.deltaY; // Firefox kadang ngitung per baris, bukan per pixel
+      const z = vz.get();
+      const nz = clamp(z * Math.exp(-dy * 0.002), ZOOM_MIN, ZOOM_MAX);
+      moveTo({ z: nz, cx: p.x - ((p.x - vx.get()) * z) / nz, cy: p.y - ((p.y - vy.get()) * z) / nz }, false);
+    };
+    svg.addEventListener('wheel', onWheel, { passive: false });
+    return () => svg.removeEventListener('wheel', onWheel);
+  }, [moveTo, vz, vx, vy]);
+
+  // geser peta pake drag (mouse / satu jari), cuma pas lagi di-zoom.
+  // baru dianggep drag kalo udah geser > 5px, biar klik node biasa gak kebaca sebagai drag
+  const drag = useRef({ active: false, moved: false, x: 0, y: 0, cx: 0, cy: 0, unitPerPx: 1 });
+  const suppressClick = useRef(false);
+  const [isDragging, setIsDragging] = useState(false);
+
+  const onPointerDown = (e: ReactPointerEvent<SVGSVGElement>) => {
+    suppressClick.current = false;
+    if (!isZoomed || e.button !== 0) return;
+    const r = e.currentTarget.getBoundingClientRect();
+    drag.current = {
+      active: true,
+      moved: false,
+      x: e.clientX,
+      y: e.clientY,
+      cx: vx.get(),
+      cy: vy.get(),
+      // viewBox-nya kotak + preserveAspectRatio meet: skala ngikut sisi SVG yang paling pendek
+      unitPerPx: 1000 / vz.get() / Math.min(r.width, r.height),
+    };
+  };
+
+  const onPointerMove = (e: ReactPointerEvent<SVGSVGElement>) => {
+    const d = drag.current;
+    if (!d.active) return;
+    const dx = e.clientX - d.x;
+    const dy = e.clientY - d.y;
+    if (!d.moved) {
+      if (Math.hypot(dx, dy) < 5) return;
+      d.moved = true;
+      e.currentTarget.setPointerCapture(e.pointerId);
+      setIsDragging(true);
+    }
+    moveTo({ z: vz.get(), cx: d.cx - dx * d.unitPerPx, cy: d.cy - dy * d.unitPerPx }, false);
+  };
+
+  const onPointerUp = () => {
+    const d = drag.current;
+    if (!d.active) return;
+    d.active = false;
+    if (d.moved) {
+      // abis drag, klik yang nyusul jangan sampe milih/batal pilih node
+      suppressClick.current = true;
+      setIsDragging(false);
+    }
+  };
+
+  const toggle = (name: string) => {
+    const next = selected === name ? null : name;
+    setSelected(next);
+    // lagi di-zoom: geser halus biar bintang yang dipilih ada di tengah
+    const p = next ? posByName.get(next) : undefined;
+    if (p && vz.get() > ZOOM_MIN + 0.001) moveTo({ z: vz.get(), cx: p.x, cy: p.y }, true);
+  };
   // node bisa dipilih pake keyboard juga (Tab ke node, terus Enter/Spasi)
   const onNodeKey = (e: ReactKeyboardEvent, name: string) => {
     if (e.key === 'Enter' || e.key === ' ') {
@@ -168,14 +302,28 @@ export default function ConstellationApp({ initialTech = null, onOpenProject }: 
           <p className="mt-0.5 text-[10px] md:text-xs text-[#e4c58d]/85">{'// tap any star, big or small, to see its projects'}</p>
         </header>
 
-        <div className="flex-1 min-h-0 flex items-center justify-center p-2 md:p-4">
-          <svg
-            viewBox="-500 -500 1000 1000"
+        <div className="relative flex-1 min-h-0 flex items-center justify-center p-2 md:p-4">
+          <motion.svg
+            ref={svgRef}
+            // viewBox ngikut zoom + geseran (lihat moveTo). awalnya -500..500 = seluruh peta
+            viewBox={viewBox}
             // ngisi sisa ruang (lebar + tinggi). gambarnya tetep bulet karena preserveAspectRatio default = meet,
             // jadi di layar pendek (HP landscape) petanya ngecil, gak bikin window di-scroll
             className="w-full h-full"
             role="group"
             aria-label={`Skill constellation: ${mainStars.length} skills. Select a skill to see the projects that use it.`}
+            // kursor tangan pas bisa digeser; touch-action none biar geser satu jari gak dianggep scroll halaman
+            style={{ cursor: isDragging ? 'grabbing' : isZoomed ? 'grab' : undefined, touchAction: isZoomed ? 'none' : undefined }}
+            onPointerDown={onPointerDown}
+            onPointerMove={onPointerMove}
+            onPointerUp={onPointerUp}
+            onPointerCancel={onPointerUp}
+            // abis drag: klik-nya ditelen di fase capture, jadi gak nyampe ke node / area kosong
+            onClickCapture={(e) => {
+              if (!suppressClick.current) return;
+              suppressClick.current = false;
+              e.stopPropagation();
+            }}
             // klik area kosong = batal pilih (klik node/bintang distop biar gak nyampe sini)
             onClick={() => setSelected(null)}
           >
@@ -376,7 +524,52 @@ export default function ConstellationApp({ initialTech = null, onOpenProject }: 
                 <path d="M17 24.5c3.5-.4 7 0 10 1.4M17 31c3.5-.4 7 0 10 1.4M37 25.9c3-1.4 6.5-1.8 10-1.4M37 32.4c3-1.4 6.5-1.8 10-1.4" strokeWidth="1.6" opacity=".75" />
               </g>
             </g>
-          </svg>
+          </motion.svg>
+
+          {/* kontrol zoom di bawah tengah peta (ref: slider - o + di Flame-Chaser) */}
+          {/* tanpa kapsul/bingkai (permintaan pemilik): cuma - slider + yang ngambang di atas peta, dikasih bayangan tipis biar tetep kebaca */}
+          <div className="absolute bottom-3 left-1/2 -translate-x-1/2 z-1 flex items-center gap-1.5 md:gap-2 drop-shadow-[0_1px_3px_rgba(0,0,0,0.9)]">
+            <button
+              type="button"
+              onClick={() => zoomBy(-ZOOM_STEP)}
+              disabled={!isZoomed}
+              aria-label="Zoom out"
+              className="p-1 rounded-full text-white/80 hover:text-white hover:bg-white/10 disabled:opacity-35 disabled:hover:bg-transparent focus-visible:outline-2 focus-visible:outline-[#8fa6ff]"
+            >
+              <Minus className="w-4 h-4" />
+            </button>
+            <input
+              type="range"
+              min={ZOOM_MIN}
+              max={ZOOM_MAX}
+              step={0.05}
+              value={zoom}
+              onChange={(e) => moveTo({ ...currentView(), z: Number(e.target.value) }, false)}
+              aria-label="Zoom"
+              aria-valuetext={`${zoom.toFixed(1)}x`}
+              className={styles.zoomRange}
+            />
+            <button
+              type="button"
+              onClick={() => zoomBy(ZOOM_STEP)}
+              disabled={zoom >= ZOOM_MAX - 0.001}
+              aria-label="Zoom in"
+              className="p-1 rounded-full text-white/80 hover:text-white hover:bg-white/10 disabled:opacity-35 disabled:hover:bg-transparent focus-visible:outline-2 focus-visible:outline-[#8fa6ff]"
+            >
+              <Plus className="w-4 h-4" />
+            </button>
+            {/* balik ke seluruh peta, cuma muncul pas lagi di-zoom */}
+            {isZoomed && (
+              <button
+                type="button"
+                onClick={() => moveTo(HOME, true)}
+                aria-label="Reset zoom"
+                className="ml-0.5 px-2 py-0.5 rounded-full border border-[#e4c58d]/50 text-[11px] text-[#e4c58d] hover:bg-[#e4c58d]/10 focus-visible:outline-2 focus-visible:outline-[#8fa6ff]"
+              >
+                1×
+              </button>
+            )}
+          </div>
         </div>
       </div>
 
@@ -425,7 +618,7 @@ export default function ConstellationApp({ initialTech = null, onOpenProject }: 
                 <li key={p.id}>
                   <button
                     type="button"
-                    onClick={() => onOpenProject?.(p.id, selectedStar.name)}
+                    onClick={() => onOpenProject?.(p.id, selectedStar.name, currentView())}
                     className="group w-full text-left px-3 py-2.5 rounded border border-white/10 bg-white/3 hover:border-[#e4c58d]/60 hover:bg-white/8 focus-visible:outline-2 focus-visible:outline-[#8fa6ff] transition-colors"
                   >
                     <span className="block text-sm leading-snug">{p.title}</span>

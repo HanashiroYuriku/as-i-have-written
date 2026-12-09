@@ -68,6 +68,40 @@
   50% { opacity: 0.45; transform: scale(1.08); }
 }
 
+/* slider zoom: batang tipis putih transparan + kenop bulet emas */
+.zoomRange {
+  appearance: none;
+  width: 7rem;
+  height: 4px;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.2);
+  cursor: pointer;
+}
+@media (min-width: 48rem) {
+  .zoomRange { width: 9rem; }
+}
+.zoomRange::-webkit-slider-thumb {
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 9999px;
+  background: #e4c58d;
+  border: 2px solid #0b1238;
+  box-shadow: 0 0 0 1px #e4c58d, 0 0 8px rgba(228, 197, 141, 0.6);
+}
+.zoomRange::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border-radius: 9999px;
+  background: #e4c58d;
+  border: 2px solid #0b1238;
+  box-shadow: 0 0 0 1px #e4c58d, 0 0 8px rgba(228, 197, 141, 0.6);
+}
+.zoomRange:focus-visible {
+  outline: 2px solid #8fa6ff;
+  outline-offset: 4px;
+}
+
 @keyframes twinkle {
   0%, 100% { opacity: 0.35; }
   50% { opacity: 1; }

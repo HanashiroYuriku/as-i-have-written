@@ -14,6 +14,11 @@ import SystemWindow from '@/components/SystemWindow';
 import EpilogueText from '@/components/EpilogueText';
 import MusicPlayer from '@/components/MusicPlayer';
 import { WallpaperProvider, useWallpaper } from '@/context/WallpaperContext';
+// cuma tipe, jadi gak ikut nge-bundle ConstellationApp ke halaman utama (app-nya tetep di-load dinamis)
+import type { MapView } from '@/components/ConstellationApp';
+
+// keadaan peta Constellation yang dibawa pas pindah ke Projects, buat dipulihin pas balik
+type MapReturn = { tech: string; view: MapView };
 
 const ProfileApp = dynamic(() => import('@/components/ProfileApp'));
 const ExperienceApp = dynamic(() => import('@/components/ExperienceApp'));
@@ -103,22 +108,22 @@ export default function Home() {
     setIsLoading(false);
   }, []);
 
-  // Projects yang dibuka dari Constellation.exe: project tujuannya + tech yang lagi dipilih di peta.
+  // Projects yang dibuka dari Constellation.exe: project tujuannya + keadaan peta (tech kepilih, zoom, geseran).
   // selama ini keisi, ↩/Esc di Projects balik ke peta (bukan ke desktop)
-  const [mapLink, setMapLink] = useState<{ projectId: string; tech: string } | null>(null);
-  // tech yang langsung kepilih pas peta kebuka lagi abis balik dari Projects
-  const [mapTech, setMapTech] = useState<string | null>(null);
+  const [mapLink, setMapLink] = useState<({ projectId: string } & MapReturn) | null>(null);
+  // keadaan peta yang dipulihin pas peta kebuka lagi abis balik dari Projects
+  const [mapReturn, setMapReturn] = useState<MapReturn | null>(null);
 
   // buka app dari desktop = mulai bersih, gak bawa sisa sambungan peta <-> Projects
   const openApp = useCallback((id: string) => {
     setMapLink(null);
-    setMapTech(null);
+    setMapReturn(null);
     setActiveApp(id);
   }, []);
 
   const closeApp = useCallback(() => {
     if (activeApp === 'projects' && mapLink) {
-      setMapTech(mapLink.tech);
+      setMapReturn({ tech: mapLink.tech, view: mapLink.view });
       setMapLink(null);
       setActiveApp('constellation');
       return;
@@ -126,8 +131,8 @@ export default function Home() {
     setActiveApp(null);
   }, [activeApp, mapLink]);
 
-  const openProjectFromMap = useCallback((projectId: string, tech: string) => {
-    setMapLink({ projectId, tech });
+  const openProjectFromMap = useCallback((projectId: string, tech: string, view: MapView) => {
+    setMapLink({ projectId, tech, view });
     setActiveApp('projects');
   }, []);
 
@@ -216,7 +221,7 @@ export default function Home() {
                   {activeApp === 'profile' && <ProfileApp />}
                   {activeApp === 'experience' && <ExperienceApp />}
                   {activeApp === 'projects' && <ProjectsApp initialProjectId={mapLink?.projectId} />}
-                  {activeApp === 'constellation' && <ConstellationApp initialTech={mapTech} onOpenProject={openProjectFromMap} />}
+                  {activeApp === 'constellation' && <ConstellationApp initialTech={mapReturn?.tech} initialView={mapReturn?.view} onOpenProject={openProjectFromMap} />}
                   {activeApp === 'resume' && <ResumeApp />}
                   {activeApp === 'contact' && <ContactApp />}
                   {activeApp === 'wallpaper' && <WallpaperApp />}
