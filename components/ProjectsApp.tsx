@@ -498,10 +498,12 @@ export default function ProjectsApp() {
 
       {/* --- PANEL BAWAH: tree kiri + detail kanan --- */}
       <div className="relative flex-1 min-h-0 grid grid-cols-1 md:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] gap-3 md:gap-4 p-3 md:p-5 pt-6 md:pt-7">
-        <nav className="flex flex-col min-h-0 p-3 md:p-4 border border-white/25 bg-[#141c45]/35 backdrop-blur-sm" aria-label="Project sections">
+        <nav className="flex flex-col min-h-0 overflow-y-auto p-3 md:p-4 border border-white/25 bg-[#141c45]/35 backdrop-blur-sm" aria-label="Project sections">
           {/* judul ditengahin vertikal: tinggi tetap + teks dipangkas ke tinggi huruf (text-box), py-1 biar ekor huruf y/p nggak kepotong truncate */}
-          {/* kotak judul gaya hologram (biru, merah pas error), efeknya di .holo */}
-          <div className={`${styles.holo} flex items-center h-10 md:h-11 px-4 text-sm md:text-base font-semibold`}>
+          {/* kotak judul gaya hologram (biru, merah pas error), efeknya di .holo.
+              shrink-0: di layar pendek isi nav kepenuhan, dulu kotak ini yang kegencet (jadi tipis cuma di project yang section-nya 4).
+              sekarang gak ada yang kegencet, kalo tetep gak muat nav-nya yang di-scroll */}
+          <div className={`${styles.holo} shrink-0 flex items-center h-10 md:h-11 px-4 text-sm md:text-base font-semibold`}>
             <span className="relative z-1 block min-w-0 truncate py-1 [text-box:trim-both_cap_alphabetic]">{project.title}</span>
           </div>
           <div className="ml-4 mt-2 pl-3 border-l-2 border-white/35 flex flex-col gap-0.5">
@@ -509,7 +511,7 @@ export default function ProjectsApp() {
               <button
                 key={id}
                 onClick={() => setSection(id)}
-                className={`text-left px-2 py-1.5 text-sm transition ${
+                className={`text-left px-2 py-1.5 md:short:py-1 text-sm transition ${
                   id === section ? 'bg-white/10 text-white font-semibold' : 'text-white/70 hover:text-white'
                 }`}
               >
@@ -518,7 +520,8 @@ export default function ProjectsApp() {
             ))}
           </div>
 
-          <div className="mt-auto pt-4 flex justify-between text-xs uppercase tracking-wider">
+          {/* layar pendek (md:short): jarak tombol section + navigasi dirapetin biar 4 section muat tanpa scroll */}
+          <div className="shrink-0 mt-auto pt-4 md:short:pt-2 flex justify-between text-xs uppercase tracking-wider">
             <button
               onClick={() => goTo(activeIndex - 1)}
               disabled={activeIndex === 0}
