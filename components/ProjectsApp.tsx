@@ -377,7 +377,8 @@ export default function ProjectsApp() {
   }, [activeIndex, goTo]);
 
   return (
-    <div className={`${styles.root} ${isError ? styles.error : ''} relative min-h-full md:h-full flex flex-col overflow-hidden text-white font-mono`}>
+    // data-stable-gutter: di HP scroll-nya lewat wadah SystemWindow, minta tempat scrollbar disediain terus (lihat SystemWindow)
+    <div data-stable-gutter className={`${styles.root} ${isError ? styles.error : ''} relative min-h-full md:h-full flex flex-col overflow-hidden text-white font-mono`}>
 
       {/* --- DEKORASI LATAR --- */}
       <div className="hidden md:block absolute inset-0 overflow-hidden pointer-events-none" aria-hidden>

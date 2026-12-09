@@ -7,6 +7,9 @@
    jadi HP yang dimiringin (lebar ~850, tinggi ~390) tetep dapet layout HP yang satu kolom + bisa di-scroll */
 @custom-variant md (@media (width >= 48rem) and (height >= 30rem));
 
+/* "mobile:" = kebalikan persis dari "md:" (layout HP, termasuk HP miring). dipake kalo cuma mau ngatur gaya HP aja */
+@custom-variant mobile (@media not all and (width >= 48rem) and (height >= 30rem));
+
 /* "phone-land:" = HP miring: lebar tapi pendek banget. dipake buat ngerapetin yang boros tempat (ikon desktop sebaris, Mem dikecilin) */
 @custom-variant phone-land (@media (width >= 40rem) and (height < 30rem));
 
@@ -22,30 +25,39 @@ body {
   color: #f1f5f9;
 }
 
-/* --- GLOBAL HOLOGRAPHIC SCROLLBAR (DARKER/LEBIH TUA) --- */
+/* --- SCROLLBAR: satu gaya buat semua ---
+   dipasang dua cara sekaligus (scrollbar-color + ::-webkit-scrollbar) biar browser yang belum ngerti
+   scrollbar-color (beberapa browser HP) tampilannya tetep sama, gak balik ke gaya bawaan / gaya lama.
+   ditaruh di @layer base biar utility per elemen (mis. [scrollbar-width:none] buat yang disembunyiin) tetep menang.
+   warnanya dari CSS variable: default putih kebiruan tembus pandang (app OS + desktop),
+   .scroll-paper = emas buat yang di atas kertas (app buku) */
+@layer base {
+  :root {
+    --sb-thumb: rgba(196, 210, 255, 0.35);
+    --sb-thumb-hover: rgba(196, 210, 255, 0.6);
+  }
+  .scroll-paper {
+    --sb-thumb: rgba(194, 168, 120, 0.85);
+    --sb-thumb-hover: #a8916a;
+  }
 
-::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
-}
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--sb-thumb) transparent;
+  }
 
-/* Jalur background scrollbar dibuat lebih pekat */
-::-webkit-scrollbar-track {
-  background: rgba(15, 23, 42, 0.8); /* Slate 900 - Gelap pekat */
-  border-left: 1px solid rgba(2, 6, 23, 1);
-}
-
-/* Kotak Scroll (Thumb) warna Cyan Gelap / Tua */
-::-webkit-scrollbar-thumb {
-  background: rgba(22, 78, 99, 0.8); /* Cyan 900 - Biru kehijauan tua */
-  border: 1px solid rgba(8, 145, 178, 0.4); /* Border lebih redup */
-  border-radius: 4px;
-  /* Menggunakan bayangan ke dalam (inset) agar terkesan solid, bukan glow menyilaukan */
-  box-shadow: inset 0 0 4px rgba(0, 0, 0, 0.5); 
-}
-
-/* Efek saat disentuh (Hover) sedikit lebih terang tapi tetap kalem */
-::-webkit-scrollbar-thumb:hover {
-  background: rgba(8, 145, 178, 0.9); /* Cyan 600 */
-  border: 1px solid rgba(34, 211, 238, 0.3);
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: var(--sb-thumb);
+    border-radius: 9999px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: var(--sb-thumb-hover);
+  }
 }

@@ -69,7 +69,9 @@ export default function SystemWindow({ title, variant, onClose, children }: Syst
       transformTemplate={({ rotateY }, generated) => (parseFloat(String(rotateY ?? 0)) ? `perspective(1400px) ${generated}` : generated)}
       className="absolute inset-0 z-40 bg-slate-950 overflow-hidden"
     >
-      <div className="relative h-full overflow-y-auto">
+      {/* app yang scroll-nya numpang di sini (Projects di HP) pasang data-stable-gutter,
+          biar tempat scrollbar selalu disediain dan lebar isinya gak loncat pas scrollbar muncul/ilang */}
+      <div className="relative h-full overflow-y-auto mobile:has-data-stable-gutter:[scrollbar-gutter:stable]">
         {children}
       </div>
 

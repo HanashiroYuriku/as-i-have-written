@@ -157,7 +157,7 @@ export default function ResumeApp() {
                     initial={{ opacity: 0, y: 8 }}
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, y: -8 }}
-                    className="max-h-full overflow-y-auto pr-2 space-y-2 [scrollbar-width:thin] [scrollbar-color:#c2a878_transparent]"
+                    className="max-h-full overflow-y-auto pr-2 space-y-2 scroll-paper"
                   >
                     {lines.map((l, i) => ({ l, i })).reverse().map(({ l, i }) => (
                       <li key={i}>

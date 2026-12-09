@@ -41,7 +41,7 @@ export default function ColophonPanel({ onClose }: { onClose: () => void }) {
         className="relative w-full max-w-xl max-h-full flex flex-col rounded-xl p-1.5 outline-none bg-linear-to-b from-[#d8bb80] via-[#c7a467] to-[#b8955a] shadow-[0_20px_50px_rgba(0,0,0,0.55)]"
       >
         {/* isi ikut nyusut di dalam bingkai (flex + min-h-0), kalo nggak muat baru di-scroll */}
-        <div className="relative min-h-0 overflow-y-auto rounded-lg bg-[#ece5d3] bg-[radial-gradient(rgba(139,107,74,0.12)_1px,transparent_1px)] bg-size-[18px_18px] px-6 py-6 md:px-10 md:short:py-4 text-[#4a3b32] text-center [scrollbar-width:thin] [scrollbar-color:#c2a878_transparent]">
+        <div className="relative min-h-0 overflow-y-auto rounded-lg bg-[#ece5d3] bg-[radial-gradient(rgba(139,107,74,0.12)_1px,transparent_1px)] bg-size-[18px_18px] px-6 py-6 md:px-10 md:short:py-4 text-[#4a3b32] text-center scroll-paper">
           <button
             type="button"
             onClick={onClose}

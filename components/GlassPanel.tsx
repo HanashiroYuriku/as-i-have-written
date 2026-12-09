@@ -28,8 +28,8 @@ export function GlassPanel({ title, subtitle, backdrop, className = '', children
             {subtitle && <p className="mt-1 text-xs md:text-sm text-slate-200/70">{subtitle}</p>}
             <div className="mx-auto mt-3 h-px w-40 bg-linear-to-r from-transparent via-white/60 to-transparent" aria-hidden />
           </header>
-          {/* scrollbar tipis putih di kanan, kayak referensi */}
-          <div className="flex-1 min-h-0 overflow-y-auto px-4 md:px-10 pb-6 [scrollbar-width:thin] [scrollbar-color:rgba(255,255,255,0.35)_transparent]">
+          {/* scrollbar tipis putih kebiruan di kanan (gaya default dari globals.css), kayak referensi */}
+          <div className="flex-1 min-h-0 overflow-y-auto px-4 md:px-10 pb-6">
             {children}
           </div>
         </div>
