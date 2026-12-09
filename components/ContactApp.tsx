@@ -1,5 +1,6 @@
 'use client';
 
+import { Fragment } from 'react';
 import { motion } from 'framer-motion';
 import { Send } from 'lucide-react';
 import { socials, type SocialGroup } from '@/data/contacts';
@@ -41,11 +42,20 @@ export default function ContactApp() {
 
                       <span className="flex flex-col min-w-0 flex-1">
                         <span className="text-[10px] uppercase tracking-[0.2em] text-white/55 mb-1">{social.label}</span>
-                        {/* di HP boleh turun baris biar isinya kebaca utuh, di desktop cukup dipotong */}
-                        <span className="text-sm font-bold tracking-wide md:tracking-wider text-white [overflow-wrap:anywhere] md:truncate">{social.value}</span>
+                        {/* di HP boleh turun baris biar kebaca utuh, tapi cuma di spasi atau sebelum "@" (lewat <wbr>),
+                            jadi gak ada lagi kata yang patah di tengah. di desktop cukup dipotong */}
+                        <span className="text-xs md:text-sm font-bold md:tracking-wider text-white wrap-break-word md:truncate">
+                          {social.value.split(/(?=@)/).map((part, i) => (
+                            <Fragment key={i}>
+                              {i > 0 && <wbr />}
+                              {part}
+                            </Fragment>
+                          ))}
+                        </span>
                       </span>
 
-                      <Send className="w-4 h-4 shrink-0 text-white/35 group-hover:text-white transition-colors" />
+                      {/* panah kirim cuma hiasan, di HP disembunyiin biar teksnya dapet ruang lebih */}
+                      <Send className="hidden md:block w-4 h-4 shrink-0 text-white/35 group-hover:text-white transition-colors" />
                     </a>
                   ))}
               </div>

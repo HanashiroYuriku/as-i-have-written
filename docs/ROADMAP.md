@@ -95,6 +95,7 @@ Tahap 9 (disetujui pemilik, efek suara klik dibatalin karena bakal berisik, kota
 - Fix setelah rilis, tombol bab Chronicles di HP (`components/ExperienceApp.tsx`): di HP dua halaman ditumpuk, jadi dulu "Previous" ada di halaman atas dan › di bawah gambar. Sekarang di HP tombol › (bulat, sama kayak di desktop) pindah ke baris yang sama dengan "Previous" dan titik bab gak ditampilin, dan baris titik + › di halaman kanan cuma tampil di layar lebar.
 - Fix setelah rilis, halaman Contents di HP: "CONTENTS" versi Cormorant kapital (9c) lebih lebar, jadi gambar bab terbaru di kanan atas kedorong keluar halaman. Di HP judulnya dikecilin (`text-[1.6rem]`, jarak huruf `0.06em`), gambarnya `w-20` di bawah 640px, dan gambarnya `shrink-0` biar gak pernah kegencet.
 - Nama di judul tab (`metadata.title`) dan gambar preview link diganti dari "Hanashiro Yuriku" jadi "Dionisius Geovanni Caesario". UID di pojok desktop tetap HanashiroYuriku.
+- Fix setelah rilis, kartu Contact di HP (`components/ContactApp.tsx`): dulu nilainya boleh patah di huruf mana aja (`overflow-wrap:anywhere`), jadi muncul "@d.geovannicaesari / o". Sekarang di bawah `md` teksnya `text-xs`, cuma boleh turun baris di spasi atau sebelum "@" (dipasangin `<wbr>`), dan panah kirim (hiasan) disembunyiin biar teksnya dapet ruang. Desktop tetap satu baris + dipotong kayak sebelumnya.
 - Temuan, belum dikerjain: `MusicPlayer.tsx` dari dulu punya 2 warning lint `react-hooks/exhaustive-deps` (effect ganti lagu + effect video). Logika audio sengaja gak disentuh di 9a.
 
 ## Temuan di kode
