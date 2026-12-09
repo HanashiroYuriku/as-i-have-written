@@ -64,15 +64,6 @@ export default function ExperienceApp() {
   const current = chapter === null ? null : chapters[chapter];
   const latest = chapters.length - 1;
 
-  // titik penanda bab, dipake di dua tempat: bawah halaman kanan (layar lebar) dan baris tombol di HP
-  const chapterDots = (
-    <div className="flex gap-1.5" aria-hidden>
-      {chapters.map((c, i) => (
-        <span key={c.id} className={`w-1.5 h-1.5 rounded-full ${i === chapter ? 'bg-[#b5583a] scale-125' : 'bg-[#8b6b4a]/30'}`} />
-      ))}
-    </div>
-  );
-
   return (
     // latar kosmik gelap di belakang buku
     <div className="w-full h-full overflow-y-auto md:overflow-hidden [scrollbar-width:none] [&::-webkit-scrollbar]:hidden bg-[radial-gradient(ellipse_at_top,#1d2347_0%,#0b0e1f_55%,#05060d_100%)] p-3 md:px-8 md:pt-11 md:pb-6 md:short:pt-10 md:short:pb-3">
@@ -182,7 +173,7 @@ export default function ExperienceApp() {
                       </div>
                     </div>
 
-                    {/* di HP halaman kanan ada di bawah, jadi tombol Next + titik bab ikut ke baris ini biar sejajar sama Previous */}
+                    {/* di HP halaman kanan ada di bawah, jadi tombol › ikut ke baris ini biar sejajar sama Previous (titik bab gak ditampilin di HP) */}
                     <div className="mt-5 md:short:mt-3 flex items-center justify-between gap-2">
                       <button
                         type="button"
@@ -192,15 +183,14 @@ export default function ExperienceApp() {
                       >
                         <ChevronLeft size={16} /> Previous
                       </button>
-                      {/* HP yang sempit banget (< 380px) titiknya disembunyiin biar gak nempel ke tombol, tab Romawi di atas udah nandain bab aktif */}
-                      <div className="md:hidden max-[379px]:hidden">{chapterDots}</div>
                       <button
                         type="button"
                         onClick={() => openChapter(chapter! + 1)}
                         disabled={chapter === latest}
-                        className="md:hidden flex items-center gap-1 pl-4 pr-2 py-1.5 rounded-full bg-[#c4653f] text-[#fbeee0] text-sm font-bold shadow-sm transition-opacity hover:bg-[#b5583a] disabled:opacity-35 disabled:cursor-not-allowed"
+                        className="md:hidden shrink-0 w-9 h-9 rounded-full bg-[#c4653f] text-[#fbeee0] flex items-center justify-center shadow-sm hover:bg-[#b5583a] disabled:opacity-35 disabled:cursor-not-allowed"
+                        aria-label="Next chapter"
                       >
-                        Next <ChevronRight size={16} />
+                        <ChevronRight size={18} />
                       </button>
                     </div>
                   </>
@@ -240,10 +230,14 @@ export default function ExperienceApp() {
                       </div>
                     </div>
 
-                    {/* titik bab di tengah, tombol › di kanan. cuma di layar lebar, di HP udah pindah ke baris Previous */}
+                    {/* titik bab di tengah, tombol › di kanan. cuma di layar lebar, di HP tombol › udah pindah ke baris Previous */}
                     <div className="hidden md:flex mt-5 md:short:mt-3 items-center justify-between">
                       <span className="w-9" />
-                      {chapterDots}
+                      <div className="flex gap-1.5" aria-hidden>
+                        {chapters.map((c, i) => (
+                          <span key={c.id} className={`w-1.5 h-1.5 rounded-full ${i === chapter ? 'bg-[#b5583a] scale-125' : 'bg-[#8b6b4a]/30'}`} />
+                        ))}
+                      </div>
                       <button
                         type="button"
                         onClick={() => openChapter(chapter! + 1)}
