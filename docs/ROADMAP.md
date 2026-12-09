@@ -20,7 +20,7 @@ Versi: web asli = tag `v1.0.0` / branch `v1` (dikunci). Hasil enhancement ini ma
 | 9 | Polish lanjutan: bar bawah baru (9a), keterangan fungsi ikon desktop (9b), judul buku Cormorant (9c), animasi buka-tutup app (9d), favicon + gambar preview link (9e) | ✅ selesai |
 | 10 | Constellation.exe (peta skill gaya Flame-Chaser): peta statis + data (10a), pilih node + panel + sambungan ke Projects (10b), zoom + geser peta (10b-2), polish HP (10c) | ✅ selesai |
 | 11 | Hub sampul buku (ADR [0002](decisions/0002-book-cover-hub.md)): hub + mode OS + tombol ✕ (11a), mode buku Dedication → Profile → Chronicles → Resume → Afterword (11b), polish HP + animasi pindah mode (11c) | 🔄 11a + 11b-1 selesai; 11b-2 direview bareng 12a; 11c digeser ke setelah tahap 12 |
-| 12 | Makin mirip referensi (perbandingan screenshot 1920×1080, 2026-12-09): bingkai buku + trim + tab panah + breadcrumb (12a), sekeliling monitor terang + latar desktop + ikon (12b), ornamen latar halaman: pilar berapi, figur, motif Dedication, pita daun, kartu foto Profile (12c), halaman Mem (12d), Constellation (12e), polish hub (12f) | 🔄 12a selesai (11b-2 ikut disetujui); 12b dikerjain, belum direview |
+| 12 | Makin mirip referensi (perbandingan screenshot 1920×1080, 2026-12-09): bingkai buku + trim + tab panah + breadcrumb (12a), sekeliling monitor terang + latar desktop + ikon (12b), ornamen latar halaman: pilar berapi, figur, motif Dedication, pita daun, kartu foto Profile (12c), halaman Mem (12d), Constellation (12e), polish hub (12f) | 🔄 12a selesai (11b-2 ikut disetujui); 12b, 12c selesai; 12d dikerjain |
 
 Aturan main: satu tahap selesai → direview pemilik → baru lanjut ke tahap berikutnya.
 
@@ -144,6 +144,13 @@ Tahap 12, makin mirip referensi (keputusan pemilik 2026-12-09). Kerja desain dik
   - Latar desktop (`app/page.tsx`): gradasi ungu + grid + tekstur stardust (situs luar) diganti `Backdrop` hub (langit, gunung, jembatan runtuh, kelopak menyala, lantai air) dengan cakrawala di 64%, digelapin 35% biar ikon tetep kebaca. Ref: isi monitor "Melampaui Mitologi" = pemandangan hub. Wallpaper dari Display.exe tetep numpuk di atasnya kalo dinyalain.
   - Sekeliling monitor (`components/MonitorFrame.tsx`): atas tetep gelap, bawah gradasi ke putih kebiruan + gumpalan awan putih blur di kiri-kanan bawah + lantai keramik (grid garis yang dimiringin `rotateX(68deg)` pake perspective, pudar ke atas). Bingkai monitor sedikit lebih terang + siku tebel di kanan atas dan kiri bawah. Teks UID digelapin (`#3f4a78`) soalnya sekarang di atas lantai terang.
   - Ikon desktop (`components/DesktopMenu.tsx`): kotak 104 -> 128px, ikon 64 -> 80px, label `text-base`. Layar pendek (`md:short`) tetep ukuran lama, dicek di 1280×633 masih muat tanpa scroll.
+- 12c:
+  - Siluet baru di `components/BookOrnaments.tsx` (digambar sendiri, gaya lukisan vas Yunani, satu warna ngikut `text-*`): `BookBrazier` (pilar bertingkat + mangkuk api + asap ngegulung), `KneelingFigure` (orang sujud), `ReachingFigure` (orang melangkah, dua tangan ke kanan atas), `StatuePedestal` (alas tinggi + bintang + lengkungan pintu dipahat, dua figur berjubah di atasnya, satu nyodorin gulungan). Semua diumpetin di HP.
+  - Dedication: medali diganti ikut referensi: cincin luar tebel + pita zigzag di antara dua cincin + cincin dalem, kenop bulat kiri-kanan, ujung segitiga atas-bawah, awan samar di dalem. Medali kecil di lengkungan, sinar, bintang terakota, sama bulan sabit dibuang. Laurel diganti dua `ReachingFigure` yang ngangkat tangan ke medali. Pilar polos diganti `BookBrazier` yang kepotong di tepi, empat `KneelingFigure` di bawah, kilau bintang kecil di kanan atas medali.
+  - `BookSpread` dapet prop `band="leaves"` (dipake Dedication): pita bawah terakota ditebelin (`pb-16`) + motif daun miring di antara dua garis krem, nempel pas di bawah halaman.
+  - Profile: latar halaman kiri + kanan dapet `BookBrazier` kepotong di tepi + `KneelingFigure` di pojok bawah (kiri lebih pudar, 10%, soalnya di belakang teks). Kartu foto dapet lapisan ornamen di atasnya: 5 medali di sepanjang lengkungan (yang tengah paling gede, isinya bintang terakota), garis tingkat + kenop bulat di sisi bingkai biar kebaca kayak pilar, dua bulu melengkung di pojok bawah. Tombol 🔍 belum dipasang: zoom foto dulu dihapus atas permintaan pemilik, nunggu konfirmasi.
+  - Contents Chronicles: `BookPillar` diganti `StatuePedestal`.
+  - `BookPillar` dihapus dari `BookSpread.tsx` (udah gak dipake, disetujui pemilik).
 
 ## Temuan di kode
 

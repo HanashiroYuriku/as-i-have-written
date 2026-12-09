@@ -8,7 +8,19 @@ interface BookSpreadProps {
   full?: React.ReactNode;
   // terracotta = pita polos (Profile), gold = pita emas bergerigi (Chronicles)
   trim?: 'terracotta' | 'gold';
+  // leaves = pita bawah dibikin tebel + motif daun (ref: halaman Dedikasi). cuma buat trim terracotta, layar lebar
+  band?: 'leaves';
 }
+
+// motif daun di pita bawah: daun miring selang-seling + garis krem di atas-bawahnya, ubin 30x18
+const LEAF_TILE = (() => {
+  const svg =
+    `<svg xmlns='http://www.w3.org/2000/svg' width='30' height='18'>` +
+    `<path d='M0 1.5H30M0 16.5H30' stroke='#f3e6d3' stroke-width='1.2'/>` +
+    `<path d='M3 13Q8 3 19 4.5Q13 12 3 13Z' fill='#f3e6d3'/>` +
+    `<path d='M18 13Q23 8 29 8.5Q26 12.5 18 13Z' fill='#f3e6d3' fill-opacity='0.55'/></svg>`;
+  return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
+})();
 
 // pola gulungan di pita emas (ref: lingkaran yang disambung ombak): satu ubin = lingkaran bertitik + separuh ombak
 // di kanan + separuh di kiri, jadi kalo diulang ombaknya nyambung mulus antar ubin. digambar dua lapis (coklat tebel
@@ -50,8 +62,9 @@ function CoverCorner({ className = '' }: { className?: string }) {
 
 // buku kebuka: pita atas-bawah, ✦ di sudut, lipatan di tengah, duduk di atas sampul biru berbingkai sudut emas
 // (ref: sampul keliatan di pinggir buku, kayak buku tebel yang dibuka). di HP halamannya numpuk atas-bawah
-export function BookSpread({ left, right, full, trim = 'terracotta' }: BookSpreadProps) {
+export function BookSpread({ left, right, full, trim = 'terracotta', band }: BookSpreadProps) {
   const isGold = trim === 'gold';
+  const hasLeaves = band === 'leaves' && !isGold;
 
   return (
     <div className="relative w-full md:h-full">
@@ -66,7 +79,15 @@ export function BookSpread({ left, right, full, trim = 'terracotta' }: BookSprea
         <CoverCorner className="-bottom-1 -right-1 -scale-100" />
       </div>
 
-      <div className={`relative w-full md:h-full rounded-[14px] px-1.5 md:px-2 py-6 md:py-7 shadow-[0_10px_30px_rgba(0,0,0,0.45)] ${isGold ? 'bg-linear-to-b from-[#d8bb80] via-[#c7a467] to-[#b8955a]' : 'bg-[#b5583a]'}`}>
+      <div className={`relative w-full md:h-full rounded-[14px] px-1.5 md:px-2 py-6 md:py-7 ${hasLeaves ? 'md:pb-16 md:short:pb-12' : ''} shadow-[0_10px_30px_rgba(0,0,0,0.45)] ${isGold ? 'bg-linear-to-b from-[#d8bb80] via-[#c7a467] to-[#b8955a]' : 'bg-[#b5583a]'}`}>
+        {/* pita daun: nempel pas di bawah halaman, sisa pita di bawahnya terakota polos */}
+        {hasLeaves && (
+          <span
+            className="hidden md:block absolute inset-x-1.5 md:inset-x-2 bottom-[calc(4rem-1.375rem)] md:short:bottom-[calc(3rem-1.375rem)] h-4.5 bg-size-[30px_18px] bg-repeat-x pointer-events-none"
+            style={{ backgroundImage: LEAF_TILE }}
+            aria-hidden
+          />
+        )}
         {isGold && (
           <>
             <span className={`${SCROLL_BAND} top-1.25 md:top-1.75`} style={{ backgroundImage: SCROLL_TILE }} aria-hidden />
@@ -93,28 +114,6 @@ export function BookSpread({ left, right, full, trim = 'terracotta' }: BookSprea
         </div>
       </div>
     </div>
-  );
-}
-
-// siluet pilar Yunani (warna ikut text-*). balik arah pake -scale-x-100
-export function BookPillar({ className = '' }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 60 300" preserveAspectRatio="xMidYMax meet" className={className} aria-hidden>
-      <g fill="currentColor">
-        <rect x="0" y="0" width="60" height="10" />
-        <rect x="6" y="10" width="48" height="8" />
-        <rect x="10" y="18" width="40" height="252" />
-        <rect x="4" y="270" width="52" height="10" />
-        <rect x="0" y="280" width="60" height="20" />
-      </g>
-      {/* alur tiang */}
-      <g stroke="#ece5d3" strokeOpacity="0.55" strokeWidth="2">
-        <line x1="19" y1="24" x2="19" y2="264" />
-        <line x1="27" y1="24" x2="27" y2="264" />
-        <line x1="35" y1="24" x2="35" y2="264" />
-        <line x1="43" y1="24" x2="43" y2="264" />
-      </g>
-    </svg>
   );
 }
 

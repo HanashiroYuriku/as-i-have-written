@@ -5,7 +5,8 @@ import { AnimatePresence, motion, type Variants } from 'framer-motion';
 import Image from 'next/image';
 import { BookOpen, ChevronLeft, ChevronRight, Expand, Infinity as InfinityIcon } from 'lucide-react';
 import { experiences } from '@/data/experiences';
-import { BookPillar, BookSpread } from './BookSpread';
+import { BookSpread } from './BookSpread';
+import { StatuePedestal } from './BookOrnaments';
 import { ChapterCover } from './ChapterArt';
 import ImageViewer from './ImageViewer';
 
@@ -99,7 +100,8 @@ export default function ExperienceApp() {
                 // --- Contents: membentang di dua halaman, judul + highlight di atas, deretan sampul bab di bawah ---
                 <Page id="contents" direction={direction} className="relative h-full flex flex-col px-5 py-5 pl-7 md:pl-[15%] md:pr-10 md:py-7 md:short:py-4 text-[#4a3b32]">
                   <span className="absolute left-0 inset-y-0 w-2.5 md:w-4 bg-[#b5583a]" aria-hidden />
-                  <BookPillar className="hidden md:block absolute left-[3%] bottom-0 h-[78%] text-[#8b6b4a]/15 pointer-events-none" />
+                  {/* alas tinggi dengan dua figur di atasnya (ref: patung di pinggir Daftar Isi, tahap 12c) */}
+                  <StatuePedestal className="hidden md:block absolute left-[2.5%] bottom-0 h-[86%] text-[#8b6b4a]/16 pointer-events-none" />
 
                   <div className="flex items-end justify-between gap-4">
                     <div className="min-w-0">
