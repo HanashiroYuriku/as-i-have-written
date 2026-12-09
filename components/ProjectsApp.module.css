@@ -141,13 +141,137 @@
   61%, 100% { opacity: 0.25; }
 }
 
+/* progress bar gemeter pas mode error: datengnya sebentar-sebentar, bukan terus-terusan.
+   85-99%: tiap 3 detik gemeter ~0.3 detik. 100%: tiap 1.6 detik gemeter ~0.4 detik, lebih kenceng */
+.shake { animation: barShake 3s infinite; }
+.shakeHard { animation: barShakeHard 1.6s infinite; }
+@keyframes barShake {
+  0%, 90%, 100% { transform: none; }
+  91.5% { transform: translate(-2px, 1px); }
+  93% { transform: translate(2px, -1px); }
+  94.5% { transform: translate(-1px, 0); }
+  96% { transform: translate(1px, 1px); }
+  97.5% { transform: translate(-1px, -1px); }
+}
+@keyframes barShakeHard {
+  0%, 75%, 100% { transform: none; }
+  78% { transform: translate(-3px, 1px); }
+  81% { transform: translate(3px, -1px); }
+  84% { transform: translate(-2px, 1px); }
+  87% { transform: translate(2px, 0); }
+  90% { transform: translate(-1px, -1px); }
+  93% { transform: translate(1px, 1px); }
+}
+
+/* kotak judul project ala hologram: latar tembus pandang, garis scan, teks nyala + pecah warna tipis,
+   pita cahaya nyapu pelan + sesekali kedip. warnanya biru, jadi merah pas mode error */
+.holo {
+  --holo-rgb: 109, 184, 255;
+  --holo-text: #dcefff;
+  position: relative;
+  overflow: hidden;
+  color: var(--holo-text);
+  background: linear-gradient(rgba(var(--holo-rgb), 0.3), rgba(var(--holo-rgb), 0.12));
+  border-block: 1px solid rgba(var(--holo-rgb), 0.85);
+  box-shadow: 0 0 14px rgba(var(--holo-rgb), 0.35), inset 0 0 16px rgba(var(--holo-rgb), 0.25);
+  text-shadow: -1px 0 rgba(0, 255, 255, 0.45), 1px 0 rgba(255, 50, 90, 0.45), 0 0 8px rgba(var(--holo-rgb), 0.9);
+  animation: holoFlicker 6s infinite;
+  transition: background 0.5s ease, border-color 0.5s ease, box-shadow 0.5s ease, color 0.5s ease;
+}
+.error .holo {
+  --holo-rgb: 255, 90, 106;
+  --holo-text: #ffe1e5;
+}
+/* garis scan halus */
+.holo::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(transparent 0 2px, rgba(255, 255, 255, 0.08) 2px 3px);
+}
+/* pita cahaya yang nyapu dari atas ke bawah */
+.holo::after {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+  height: 45%;
+  pointer-events: none;
+  background: linear-gradient(transparent, rgba(255, 255, 255, 0.16), transparent);
+  animation: holoSweep 3.5s linear infinite;
+}
+@keyframes holoSweep {
+  from { transform: translateY(-110%); }
+  to { transform: translateY(240%); }
+}
+@keyframes holoFlicker {
+  0%, 94%, 100% { opacity: 1; }
+  95% { opacity: 0.6; }
+  96% { opacity: 1; }
+  97.5% { opacity: 0.8; }
+}
+
+/* progress bar ala hologram, senada sama kotak judul. warnanya dari --bar (abu -> biru -> merah, diset di komponen).
+   animasi kedip ditaruh di isi + kotak persen, bukan di wadah, soalnya wadah udah dipake animasi gemeter */
+.holoBar {
+  border-block: 1px solid color-mix(in srgb, var(--bar) 80%, transparent);
+  box-shadow: 0 0 12px color-mix(in srgb, var(--bar) 35%, transparent);
+  transition: border-color 0.5s ease, box-shadow 0.5s ease;
+}
+/* garis scan halus di atas seluruh bar */
+.holoBar::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(transparent 0 2px, rgba(255, 255, 255, 0.08) 2px 3px);
+}
+.holoPercent {
+  color: color-mix(in srgb, var(--bar) 55%, white);
+  background: linear-gradient(color-mix(in srgb, var(--bar) 22%, #070b1d), #070b1d);
+  border-right: 1px solid color-mix(in srgb, var(--bar) 70%, transparent);
+  text-shadow: -1px 0 rgba(0, 255, 255, 0.45), 1px 0 rgba(255, 50, 90, 0.45), 0 0 10px var(--bar);
+  /* kedipnya digeser biar gak barengan sama kotak judul */
+  animation: holoFlicker 6s -2.5s infinite;
+}
+/* isi bar: tembus pandang, ujung kanannya nyala kayak kepala proyeksi */
+.holoFill {
+  overflow: hidden;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--bar) 25%, transparent), color-mix(in srgb, var(--bar) 50%, transparent));
+  border-right: 2px solid var(--bar);
+  box-shadow: 4px 0 14px var(--bar);
+  animation: holoFlicker 6s -2.5s infinite;
+}
+/* mode error: isinya ditebelin + glow dikuatin biar tetep kerasa "rusak" */
+.error .holoFill {
+  background: linear-gradient(90deg, color-mix(in srgb, var(--bar) 40%, transparent), color-mix(in srgb, var(--bar) 65%, transparent));
+  box-shadow: 4px 0 20px var(--bar), 0 0 14px color-mix(in srgb, var(--bar) 50%, transparent);
+}
+/* pita cahaya nyapu dari kiri ke kanan, kesannya lagi loading */
+.holoFill::after {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  left: 0;
+  width: 35%;
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.22), transparent);
+  animation: holoSweepX 2.8s linear infinite;
+}
+@keyframes holoSweepX {
+  from { transform: translateX(-110%); }
+  to { transform: translateX(300%); }
+}
+
 /* scanline tipis buat kotak konten */
 .scan {
   background: repeating-linear-gradient(transparent 0 3px, rgba(255, 255, 255, 0.035) 3px 4px);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .binary, .glitch, .spark, .errorTag { animation: none; }
+  .binary, .glitch, .spark, .errorTag, .shake, .shakeHard, .holo, .holoPercent, .holoFill { animation: none; }
+  .holo::after, .holoFill::after { display: none; }
   .errorFlash { display: none; }
   .spark { display: none; }
   .panel { transition: none; }

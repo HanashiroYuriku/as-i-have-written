@@ -79,7 +79,11 @@ const SPARKS = [
 
 const shortTitle = (title: string) => title.split(' [')[0];
 
-// warna isi progress bar: abu di awal, biru sekitar 25% (ditahan sampe 65%), terus geser ke merah error di 100%
+// mulai persen segini sekelilingnya ikut jadi merah "error"
+const ERROR_FROM = 85;
+
+// warna isi progress bar: abu di awal, biru sekitar 25% (ditahan sampe 65%), terus geser ke merah
+// dan udah merah penuh pas masuk mode error (85%), jadi gak keliatan ungu lagi waktu error.
 // dicampur pake oklch biar biru ke merahnya lewat ungu-magenta, bukan warna lumpur
 const BAR_GREY = '#8f97ad';
 const BAR_BLUE = '#6db8ff';
@@ -87,11 +91,9 @@ const BAR_RED = '#ff4d5e';
 const barColor = (percent: number) => {
   if (percent <= 25) return `color-mix(in oklch, ${BAR_BLUE} ${(percent / 25) * 100}%, ${BAR_GREY})`;
   if (percent <= 65) return BAR_BLUE;
-  return `color-mix(in oklch, ${BAR_RED} ${((percent - 65) / 35) * 100}%, ${BAR_BLUE})`;
+  if (percent < ERROR_FROM) return `color-mix(in oklch, ${BAR_RED} ${((percent - 65) / (ERROR_FROM - 65)) * 100}%, ${BAR_BLUE})`;
+  return BAR_RED;
 };
-
-// mulai persen segini sekelilingnya ikut jadi merah "error"
-const ERROR_FROM = 85;
 
 function sectionsFor(project: Project): SectionId[] {
   const list: SectionId[] = ['overview'];
@@ -469,9 +471,14 @@ export default function ProjectsApp() {
           </div>
         </div>
 
-        {/* progress bar: persen di kiri, sisanya garis diagonal. warna isinya abu -> biru -> merah error */}
-        <div className={`relative flex h-7 md:h-8 border-y transition-colors duration-500 bg-[#070b1d]/50 ${isError ? 'border-[#ff6b7a]/70' : 'border-white/40'}`}>
-          <div className={`relative w-16 md:w-20 shrink-0 flex items-center justify-center bg-[#070b1d] text-lg md:text-2xl font-semibold transition-colors duration-500 ${isError ? 'text-[#ff6b7a]' : ''}`}>
+        {/* progress bar: persen di kiri, sisanya garis diagonal. warna isinya abu -> biru -> merah error.
+            pas mode error bar-nya gemeter sebentar-sebentar, di 100% lebih sering + kenceng.
+            gaya hologramnya di .holoBar/.holoPercent/.holoFill, warnanya dikirim lewat --bar */}
+        <div
+          className={`${styles.holoBar} relative flex h-7 md:h-8 bg-[#070b1d]/50 ${isError ? (percent === 100 ? styles.shakeHard : styles.shake) : ''}`}
+          style={{ '--bar': barColor(percent) } as React.CSSProperties}
+        >
+          <div className={`${styles.holoPercent} relative w-16 md:w-20 shrink-0 flex items-center justify-center text-lg md:text-2xl font-semibold`}>
             {percent}%
             {/* label [ERROR] kedip pelan di bawah kotak persen pas udah mentok 100% */}
             {percent === 100 && (
@@ -479,7 +486,7 @@ export default function ProjectsApp() {
             )}
           </div>
           <div className={`relative flex-1 ${styles.hatch}`}>
-            <div className="absolute inset-y-0 left-0 opacity-80 transition-[width,background-color] duration-500" style={{ width: `${percent}%`, backgroundColor: barColor(percent) }} />
+            <div className={`${styles.holoFill} absolute inset-y-0 left-0 transition-[width] duration-500`} style={{ width: `${percent}%` }} />
           </div>
         </div>
 
@@ -492,8 +499,9 @@ export default function ProjectsApp() {
       <div className="relative flex-1 min-h-0 grid grid-cols-1 md:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] gap-3 md:gap-4 p-3 md:p-5 pt-6 md:pt-7">
         <nav className="flex flex-col min-h-0 p-3 md:p-4 border border-white/25 bg-[#141c45]/35 backdrop-blur-sm" aria-label="Project sections">
           {/* judul ditengahin vertikal: tinggi tetap + teks dipangkas ke tinggi huruf (text-box), py-1 biar ekor huruf y/p nggak kepotong truncate */}
-          <div className={`flex items-center h-10 md:h-11 px-4 text-sm md:text-base font-semibold transition-colors duration-500 ${isError ? 'bg-[#ff5a6a] text-[#2a0710]' : 'bg-[#6db8ff] text-[#0a1430]'}`}>
-            <span className="block min-w-0 truncate py-1 [text-box:trim-both_cap_alphabetic]">{project.title}</span>
+          {/* kotak judul gaya hologram (biru, merah pas error), efeknya di .holo */}
+          <div className={`${styles.holo} flex items-center h-10 md:h-11 px-4 text-sm md:text-base font-semibold`}>
+            <span className="relative z-1 block min-w-0 truncate py-1 [text-box:trim-both_cap_alphabetic]">{project.title}</span>
           </div>
           <div className="ml-4 mt-2 pl-3 border-l-2 border-white/35 flex flex-col gap-0.5">
             {sections.map((id) => (
