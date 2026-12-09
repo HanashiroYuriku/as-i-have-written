@@ -44,7 +44,7 @@ export async function GET() {
         {/* bingkai tipis di dalam, kayak bingkai monitor */}
         <div style={{ position: 'absolute', top: 28, left: 28, right: 28, bottom: 28, border: '1px solid rgba(219,230,255,0.25)', display: 'flex' }} />
 
-        <div style={{ fontSize: 30, letterSpacing: 10, color: GOLD, textTransform: 'uppercase', fontWeight: 600 }}>Hanashiro Yuriku</div>
+        <div style={{ fontSize: 30, letterSpacing: 10, color: GOLD, textTransform: 'uppercase', fontWeight: 600 }}>Dionisius Geovanni Caesario</div>
 
         <div style={{ marginTop: 18, fontSize: 112, fontWeight: 600, color: CREAM, letterSpacing: 2 }}>As I&rsquo;ve Written</div>
 

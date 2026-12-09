@@ -93,6 +93,8 @@ Tahap 9 (disetujui pemilik, efek suara klik dibatalin karena bakal berisik, kota
   - Kenapa bukan `app/opengraph-image.tsx`: loader metadata Next versi webpack (`next-metadata-route-loader.js`, dipake `npm run dev`) nyisipin path file ke string kutip satu tanpa di-escape, jadi patah gara-gara tanda kutip di nama folder "As I've Written" dan seluruh halaman error 500. Kalo Next udah benerin ini (atau foldernya gak ada kutipnya), boleh dipindah balik ke file konvensi.
   - `metadataBase` diset ke `https://dionisius.seleniasync.com` (deploy di Vercel, domain dari Cloudflare) di `app/layout.tsx`. Kalo domainnya ganti, ubah di situ.
 - Fix setelah rilis, tombol bab Chronicles di HP (`components/ExperienceApp.tsx`): di HP dua halaman ditumpuk, jadi dulu "Previous" ada di halaman atas dan › di bawah gambar. Sekarang di HP tombol › (bulat, sama kayak di desktop) pindah ke baris yang sama dengan "Previous" dan titik bab gak ditampilin, dan baris titik + › di halaman kanan cuma tampil di layar lebar.
+- Fix setelah rilis, halaman Contents di HP: "CONTENTS" versi Cormorant kapital (9c) lebih lebar, jadi gambar bab terbaru di kanan atas kedorong keluar halaman. Di HP judulnya dikecilin (`text-[1.6rem]`, jarak huruf `0.06em`), gambarnya `w-20` di bawah 640px, dan gambarnya `shrink-0` biar gak pernah kegencet.
+- Nama di judul tab (`metadata.title`) dan gambar preview link diganti dari "Hanashiro Yuriku" jadi "Dionisius Geovanni Caesario". UID di pojok desktop tetap HanashiroYuriku.
 - Temuan, belum dikerjain: `MusicPlayer.tsx` dari dulu punya 2 warning lint `react-hooks/exhaustive-deps` (effect ganti lagu + effect video). Logika audio sengaja gak disentuh di 9a.
 
 ## Temuan di kode

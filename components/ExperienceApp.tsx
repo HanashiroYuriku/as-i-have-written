@@ -102,15 +102,16 @@ export default function ExperienceApp() {
                   <BookPillar className="hidden md:block absolute left-[3%] bottom-0 h-[78%] text-[#8b6b4a]/15 pointer-events-none" />
 
                   <div className="flex items-end justify-between gap-4">
-                    <div>
+                    <div className="min-w-0">
                       <p className="text-[10px] md:text-xs font-bold tracking-[0.3em] uppercase text-[#b5583a]">Chronicles</p>
-                      {/* judul buku pake Cormorant kapital, sama kayak "Echoes of the Past" + "See You Tomorrow" */}
-                      <h1 className="font-(family-name:--font-cormorant) text-3xl md:text-5xl md:short:text-4xl font-semibold uppercase tracking-[0.12em] text-[#3d2e25]">Contents</h1>
+                      {/* judul buku pake Cormorant kapital, sama kayak "Echoes of the Past" + "See You Tomorrow".
+                          di HP ukuran + jarak hurufnya dikecilin, kalo nggak gambar bab terbaru di kanan kedorong keluar halaman */}
+                      <h1 className="font-(family-name:--font-cormorant) text-[1.6rem] sm:text-3xl md:text-5xl md:short:text-4xl font-semibold uppercase tracking-[0.06em] sm:tracking-[0.12em] text-[#3d2e25]">Contents</h1>
                       <p className="mt-1 text-xs md:text-sm italic text-[#8b6b4a]">From the first page to the latest.</p>
                     </div>
 
                     {/* highlight: bab terbaru, lebih gede di kanan atas */}
-                    <div className="flex items-end gap-3">
+                    <div className="shrink-0 flex items-end gap-3">
                       <div className="hidden sm:block text-right">
                         <p className="text-[10px] font-bold uppercase tracking-widest text-[#b5583a]">Latest · Chapter {toRoman(latest + 1)}</p>
                         <p className="max-w-40 text-xs font-bold leading-snug text-[#3d2e25]">{chapters[latest].title}</p>
@@ -118,7 +119,7 @@ export default function ExperienceApp() {
                       <button
                         type="button"
                         onClick={() => openChapter(latest)}
-                        className="group relative w-24 md:w-36 md:short:w-28 aspect-square border-2 border-[#a8916a] bg-[#f8f4e6] p-1.5 shadow-md transition-transform hover:-translate-y-1"
+                        className="group relative w-20 sm:w-24 md:w-36 md:short:w-28 aspect-square border-2 border-[#a8916a] bg-[#f8f4e6] p-1.5 shadow-md transition-transform hover:-translate-y-1"
                         aria-label={`Open chapter ${toRoman(latest + 1)}: ${chapters[latest].title}`}
                       >
                         <div className="relative w-full h-full overflow-hidden border border-[#c2a878]">
