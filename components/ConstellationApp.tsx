@@ -233,9 +233,51 @@ export default function ConstellationApp({ initialTech = null, initialView = nul
   const suppressClick = useRef(false);
   const [isDragging, setIsDragging] = useState(false);
 
+  // pinch dua jari (HP/tablet): jarak jari = zoom, titik peta yang ada di tengah dua jari tetep nempel di tengah jari.
+  // jalan di zoom berapa pun (termasuk 1x), jadi zoom halaman browser gak ikut kepake (svg-nya touch-action: none)
+  const pointers = useRef(new Map<number, { x: number; y: number }>());
+  const pinch = useRef<{ dist: number; z: number; px: number; py: number } | null>(null);
+
+  // tengah + jarak dua jari yang lagi nempel
+  const pinchGeometry = () => {
+    const [a, b] = [...pointers.current.values()];
+    return { mx: (a.x + b.x) / 2, my: (a.y + b.y) / 2, dist: Math.max(1, Math.hypot(a.x - b.x, a.y - b.y)) };
+  };
+  // ukuran 1 pixel layar dalam satuan peta di zoom z (viewBox kotak + meet: ngikut sisi svg yang paling pendek)
+  const svgScale = (svg: SVGSVGElement) => {
+    const r = svg.getBoundingClientRect();
+    return { r, s: Math.min(r.width, r.height) };
+  };
+
   const onPointerDown = (e: ReactPointerEvent<SVGSVGElement>) => {
     suppressClick.current = false;
-    if (!isZoomed || e.button !== 0) return;
+    // cuma jari yang dicatet. mouse bisa dilepas di luar svg (pointerup-nya gak nyampe sini), nanti nyangkut kehitung jari
+    if (e.pointerType === 'touch') pointers.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (pointers.current.size === 2) {
+      // jari kedua nempel: drag satu jari dibatalin, ganti mode pinch
+      const svg = e.currentTarget;
+      if (drag.current.moved) setIsDragging(false);
+      drag.current.active = false;
+      pointers.current.forEach((_, id) => {
+        try {
+          svg.setPointerCapture(id);
+        } catch {
+          // pointer-nya udah keburu lepas, gapapa
+        }
+      });
+      const { mx, my, dist } = pinchGeometry();
+      const { r, s } = svgScale(svg);
+      const z = vz.get();
+      // titik peta yang ada di tengah dua jari pas mulai
+      pinch.current = {
+        dist,
+        z,
+        px: vx.get() + ((mx - (r.left + r.width / 2)) * 1000) / (z * s),
+        py: vy.get() + ((my - (r.top + r.height / 2)) * 1000) / (z * s),
+      };
+      return;
+    }
+    if (pointers.current.size > 2 || !isZoomed || e.button !== 0) return;
     const r = e.currentTarget.getBoundingClientRect();
     drag.current = {
       active: true,
@@ -250,6 +292,24 @@ export default function ConstellationApp({ initialTech = null, initialView = nul
   };
 
   const onPointerMove = (e: ReactPointerEvent<SVGSVGElement>) => {
+    if (pointers.current.has(e.pointerId)) pointers.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    const p = pinch.current;
+    if (p) {
+      if (pointers.current.size < 2) return;
+      const { mx, my, dist } = pinchGeometry();
+      const { r, s } = svgScale(e.currentTarget);
+      const nz = clamp((p.z * dist) / p.dist, ZOOM_MIN, ZOOM_MAX);
+      // geser biar titik peta awal tetep ada di bawah tengah jari (sekalian bikin geser dua jari = pan)
+      moveTo(
+        {
+          z: nz,
+          cx: p.px - ((mx - (r.left + r.width / 2)) * 1000) / (nz * s),
+          cy: p.py - ((my - (r.top + r.height / 2)) * 1000) / (nz * s),
+        },
+        false,
+      );
+      return;
+    }
     const d = drag.current;
     if (!d.active) return;
     const dx = e.clientX - d.x;
@@ -263,7 +323,17 @@ export default function ConstellationApp({ initialTech = null, initialView = nul
     moveTo({ z: vz.get(), cx: d.cx - dx * d.unitPerPx, cy: d.cy - dy * d.unitPerPx }, false);
   };
 
-  const onPointerUp = () => {
+  const onPointerUp = (e: ReactPointerEvent<SVGSVGElement>) => {
+    pointers.current.delete(e.pointerId);
+    if (pinch.current) {
+      // pinch selesai pas salah satu jari lepas. jari yang masih nempel gak lanjut nge-drag,
+      // dan tap yang mungkin nyusul ditelen biar gak kebaca milih bintang
+      if (pointers.current.size < 2) {
+        pinch.current = null;
+        suppressClick.current = true;
+      }
+      return;
+    }
     const d = drag.current;
     if (!d.active) return;
     d.active = false;
@@ -328,8 +398,9 @@ export default function ConstellationApp({ initialTech = null, initialView = nul
             className="w-full h-full"
             role="group"
             aria-label={`Skill constellation: ${mainStars.length} skills. Select a skill to see the projects that use it.`}
-            // kursor tangan pas bisa digeser; touch-action none biar geser satu jari gak dianggep scroll halaman
-            style={{ cursor: isDragging ? 'grabbing' : isZoomed ? 'grab' : undefined, touchAction: isZoomed ? 'none' : undefined }}
+            // kursor tangan pas bisa digeser. touch-action none terus (bukan cuma pas zoom): geser/pinch di peta
+            // diurus sendiri, jadi gak nyasar jadi scroll atau zoom halaman. petanya emang gak perlu scroll halaman
+            style={{ cursor: isDragging ? 'grabbing' : isZoomed ? 'grab' : undefined, touchAction: 'none' }}
             onPointerDown={onPointerDown}
             onPointerMove={onPointerMove}
             onPointerUp={onPointerUp}
