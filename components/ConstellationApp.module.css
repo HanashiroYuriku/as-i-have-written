@@ -37,11 +37,43 @@
   75% { transform: translate(2px, 6px); }
 }
 
+/* node / bintang yang bisa diklik */
+.pick {
+  cursor: pointer;
+  outline: none;
+}
+
+/* cincin fokus keyboard: cuma keliatan pas node difokus pake Tab */
+.focusRing {
+  opacity: 0;
+}
+.pick:focus-visible .focusRing {
+  opacity: 1;
+}
+
+/* redup/terang pas ganti pilihan, pindahnya halus */
+.fade {
+  transition: opacity 0.25s ease, stroke-opacity 0.25s ease, stroke-width 0.25s ease;
+}
+
+/* cincin node kepilih denyut pelan */
+.pulse {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: pulse 2.4s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.45; transform: scale(1.08); }
+}
+
 @keyframes twinkle {
   0%, 100% { opacity: 0.35; }
   50% { opacity: 1; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .orbit, .infinity, .twinkle, .drift { animation: none; }
+  .orbit, .infinity, .twinkle, .drift, .pulse { animation: none; }
+  .fade { transition: none; }
 }

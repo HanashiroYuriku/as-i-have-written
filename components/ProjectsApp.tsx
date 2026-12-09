@@ -233,8 +233,13 @@ function SectionContent({ project, section, imageIndex, onImageChange, onOpenVie
   }
 }
 
-export default function ProjectsApp() {
-  const [activeIndex, setActiveIndex] = useState(0);
+interface ProjectsAppProps {
+  // dibuka dari Constellation.exe: langsung ke project ini (kalo id-nya gak ketemu, mulai dari yang pertama)
+  initialProjectId?: string;
+}
+
+export default function ProjectsApp({ initialProjectId }: ProjectsAppProps) {
+  const [activeIndex, setActiveIndex] = useState(() => Math.max(0, projects.findIndex((p) => p.id === initialProjectId)));
   const [section, setSection] = useState<SectionId>('overview');
   const [imageIndex, setImageIndex] = useState(0);
   const [isViewerOpen, setIsViewerOpen] = useState(false);
@@ -242,7 +247,7 @@ export default function ProjectsApp() {
   const shelfRef = useRef<HTMLDivElement>(null);
   const groupRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const isFirstAlign = useRef(true);
-  const activeRef = useRef(0); // salinan activeIndex buat dibaca di event listener
+  const activeRef = useRef(activeIndex); // salinan activeIndex buat dibaca di event listener
   // status drag pake mouse: posisi awal + udah geser beneran atau cuma klik
   const drag = useRef({ isDown: false, startX: 0, startLeft: 0, moved: false });
 

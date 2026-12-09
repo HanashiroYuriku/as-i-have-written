@@ -103,7 +103,34 @@ export default function Home() {
     setIsLoading(false);
   }, []);
 
-  const closeApp = useCallback(() => setActiveApp(null), []);
+  // Projects yang dibuka dari Constellation.exe: project tujuannya + tech yang lagi dipilih di peta.
+  // selama ini keisi, ↩/Esc di Projects balik ke peta (bukan ke desktop)
+  const [mapLink, setMapLink] = useState<{ projectId: string; tech: string } | null>(null);
+  // tech yang langsung kepilih pas peta kebuka lagi abis balik dari Projects
+  const [mapTech, setMapTech] = useState<string | null>(null);
+
+  // buka app dari desktop = mulai bersih, gak bawa sisa sambungan peta <-> Projects
+  const openApp = useCallback((id: string) => {
+    setMapLink(null);
+    setMapTech(null);
+    setActiveApp(id);
+  }, []);
+
+  const closeApp = useCallback(() => {
+    if (activeApp === 'projects' && mapLink) {
+      setMapTech(mapLink.tech);
+      setMapLink(null);
+      setActiveApp('constellation');
+      return;
+    }
+    setActiveApp(null);
+  }, [activeApp, mapLink]);
+
+  const openProjectFromMap = useCallback((projectId: string, tech: string) => {
+    setMapLink({ projectId, tech });
+    setActiveApp('projects');
+  }, []);
+
   const closeColophon = useCallback(() => setIsColophonOpen(false), []);
 
   const activeTitle = apps.find((app) => app.id === activeApp)?.name ?? 'System.exe';
@@ -148,7 +175,7 @@ export default function Home() {
               <div className="flex-1 min-h-0 overflow-y-auto flex flex-col [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
 
                 <div className="flex-1 flex items-center justify-center px-4 py-6 short:py-3">
-                  <DesktopMenu onOpenApp={setActiveApp} />
+                  <DesktopMenu onOpenApp={openApp} />
                 </div>
 
                 <motion.div
@@ -184,11 +211,12 @@ export default function Home() {
 
             <AnimatePresence>
               {activeApp && (
-                <SystemWindow title={activeTitle} variant={BOOK_APPS.includes(activeApp) ? 'book' : 'os'} onClose={closeApp}>
+                // key = id app: pindah app langsung (peta <-> Projects) ikut muter animasi tutup + buka window
+                <SystemWindow key={activeApp} title={activeTitle} variant={BOOK_APPS.includes(activeApp) ? 'book' : 'os'} onClose={closeApp}>
                   {activeApp === 'profile' && <ProfileApp />}
                   {activeApp === 'experience' && <ExperienceApp />}
-                  {activeApp === 'projects' && <ProjectsApp />}
-                  {activeApp === 'constellation' && <ConstellationApp />}
+                  {activeApp === 'projects' && <ProjectsApp initialProjectId={mapLink?.projectId} />}
+                  {activeApp === 'constellation' && <ConstellationApp initialTech={mapTech} onOpenProject={openProjectFromMap} />}
                   {activeApp === 'resume' && <ResumeApp />}
                   {activeApp === 'contact' && <ContactApp />}
                   {activeApp === 'wallpaper' && <WallpaperApp />}

@@ -1,6 +1,9 @@
 'use client';
 
-import { mainStars, minorStars } from '@/data/constellation';
+import { useEffect, useState, type KeyboardEvent as ReactKeyboardEvent } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
+import { X } from 'lucide-react';
+import { mainStars, minorStars, type TechStar } from '@/data/constellation';
 import { projects } from '@/data/projects';
 import styles from './ConstellationApp.module.css';
 
@@ -111,162 +114,332 @@ const dust = minorStars.map((star, i) => {
   } as const;
 });
 
-export default function ConstellationApp() {
+// semua tech (node utama + bintang kecil) biar panel bisa nyari datanya dari nama
+const techByName = new Map<string, TechStar>([...mainStars, ...minorStars].map((t) => [t.name, t]));
+
+// tanda tech di node/panel: monogram kalo gak ada logonya (C# tetep "C#", sisanya 2 huruf depan)
+const monogram = (name: string) => (name.length <= 3 ? name : name.slice(0, 2));
+
+interface ConstellationAppProps {
+  // tech yang langsung kepilih pas dibuka (abis balik dari Projects)
+  initialTech?: string | null;
+  // buka Projects.wav di project tertentu. tech-nya ikut dibawa biar pas balik node-nya masih kepilih
+  onOpenProject?: (projectId: string, tech: string) => void;
+}
+
+export default function ConstellationApp({ initialTech = null, onOpenProject }: ConstellationAppProps) {
+  const [selected, setSelected] = useState<string | null>(() => (initialTech && techByName.has(initialTech) ? initialTech : null));
+  const selectedStar = selected ? techByName.get(selected) : undefined;
+  const selectedProjects = selectedStar ? projects.filter((p) => selectedStar.projectIds.includes(p.id)) : [];
+
+  const toggle = (name: string) => setSelected((cur) => (cur === name ? null : name));
+  // node bisa dipilih pake keyboard juga (Tab ke node, terus Enter/Spasi)
+  const onNodeKey = (e: ReactKeyboardEvent, name: string) => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      toggle(name);
+    }
+  };
+
+  // Esc pas ada node kepilih = batal pilih dulu, window-nya jangan ikut ketutup.
+  // dipasang di fase capture jadi jalan duluan sebelum listener Esc di SystemWindow, terus propagasinya distop
+  useEffect(() => {
+    if (!selected) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      e.stopPropagation();
+      setSelected(null);
+    };
+    window.addEventListener('keydown', onKey, true);
+    return () => window.removeEventListener('keydown', onKey, true);
+  }, [selected]);
+
   return (
-    <div className="relative h-full flex flex-col overflow-hidden font-mono text-white bg-[radial-gradient(ellipse_at_center,#1d2a6b_0%,#0d1336_62%,#080b22_100%)]">
-      <header className="relative z-1 px-4 pt-4 md:px-6 md:pt-5">
-        <p className="text-xs md:text-sm tracking-[0.3em] uppercase text-white/90">Skill Constellation</p>
-        <p className="mt-1 text-[10px] md:text-xs text-[#8fa6ff]/80">
-          {`// ${mainStars.length} stars from ${projects.length} projects · tech used in 2+ projects`}
-        </p>
-      </header>
+    // dua kolom: kiri judul + peta, kanan panel project setinggi window (kayak laci samping).
+    // di HP panelnya numpuk dari bawah (dirapiin di 10c)
+    <div className="relative h-full flex overflow-hidden font-mono text-white bg-[radial-gradient(ellipse_at_center,#1d2a6b_0%,#0d1336_62%,#080b22_100%)]">
+      <div className="flex-1 min-w-0 flex flex-col">
+        <header className="relative z-1 px-4 pt-4 md:px-6 md:pt-5">
+          <p className="text-xs md:text-sm tracking-[0.3em] uppercase text-white/90">Skill Constellation</p>
+          <p className="mt-1 text-[10px] md:text-xs text-[#8fa6ff]/80">
+            {`// ${mainStars.length} stars from ${projects.length} projects · tech used in 2+ projects`}
+          </p>
+          {/* petunjuk kalo bintangnya bisa ditekan (termasuk bintang kecil). warna emas biar beda dari baris info */}
+          <p className="mt-0.5 text-[10px] md:text-xs text-[#e4c58d]/85">{'// tap any star, big or small, to see its projects'}</p>
+        </header>
 
-      <div className="flex-1 min-h-0 flex items-center justify-center p-2 md:p-4">
-        <svg
-          viewBox="-500 -500 1000 1000"
-          // ngisi sisa ruang (lebar + tinggi). gambarnya tetep bulet karena preserveAspectRatio default = meet,
-          // jadi di layar pendek (HP landscape) petanya ngecil, gak bikin window di-scroll
-          className="w-full h-full"
-          role="img"
-          aria-label={`Skill constellation: ${mainStars.map((s) => `${s.name} (${s.projectIds.length} projects)`).join(', ')}`}
-        >
-          <defs>
-            <radialGradient id="cst-glow">
-              <stop offset="0" stopColor="#4a63d8" stopOpacity="0.45" />
-              <stop offset="0.6" stopColor="#2a3a9a" stopOpacity="0.15" />
-              <stop offset="1" stopColor="#2a3a9a" stopOpacity="0" />
-            </radialGradient>
-            <radialGradient id="cst-node" cx="0.4" cy="0.35">
-              <stop offset="0" stopColor="#3b4f9e" />
-              <stop offset="1" stopColor="#141c4a" />
-            </radialGradient>
-            <radialGradient id="cst-core">
-              <stop offset="0" stopColor="#fff6e0" stopOpacity="0.55" />
-              <stop offset="0.45" stopColor={GOLD} stopOpacity="0.18" />
-              <stop offset="1" stopColor={GOLD} stopOpacity="0" />
-            </radialGradient>
-          </defs>
+        <div className="flex-1 min-h-0 flex items-center justify-center p-2 md:p-4">
+          <svg
+            viewBox="-500 -500 1000 1000"
+            // ngisi sisa ruang (lebar + tinggi). gambarnya tetep bulet karena preserveAspectRatio default = meet,
+            // jadi di layar pendek (HP landscape) petanya ngecil, gak bikin window di-scroll
+            className="w-full h-full"
+            role="group"
+            aria-label={`Skill constellation: ${mainStars.length} skills. Select a skill to see the projects that use it.`}
+            // klik area kosong = batal pilih (klik node/bintang distop biar gak nyampe sini)
+            onClick={() => setSelected(null)}
+          >
+            <defs>
+              <radialGradient id="cst-glow">
+                <stop offset="0" stopColor="#4a63d8" stopOpacity="0.45" />
+                <stop offset="0.6" stopColor="#2a3a9a" stopOpacity="0.15" />
+                <stop offset="1" stopColor="#2a3a9a" stopOpacity="0" />
+              </radialGradient>
+              <radialGradient id="cst-node" cx="0.4" cy="0.35">
+                <stop offset="0" stopColor="#3b4f9e" />
+                <stop offset="1" stopColor="#141c4a" />
+              </radialGradient>
+              <radialGradient id="cst-core">
+                <stop offset="0" stopColor="#fff6e0" stopOpacity="0.55" />
+                <stop offset="0.45" stopColor={GOLD} stopOpacity="0.18" />
+                <stop offset="1" stopColor={GOLD} stopOpacity="0" />
+              </radialGradient>
+              {/* cahaya emas di belakang node yang lagi dipilih */}
+              <radialGradient id="cst-pick">
+                <stop offset="0.5" stopColor={GOLD} stopOpacity="0.4" />
+                <stop offset="1" stopColor={GOLD} stopOpacity="0" />
+              </radialGradient>
+            </defs>
 
-          {/* cahaya biru di belakang + cincin berlapis */}
-          <circle r="480" fill="url(#cst-glow)" />
-          <g fill="none" stroke={BLUE}>
-            <circle r={R_INNER} strokeOpacity="0.45" strokeWidth="1.5" strokeDasharray="4 8" />
-            <circle r={R_MID} strokeOpacity="0.25" strokeWidth="1" />
-            <circle r={R_NODES} strokeOpacity="0.4" strokeWidth="1.5" />
-            <circle r={R_NODES + 12} strokeOpacity="0.15" strokeWidth="1" />
-          </g>
+            {/* cahaya biru di belakang + cincin berlapis */}
+            <circle r="480" fill="url(#cst-glow)" />
+            <g fill="none" stroke={BLUE}>
+              <circle r={R_INNER} strokeOpacity="0.45" strokeWidth="1.5" strokeDasharray="4 8" />
+              <circle r={R_MID} strokeOpacity="0.25" strokeWidth="1" />
+              <circle r={R_NODES} strokeOpacity="0.4" strokeWidth="1.5" />
+              <circle r={R_NODES + 12} strokeOpacity="0.15" strokeWidth="1" />
+            </g>
 
-          {/* cincin bergerigi paling luar, muter pelan */}
-          <g className={styles.orbit} stroke={BLUE} strokeOpacity="0.35">
-            <circle r={R_TICKS} fill="none" strokeWidth="1" />
-            {Array.from({ length: 72 }, (_, i) => {
-              const long = i % 6 === 0;
-              const a = polar(R_TICKS, i * 5);
-              const b = polar(R_TICKS - (long ? 16 : 7), i * 5);
-              return <line key={i} x1={a.x} y1={a.y} x2={b.x} y2={b.y} strokeWidth={long ? 2 : 1} />;
-            })}
-          </g>
+            {/* cincin bergerigi paling luar, muter pelan */}
+            <g className={styles.orbit} stroke={BLUE} strokeOpacity="0.35">
+              <circle r={R_TICKS} fill="none" strokeWidth="1" />
+              {Array.from({ length: 72 }, (_, i) => {
+                const long = i % 6 === 0;
+                const a = polar(R_TICKS, i * 5);
+                const b = polar(R_TICKS - (long ? 16 : 7), i * 5);
+                return <line key={i} x1={a.x} y1={a.y} x2={b.x} y2={b.y} strokeWidth={long ? 2 : 1} />;
+              })}
+            </g>
 
-          {/* cahaya putih-emas di titik silang angka 8, ngintip dari belakang medali */}
-          <circle r="190" fill="url(#cst-core)" />
+            {/* cahaya putih-emas di titik silang angka 8, ngintip dari belakang medali */}
+            <circle r="190" fill="url(#cst-core)" />
 
-          {/* angka 8 dari 4 helai pita, muter pelan berlawanan arah cincin luar (sesekali rebah jadi ∞) */}
-          <g className={styles.infinity} aria-hidden>
-            {/* lingkaran gak keliatan: jaga pusat muternya tetep di (0,0) */}
-            <circle r="470" fill="none" />
-            {infinityRibbons.map((r, i) => (
-              <g key={i}>
-                {/* cahaya tipis: garis tengah yang lebar + transparan banget, lebih ringan dari filter blur pas muter */}
-                <path d={r.line} fill="none" stroke={r.color} strokeOpacity={r.opacity * 0.18} strokeWidth="16" strokeLinejoin="round" />
-                <path d={r.fill} fill={r.color} fillOpacity={r.opacity} fillRule="evenodd" />
-              </g>
-            ))}
-          </g>
-
-          {/* garis emas pusat -> node */}
-          <g fill="none" stroke={GOLD_DIM} strokeOpacity="0.6" strokeWidth="2.5">
-            {stars.map((s) => (
-              <path key={s.name} d={s.path} />
-            ))}
-          </g>
-
-          {/* checkpoint di tiap garis: manik navy berbingkai emas + titik emas di tengah (ref: sambungan di lengan Flame-Chaser) */}
-          <g>
-            {stars.flatMap((s) =>
-              s.checkpoints.map((c, i) => (
-                <g key={`${s.name}-${i}`} transform={`translate(${c.x.toFixed(1)} ${c.y.toFixed(1)})`}>
-                  <circle r="6" fill="#0c1330" stroke={GOLD} strokeWidth="1.5" />
-                  <circle r="2" fill={GOLD} />
+            {/* angka 8 dari 4 helai pita, muter pelan berlawanan arah cincin luar (sesekali rebah jadi ∞) */}
+            <g className={styles.infinity} aria-hidden>
+              {/* lingkaran gak keliatan: jaga pusat muternya tetep di (0,0) */}
+              <circle r="470" fill="none" />
+              {infinityRibbons.map((r, i) => (
+                <g key={i}>
+                  {/* cahaya tipis: garis tengah yang lebar + transparan banget, lebih ringan dari filter blur pas muter */}
+                  <path d={r.line} fill="none" stroke={r.color} strokeOpacity={r.opacity * 0.18} strokeWidth="16" strokeLinejoin="round" />
+                  <path d={r.fill} fill={r.color} fillOpacity={r.opacity} fillRule="evenodd" />
                 </g>
-              )),
-            )}
-          </g>
+              ))}
+            </g>
 
-          {/* bintang kecil: tech yang cuma dipake satu project. nama lengkapnya muncul pas hover (title) */}
-          <g>
-            {dust.map((d) => (
-              <g key={d.name} transform={`translate(${d.x.toFixed(1)} ${d.y.toFixed(1)})`}>
-                {/* g dalem yang melayang; translate posisi tetep di g luar biar gak ketimpa animasi */}
+            {/* garis emas pusat -> node. yang kepilih jadi terang + tebel, sisanya meredup */}
+            <g fill="none">
+              {stars.map((s) => {
+                const isSel = selected === s.name;
+                return (
+                  <path
+                    key={s.name}
+                    d={s.path}
+                    className={styles.fade}
+                    stroke={isSel ? GOLD : GOLD_DIM}
+                    strokeOpacity={isSel ? 1 : selected ? 0.25 : 0.6}
+                    strokeWidth={isSel ? 3.5 : 2.5}
+                  />
+                );
+              })}
+            </g>
+
+            {/* checkpoint di tiap garis: manik navy berbingkai emas + titik emas di tengah (ref: sambungan di lengan Flame-Chaser) */}
+            <g>
+              {stars.map((s) => (
+                <g key={s.name} className={styles.fade} opacity={selected && selected !== s.name ? 0.35 : 1}>
+                  {s.checkpoints.map((c, i) => (
+                    <g key={i} transform={`translate(${c.x.toFixed(1)} ${c.y.toFixed(1)})`}>
+                      <circle r="6" fill="#0c1330" stroke={GOLD} strokeWidth="1.5" />
+                      <circle r="2" fill={GOLD} />
+                    </g>
+                  ))}
+                </g>
+              ))}
+            </g>
+
+            {/* bintang kecil: tech yang cuma dipake satu project. nama lengkapnya muncul pas hover (title).
+                bisa diklik juga (panelnya isi 1 project), tapi gak masuk urutan Tab biar gak kebanyakan */}
+            <g>
+              {dust.map((d) => {
+                const isSel = selected === d.name;
+                return (
+                  <g
+                    key={d.name}
+                    transform={`translate(${d.x.toFixed(1)} ${d.y.toFixed(1)})`}
+                    className={`${styles.pick} ${styles.fade}`}
+                    opacity={selected && !isSel ? 0.4 : 1}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      toggle(d.name);
+                    }}
+                  >
+                    {/* g dalem yang melayang; translate posisi tetep di g luar biar gak ketimpa animasi */}
+                    <g
+                      className={styles.drift}
+                      style={{ animationDuration: d.driftDuration, animationDelay: d.driftDelay, animationDirection: d.driftDirection }}
+                    >
+                      <title>{`${d.name} · ${d.projectIds.length} project`}</title>
+                      {isSel && <circle r="20" fill="url(#cst-pick)" />}
+                      <circle r="12" fill="transparent" />
+                      <path
+                        d={sparkle(isSel ? 10 : 7)}
+                        fill={isSel ? GOLD : '#dfe6ff'}
+                        className={isSel ? undefined : styles.twinkle}
+                        style={{ animationDelay: d.delay }}
+                      />
+                    </g>
+                  </g>
+                );
+              })}
+            </g>
+
+            {/* node utama: lingkaran bingkai emas dobel, logo tech emas di dalem, nama tech di sebelah luar.
+                bisa diklik / dipilih pake keyboard */}
+            {stars.map((s) => {
+              const isSel = selected === s.name;
+              return (
                 <g
-                  className={styles.drift}
-                  style={{ animationDuration: d.driftDuration, animationDelay: d.driftDelay, animationDirection: d.driftDirection }}
+                  key={s.name}
+                  transform={`translate(${s.x.toFixed(1)} ${s.y.toFixed(1)})`}
+                  className={`${styles.pick} ${styles.fade}`}
+                  opacity={selected && !isSel ? 0.45 : 1}
+                  role="button"
+                  tabIndex={0}
+                  aria-pressed={isSel}
+                  aria-label={`${s.name}, used in ${s.projectIds.length} projects`}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    toggle(s.name);
+                  }}
+                  onKeyDown={(e) => onNodeKey(e, s.name)}
                 >
-                  <title>{`${d.name} · ${d.projectIds.length} project`}</title>
-                  <circle r="12" fill="transparent" />
-                  <path d={sparkle(7)} fill="#dfe6ff" className={styles.twinkle} style={{ animationDelay: d.delay }} />
+                  <title>{`${s.name} · ${s.projectIds.length} projects`}</title>
+                  {/* node kepilih: cahaya emas + cincin yang denyut pelan */}
+                  {isSel && (
+                    <>
+                      <circle r={s.r + 30} fill="url(#cst-pick)" />
+                      <circle r={s.r + 13} fill="none" stroke={GOLD} strokeWidth="2" className={styles.pulse} />
+                    </>
+                  )}
+                  {/* cincin fokus keyboard (cuma keliatan pas fokus dari Tab) */}
+                  <circle r={s.r + 13} fill="none" stroke="#ffffff" strokeWidth="2" strokeDasharray="5 5" className={styles.focusRing} />
+                  <circle r={s.r + 7} fill="none" stroke={GOLD} strokeOpacity={isSel ? 0.8 : 0.35} strokeWidth="1" />
+                  <circle r={s.r} fill="url(#cst-node)" stroke={GOLD} strokeWidth="2.5" />
+                  {s.icon ? (
+                    // logo 24x24 diskalain jadi ~1.1x jari-jari node, ditaruh di tengah
+                    <path d={s.icon} fill={GOLD} transform={`scale(${((s.r * 1.1) / 24).toFixed(3)}) translate(-12 -12)`} />
+                  ) : (
+                    <text y={s.r * 0.27} textAnchor="middle" fill={GOLD} fontSize={s.r * 0.75} fontWeight="700">
+                      {monogram(s.name)}
+                    </text>
+                  )}
+                  {/* label selalu ke arah luar: node setengah atas labelnya di atas node, setengah bawah di bawah.
+                      kalo semuanya di bawah, label node atas jatuh ke dalem dan nabrak bintang kecil */}
+                  <text
+                    y={s.y < -1 ? -(s.r + 16) : s.r + 30}
+                    textAnchor="middle"
+                    fill="#f4f6ff"
+                    fontSize="22"
+                    fontWeight="600"
+                    letterSpacing="0.5"
+                    style={{ paintOrder: 'stroke', stroke: '#0b1030', strokeWidth: 6, strokeLinejoin: 'round' }}
+                  >
+                    {s.name}
+                  </text>
                 </g>
-              </g>
-            ))}
-          </g>
-
-          {/* node utama: lingkaran bingkai emas dobel, logo tech emas di dalem, nama tech di sebelah luar */}
-          {stars.map((s) => (
-            <g key={s.name} transform={`translate(${s.x.toFixed(1)} ${s.y.toFixed(1)})`}>
-              <title>{`${s.name} · ${s.projectIds.length} projects`}</title>
-              <circle r={s.r + 7} fill="none" stroke={GOLD} strokeOpacity="0.35" strokeWidth="1" />
-              <circle r={s.r} fill="url(#cst-node)" stroke={GOLD} strokeWidth="2.5" />
-              {s.icon ? (
-                // logo 24x24 diskalain jadi ~1.1x jari-jari node, ditaruh di tengah
-                <path d={s.icon} fill={GOLD} transform={`scale(${((s.r * 1.1) / 24).toFixed(3)}) translate(-12 -12)`} />
-              ) : (
-                // gak ada logonya: monogram teks (C# tetep "C#", sisanya 2 huruf depan)
-                <text y={s.r * 0.27} textAnchor="middle" fill={GOLD} fontSize={s.r * 0.75} fontWeight="700">
-                  {s.name.length <= 3 ? s.name : s.name.slice(0, 2)}
-                </text>
-              )}
-              {/* label selalu ke arah luar: node setengah atas labelnya di atas node, setengah bawah di bawah.
-                  kalo semuanya di bawah, label node atas jatuh ke dalem dan nabrak bintang kecil */}
-              <text
-                y={s.y < -1 ? -(s.r + 16) : s.r + 30}
-                textAnchor="middle"
-                fill="#f4f6ff"
-                fontSize="22"
-                fontWeight="600"
-                letterSpacing="0.5"
-                style={{ paintOrder: 'stroke', stroke: '#0b1030', strokeWidth: 6, strokeLinejoin: 'round' }}
-              >
-                {s.name}
-              </text>
-            </g>
-          ))}
-
-          {/* medali emas di pusat: logo buku kebuka (sama kayak favicon, digambar sendiri) + sinar */}
-          <g>
-            {Array.from({ length: 8 }, (_, i) => {
-              const a = polar(96, i * 45 + 22.5);
-              const b = polar(i % 2 ? 108 : 118, i * 45 + 22.5);
-              return <line key={i} x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke={GOLD} strokeWidth="2" strokeLinecap="round" />;
+              );
             })}
-            <circle r="88" fill="#0c1330" stroke={GOLD} strokeWidth="3" />
-            <circle r="77" fill="none" stroke={GOLD} strokeOpacity="0.55" strokeWidth="1" />
-            <g transform="scale(2.1) translate(-32 -32)" fill="none" stroke={GOLD} strokeLinecap="round" strokeLinejoin="round">
-              <path d="M32 19.5C26.5 15.5 19 14.5 11 15.5v30c8-1 15.5 0 21 4 5.5-4 13-5 21-4v-30c-8-1-15.5 0-21 4z" strokeWidth="2.6" />
-              <path d="M32 19.5v29.5" strokeWidth="2.2" />
-              <path d="M17 24.5c3.5-.4 7 0 10 1.4M17 31c3.5-.4 7 0 10 1.4M37 25.9c3-1.4 6.5-1.8 10-1.4M37 32.4c3-1.4 6.5-1.8 10-1.4" strokeWidth="1.6" opacity=".75" />
+
+            {/* medali emas di pusat: logo buku kebuka (sama kayak favicon, digambar sendiri) + sinar */}
+            <g>
+              {Array.from({ length: 8 }, (_, i) => {
+                const a = polar(96, i * 45 + 22.5);
+                const b = polar(i % 2 ? 108 : 118, i * 45 + 22.5);
+                return <line key={i} x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke={GOLD} strokeWidth="2" strokeLinecap="round" />;
+              })}
+              <circle r="88" fill="#0c1330" stroke={GOLD} strokeWidth="3" />
+              <circle r="77" fill="none" stroke={GOLD} strokeOpacity="0.55" strokeWidth="1" />
+              <g transform="scale(2.1) translate(-32 -32)" fill="none" stroke={GOLD} strokeLinecap="round" strokeLinejoin="round">
+                <path d="M32 19.5C26.5 15.5 19 14.5 11 15.5v30c8-1 15.5 0 21 4 5.5-4 13-5 21-4v-30c-8-1-15.5 0-21 4z" strokeWidth="2.6" />
+                <path d="M32 19.5v29.5" strokeWidth="2.2" />
+                <path d="M17 24.5c3.5-.4 7 0 10 1.4M17 31c3.5-.4 7 0 10 1.4M37 25.9c3-1.4 6.5-1.8 10-1.4M37 32.4c3-1.4 6.5-1.8 10-1.4" strokeWidth="1.6" opacity=".75" />
+              </g>
             </g>
-          </g>
-        </svg>
+          </svg>
+        </div>
       </div>
+
+      {/* panel project buat tech yang lagi dipilih */}
+      <AnimatePresence>
+        {selectedStar && (
+          <motion.aside
+            key="panel"
+            initial={{ opacity: 0, x: 24 }}
+            animate={{ opacity: 1, x: 0 }}
+            exit={{ opacity: 0, x: 24 }}
+            transition={{ duration: 0.2, ease: 'easeOut' }}
+            aria-label={`Projects using ${selectedStar.name}`}
+            className="absolute inset-x-0 bottom-0 max-h-[55%] md:static md:max-h-none md:w-80 lg:w-96 shrink-0 flex flex-col border-t md:border-t-0 md:border-l border-[#8fa6ff]/25 bg-[#0b1238]/85 backdrop-blur-md"
+          >
+            <div className="flex items-center gap-3 px-4 pt-4 pb-3 border-b border-white/10">
+              {/* tanda tech: logo (atau monogram) emas dalam bingkai bulet, sama kayak node */}
+              <span className="shrink-0 w-11 h-11 rounded-full border-2 border-[#e4c58d] bg-[#141c4a] flex items-center justify-center">
+                {selectedStar.icon ? (
+                  <svg viewBox="0 0 24 24" className="w-6 h-6" aria-hidden>
+                    <path d={selectedStar.icon} fill={GOLD} />
+                  </svg>
+                ) : (
+                  <span className="text-sm font-bold text-[#e4c58d]">{monogram(selectedStar.name)}</span>
+                )}
+              </span>
+              <div className="min-w-0 flex-1">
+                <p className="text-base md:text-lg font-semibold truncate">{selectedStar.name}</p>
+                <p className="text-[11px] md:text-xs text-[#8fa6ff]/80">
+                  {`// used in ${selectedProjects.length} project${selectedProjects.length > 1 ? 's' : ''}`}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setSelected(null)}
+                aria-label="Close panel"
+                className="shrink-0 p-1.5 rounded text-white/60 hover:text-white hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-[#8fa6ff]"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            {/* daftar project (urutan ikut projects.ts: terbaru duluan). klik = buka di Projects.wav */}
+            <ul className="flex-1 min-h-0 overflow-y-auto p-3 space-y-2">
+              {selectedProjects.map((p) => (
+                <li key={p.id}>
+                  <button
+                    type="button"
+                    onClick={() => onOpenProject?.(p.id, selectedStar.name)}
+                    className="group w-full text-left px-3 py-2.5 rounded border border-white/10 bg-white/3 hover:border-[#e4c58d]/60 hover:bg-white/8 focus-visible:outline-2 focus-visible:outline-[#8fa6ff] transition-colors"
+                  >
+                    <span className="block text-sm leading-snug">{p.title}</span>
+                    <span className="mt-1 flex items-center justify-between gap-2 text-[11px] text-white/50">
+                      <span className="truncate">{`${p.date} · ${p.folderName}`}</span>
+                      <span className="shrink-0 text-[#e4c58d] group-hover:translate-x-0.5 transition-transform">Open →</span>
+                    </span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </motion.aside>
+        )}
+      </AnimatePresence>
     </div>
   );
 }

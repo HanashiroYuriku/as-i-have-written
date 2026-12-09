@@ -24,10 +24,17 @@ for (const project of projects) {
   }
 }
 
-// paling sering dipake duluan, kalo sama banyak urut abjad biar posisinya gak loncat-loncat
+// seberapa baru tech-nya terakhir dipake: posisi project pertamanya di projects.ts
+// (projects.ts urut terbaru duluan, jadi makin kecil = makin baru)
+const projectOrder = new Map(projects.map((p, i) => [p.id, i]));
+const lastUsed = (t: TechStar) => projectOrder.get(t.projectIds[0]) ?? Infinity;
+
+// paling sering dipake duluan. kalo sama banyak, yang paling baru dipake menang
+// (biar skill yang masih aktif tetep jadi node, yang udah lama gak dipake yang turun jadi bintang kecil).
+// kalo masih seri juga (dipake di project yang sama), baru urut abjad biar posisinya tetep
 const all: TechStar[] = [...byTech.entries()]
   .map(([name, projectIds]) => ({ name, projectIds, icon: techIcons[name] }))
-  .sort((a, b) => b.projectIds.length - a.projectIds.length || a.name.localeCompare(b.name));
+  .sort((a, b) => b.projectIds.length - a.projectIds.length || lastUsed(a) - lastUsed(b) || a.name.localeCompare(b.name));
 
 const major = all.filter((t) => t.projectIds.length >= MIN_USES);
 
