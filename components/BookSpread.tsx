@@ -10,6 +10,8 @@ interface BookSpreadProps {
   trim?: 'terracotta' | 'gold';
   // leaves = pita bawah dibikin tebel + motif daun (ref: halaman Dedikasi). cuma buat trim terracotta, layar lebar
   band?: 'leaves';
+  // triangles = latar halaman pola segitiga kecil, gantiin titik-titik (ref: halaman Mem)
+  pattern?: 'triangles';
 }
 
 // motif daun di pita bawah: daun miring selang-seling + garis krem di atas-bawahnya, ubin 30x18
@@ -36,6 +38,15 @@ const SCROLL_TILE = (() => {
     `<circle cx='11' cy='7' r='1.3' fill='#f6e7c1'/></svg>`;
   return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
 })();
+
+// segitiga kecil ngadep bawah, selang-seling tiap baris, ubin 44x44
+const TRIANGLE_TILE = (() => {
+  const svg =
+    `<svg xmlns='http://www.w3.org/2000/svg' width='44' height='44'>` +
+    `<path d='M8 9h7l-3.5 5zM30 31h7l-3.5 5z' fill='#8b6b4a' fill-opacity='0.16'/></svg>`;
+  return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
+})();
+
 const SCROLL_BAND = 'absolute inset-x-8 h-3.5 bg-size-[22px_14px] bg-repeat-x pointer-events-none';
 
 // tutup sudut emas di sampul (bentuk L + kipas sinar + manik), digambar buat sudut kiri atas, sudut lain dibalik.
@@ -62,7 +73,7 @@ function CoverCorner({ className = '' }: { className?: string }) {
 
 // buku kebuka: pita atas-bawah, ✦ di sudut, lipatan di tengah, duduk di atas sampul biru berbingkai sudut emas
 // (ref: sampul keliatan di pinggir buku, kayak buku tebel yang dibuka). di HP halamannya numpuk atas-bawah
-export function BookSpread({ left, right, full, trim = 'terracotta', band }: BookSpreadProps) {
+export function BookSpread({ left, right, full, trim = 'terracotta', band, pattern }: BookSpreadProps) {
   const isGold = trim === 'gold';
   const hasLeaves = band === 'leaves' && !isGold;
 
@@ -100,7 +111,10 @@ export function BookSpread({ left, right, full, trim = 'terracotta', band }: Boo
           <span key={pos} className={`absolute ${pos} text-[#f8f4e6] text-base md:text-lg leading-none select-none`} aria-hidden>✦</span>
         ))}
 
-        <div className="relative md:h-full rounded-[10px] overflow-hidden bg-[#ece5d3] bg-[radial-gradient(rgba(139,107,74,0.12)_1px,transparent_1px)] bg-size-[18px_18px] flex flex-col md:flex-row shadow-[inset_0_0_40px_rgba(90,60,30,0.15)]">
+        <div
+          className={`relative md:h-full rounded-[10px] overflow-hidden bg-[#ece5d3] ${pattern ? 'bg-size-[44px_44px]' : 'bg-[radial-gradient(rgba(139,107,74,0.12)_1px,transparent_1px)] bg-size-[18px_18px]'} flex flex-col md:flex-row shadow-[inset_0_0_40px_rgba(90,60,30,0.15)]`}
+          style={pattern ? { backgroundImage: TRIANGLE_TILE } : undefined}
+        >
           {/* lipatan tengah buku */}
           <div className="hidden md:block absolute left-1/2 inset-y-0 w-12 -translate-x-1/2 bg-linear-to-r from-transparent via-[#8b6b4a]/15 to-transparent pointer-events-none z-10" />
           {full !== undefined ? (

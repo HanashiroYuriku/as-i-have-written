@@ -20,7 +20,7 @@ Versi: web asli = tag `v1.0.0` / branch `v1` (dikunci). Hasil enhancement ini ma
 | 9 | Polish lanjutan: bar bawah baru (9a), keterangan fungsi ikon desktop (9b), judul buku Cormorant (9c), animasi buka-tutup app (9d), favicon + gambar preview link (9e) | ✅ selesai |
 | 10 | Constellation.exe (peta skill gaya Flame-Chaser): peta statis + data (10a), pilih node + panel + sambungan ke Projects (10b), zoom + geser peta (10b-2), polish HP (10c) | ✅ selesai |
 | 11 | Hub sampul buku (ADR [0002](decisions/0002-book-cover-hub.md)): hub + mode OS + tombol ✕ (11a), mode buku Dedication → Profile → Chronicles → Resume → Afterword (11b), polish HP + animasi pindah mode (11c) | 🔄 11a + 11b-1 selesai; 11b-2 direview bareng 12a; 11c digeser ke setelah tahap 12 |
-| 12 | Makin mirip referensi (perbandingan screenshot 1920×1080, 2026-12-09): bingkai buku + trim + tab panah + breadcrumb (12a), sekeliling monitor terang + latar desktop + ikon (12b), ornamen latar halaman: pilar berapi, figur, motif Dedication, pita daun, kartu foto Profile (12c), halaman Mem (12d), Constellation (12e), polish hub (12f) | 🔄 12a selesai (11b-2 ikut disetujui); 12b, 12c selesai; 12d dikerjain |
+| 12 | Makin mirip referensi (perbandingan screenshot 1920×1080, 2026-12-09): bingkai buku + trim + tab panah + breadcrumb (12a), sekeliling monitor terang + latar desktop + ikon (12b), ornamen latar halaman: pilar berapi, figur, motif Dedication, pita daun, kartu foto Profile (12c), halaman Mem (12d), Constellation (12e), polish hub (12f) | 🔄 12a selesai (11b-2 ikut disetujui); 12b, 12c, 12d selesai; berikutnya 12e |
 
 Aturan main: satu tahap selesai → direview pemilik → baru lanjut ke tahap berikutnya.
 
@@ -151,6 +151,13 @@ Tahap 12, makin mirip referensi (keputusan pemilik 2026-12-09). Kerja desain dik
   - Profile: latar halaman kiri + kanan dapet `BookBrazier` kepotong di tepi + `KneelingFigure` di pojok bawah (kiri lebih pudar, 10%, soalnya di belakang teks). Kartu foto dapet lapisan ornamen di atasnya: 5 medali di sepanjang lengkungan (yang tengah paling gede, isinya bintang terakota), garis tingkat + kenop bulat di sisi bingkai biar kebaca kayak pilar, dua bulu melengkung di pojok bawah. Tombol 🔍 belum dipasang: zoom foto dulu dihapus atas permintaan pemilik, nunggu konfirmasi.
   - Contents Chronicles: `BookPillar` diganti `StatuePedestal`.
   - `BookPillar` dihapus dari `BookSpread.tsx` (udah gak dipake, disetujui pemilik).
+- 12d (halaman Mem, `components/ResumeApp.tsx`):
+  - Mem digedein ngisi hampir setinggi halaman kiri (layar lebar), di HP tetep di tengah atas. Drop shadow ditipisin. Catatan: `public/mem.webp` cuma 250×384 px, jadi kalo digedein agak blur. Kalo pemilik punya versi resolusi lebih gede, tinggal ganti file-nya (rasio sama, gak perlu ubah kode).
+  - `BookSpread` dapet prop `pattern="triangles"`: titik-titik di halaman diganti segitiga kecil ngadep bawah (ubin 44×44).
+  - Switch CV jadi pil panjang dengan kenop putih (ikon belah ketupat + dua panah) yang geser kiri (EN) / kanan (ID), garis luar tipis ngikutin bentuk pil. Download CV tetep pil garis di sebelahnya.
+  - Judul: garis bawah dengan belah ketupat di tengah, gantiin garis kiri-kanan. Kutipan "Mem has helped write this down for you!" pindah ke bawah judul (di halaman kiri bakal ketiban Mem). Recap jadi pil emas dengan cincin dalem.
+  - Kotak dialog: bingkai krem tebel, bahu melengkung di dua sudut atas, liontin bintang di sisi kiri-kanan, sudut kotak (gak bulat lagi). Posisinya naik dikit dari tengah. Continue warna emas coklat.
+  - Latar: matahari bercincin kepotong di kanan atas, kubah samar di belakang kotak dialog, awan di kiri bawah, piramida di kanan bawah halaman kanan, bintang garis berkedip di halaman kiri (gantiin ✦). Semua diumpetin di HP.
 
 ## Temuan di kode
 
