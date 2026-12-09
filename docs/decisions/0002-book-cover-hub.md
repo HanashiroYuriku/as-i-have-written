@@ -18,5 +18,5 @@ Di [0001](0001-hsr-enhance-scope.md), hub dua mode sengaja dikeluarin dari scope
 
 ## Konsekuensi
 - Dikerjain bertahap: 11a hub + mode OS, 11b mode buku, 11c polish HP + animasi pindah mode.
-- Selama 11b belum jadi, entri mode buku di hub tampil tapi nonaktif ("coming soon"), soalnya pemilik push manual dan bisa ke-deploy di tengah jalan. Udah aktif sejak 11b-1 (Prologue / Chapters / Epilogue dulu, Dedication + Afterword nyusul 11b-2).
+- Selama 11b belum jadi, entri mode buku di hub tampil tapi nonaktif ("coming soon"), soalnya pemilik push manual dan bisa ke-deploy di tengah jalan. Udah aktif sejak 11b-1 (Prologue / Chapters / Epilogue dulu); Dedication + Afterword masuk di 11b-2. Link app dari Afterword pindah ke meja dan app-nya kalo ditutup balik ke desktop, bukan ke buku: biar gak perlu state "asal" tambahan, halaman bukunya tetep keinget.
 - Kalimat dedikasi nunggu dari pemilik; sementara pake placeholder.

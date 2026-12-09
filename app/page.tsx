@@ -154,6 +154,12 @@ export default function Home() {
 
   const turnPage = useCallback((section: BookSection, dir: 1 | -1) => setBook({ section, dir }), []);
 
+  // link di Afterword: pindah ke meja terus langsung buka app-nya. ditutup = balik ke desktop (bukan ke buku)
+  const openFromBook = useCallback((id: string) => {
+    openApp(id);
+    setScreen('os');
+  }, [openApp]);
+
   // Esc di desktop / mode buku (gak ada app / Colophon kebuka) = balik ke sampul, sama kayak klik logo kiri atas.
   // pas ada app kebuka, Esc-nya diurus SystemWindow (effect ini gak kepasang)
   useEffect(() => {
@@ -297,6 +303,7 @@ export default function Home() {
                 onSectionChange={turnPage}
                 onHome={backToHub}
                 onDesk={() => setScreen('os')}
+                onOpenApp={openFromBook}
               />
             </motion.div>
           )}

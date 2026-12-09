@@ -5,6 +5,7 @@ import { AnimatePresence, motion, useReducedMotion, type Variants } from 'framer
 import { BookOpenText, ChevronLeft, ChevronRight } from 'lucide-react';
 import { Backdrop } from '@/components/HubCover';
 import { ModePill } from '@/components/MonitorFrame';
+import type { DeskAppId } from '@/data/book';
 
 // mode buku "As I've Written" (ADR 0002): layar penuh kayak hub, isinya app buku yang udah ada dibaca berurutan.
 // daftar isi = medali bergambar di kanan halaman (HP: titik di bar bawah). pindah halaman lewat medali / ‹ ›.
@@ -13,11 +14,27 @@ import { ModePill } from '@/components/MonitorFrame';
 const ProfileApp = dynamic(() => import('@/components/ProfileApp'));
 const ExperienceApp = dynamic(() => import('@/components/ExperienceApp'));
 const ResumeApp = dynamic(() => import('@/components/ResumeApp'));
+const DedicationApp = dynamic(() => import('@/components/DedicationApp'));
+const AfterwordApp = dynamic(() => import('@/components/AfterwordApp'));
 
 const GOLD = '#e4c58d';
 
 // gambar di tengah medali, garis tipis di kotak 24x24 (digambar sendiri, segaya sama sampul).
-// urutannya kayak perjalanan sehari: matahari terbit -> buku kebuka -> bulan sabit
+// urutannya kayak perjalanan sehari: bintang (pembuka) -> matahari terbit -> buku kebuka -> bulan sabit -> pena (penutup)
+const StarGlyph = (
+  <>
+    <path d="M12 3.5Q13.1 10.9 20.5 12 13.1 13.1 12 20.5 10.9 13.1 3.5 12 10.9 10.9 12 3.5Z" />
+    <path d="M18.5 4.6v2.2M17.4 5.7h2.2" />
+  </>
+);
+const QuillGlyph = (
+  <>
+    <path d="M19.8 4.2C12.6 4.6 8.3 9.4 7.2 16.4" />
+    <path d="M19.8 4.2c.6 6.6-4.2 11-11.4 11.6" />
+    <path d="M15.4 7.6 11.8 8.4M13.6 11 10 11.4M7.2 16.4 5.6 20" />
+    <path d="M10 20.2h8" />
+  </>
+);
 const SunriseGlyph = (
   <>
     <path d="M3 16.5H21M8 19.5H16" />
@@ -38,12 +55,19 @@ const CrescentGlyph = (
   </>
 );
 
-// urutan baca. Dedication + Afterword nyusul di 11b-2 (tinggal tambah baris di sini).
-// mark = angka di breadcrumb, glyph = gambar medalinya
+// yang bisa dipake halaman buat ngomong ke luar (sekarang cuma Afterword: buka app di meja)
+interface PageContext {
+  onOpenApp: (id: DeskAppId) => void;
+}
+
+// urutan baca. nambah bagian = tambah baris di sini.
+// mark = angka di breadcrumb (kosong = cuma nama), glyph = gambar medalinya, render = isi halamannya
 const SECTIONS = [
-  { id: 'prologue', label: 'Prologue', mark: 'I', glyph: SunriseGlyph, App: ProfileApp },
-  { id: 'chapters', label: 'Chapters', mark: 'II', glyph: OpenBookGlyph, App: ExperienceApp },
-  { id: 'epilogue', label: 'Epilogue', mark: 'III', glyph: CrescentGlyph, App: ResumeApp },
+  { id: 'dedication', label: 'Dedication', mark: '', glyph: StarGlyph, render: () => <DedicationApp /> },
+  { id: 'prologue', label: 'Prologue', mark: 'I', glyph: SunriseGlyph, render: () => <ProfileApp /> },
+  { id: 'chapters', label: 'Chapters', mark: 'II', glyph: OpenBookGlyph, render: () => <ExperienceApp /> },
+  { id: 'epilogue', label: 'Epilogue', mark: 'III', glyph: CrescentGlyph, render: () => <ResumeApp /> },
+  { id: 'afterword', label: 'Afterword', mark: '', glyph: QuillGlyph, render: ({ onOpenApp }: PageContext) => <AfterwordApp onOpenApp={onOpenApp} /> },
 ] as const;
 
 // medali daftar isi: cincin emas + cincin titik-titik + gambar di tengah (ngikut tutup sudut emas di sampul)
@@ -92,15 +116,16 @@ interface BookModeProps {
   dir: 1 | -1;
   onHome: () => void;
   onDesk: () => void;
+  // link di Afterword: pindah ke meja + buka app itu
+  onOpenApp: (id: DeskAppId) => void;
 }
 
-export default function BookMode({ section, onSectionChange, dir, onHome, onDesk }: BookModeProps) {
+export default function BookMode({ section, onSectionChange, dir, onHome, onDesk, onOpenApp }: BookModeProps) {
   const reduceMotion = useReducedMotion();
   const index = Math.max(0, SECTIONS.findIndex((s) => s.id === section));
   const current = SECTIONS[index];
   const prev = SECTIONS[index - 1];
   const next = SECTIONS[index + 1];
-  const { App } = current;
 
   const goTo = (i: number) => {
     if (i === index || !SECTIONS[i]) return;
@@ -126,7 +151,8 @@ export default function BookMode({ section, onSectionChange, dir, onHome, onDesk
           <span className="leading-tight min-w-0">
             <span className="block font-mono text-[11px] tracking-wide text-[#e4c58d]">As I&apos;ve Written</span>
             <span className="block font-mono text-[13px] sm:text-sm md:text-base font-medium text-white truncate">
-              {current.mark}. {current.label}
+              {current.mark && `${current.mark}. `}
+              {current.label}
             </span>
           </span>
         </button>
@@ -153,7 +179,7 @@ export default function BookMode({ section, onSectionChange, dir, onHome, onDesk
               className="absolute inset-0"
             >
               <div className="relative h-full overflow-y-auto">
-                <App />
+                {current.render({ onOpenApp })}
               </div>
             </motion.section>
           </AnimatePresence>
