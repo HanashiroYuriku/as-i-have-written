@@ -13,7 +13,7 @@ import RealTimeClock from '@/components/RealTimeClock';
 import SystemWindow from '@/components/SystemWindow';
 import EpilogueText from '@/components/EpilogueText';
 import MusicPlayer from '@/components/MusicPlayer';
-import HubCover, { type HubMode } from '@/components/HubCover';
+import HubCover, { Backdrop, type HubMode } from '@/components/HubCover';
 import BookMode, { FIRST_SECTION, type BookSection } from '@/components/BookMode';
 import { WallpaperProvider, useWallpaper } from '@/context/WallpaperContext';
 // cuma tipe, jadi gak ikut nge-bundle ConstellationApp ke halaman utama (app-nya tetep di-load dinamis)
@@ -196,11 +196,12 @@ export default function Home() {
               onReward={() => setIsColophonOpen(true)}
               onHome={screen === 'hub' ? undefined : backToHub}
             >
-              {/* --- LAYAR: langit malam ungu --- */}
-              <div className="absolute inset-0 z-0 bg-[radial-gradient(ellipse_at_center,var(--tw-gradient-stops))] from-[#3b2a7a]/70 via-[#140f33] to-[#070512]">
-                <div className="absolute inset-0 bg-[linear-gradient(rgba(129,140,248,0.05)_1px,transparent_1px),linear-gradient(90deg,rgba(129,140,248,0.05)_1px,transparent_1px)] bg-size-[4rem_4rem]"></div>
-                <div className="absolute inset-0 opacity-30 bg-[url('https://www.transparenttextures.com/patterns/stardust.png')] mix-blend-screen"></div>
-                <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[60vw] h-[60vw] bg-indigo-600/10 rounded-full blur-[120px]"></div>
+              {/* --- LAYAR: pemandangan malam yang sama kayak hub (langit, gunung, jembatan runtuh, kelopak, lantai air),
+                     ref: desktop "Melampaui Mitologi" isinya pemandangan hub di dalem monitor. digelapin dikit biar ikon kebaca.
+                     (dulu: gradasi ungu + tekstur stardust dari transparenttextures.com, situs luar) --- */}
+              <div className="absolute inset-0 z-0 [--horizon:64%]">
+                <Backdrop />
+                <div className="absolute inset-0 bg-[#070512]/35" />
               </div>
 
               <GlobalWallpaper />

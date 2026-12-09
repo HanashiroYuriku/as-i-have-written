@@ -50,11 +50,11 @@ export default function DesktopMenu({ onOpenApp }: DesktopMenuProps) {
           className={`flex flex-col items-center gap-2 md:gap-3 phone-land:col-span-2 md:col-span-2 ${i === 4 ? 'phone-land:col-start-2 md:col-start-2' : ''} ${i === apps.length - 1 && apps.length % 2 === 1 ? 'col-span-2' : ''} group focus:outline-none`}
         >
           {/* kotak ikon: gelap transparan, sedikit lebih terang di atas, tanpa garis tepi */}
-          <div className="w-20 h-20 md:w-26 md:h-26 md:short:w-20 md:short:h-20 rounded-lg bg-linear-to-b from-[#3b4072]/80 to-[#20234a]/80 backdrop-blur-sm flex items-center justify-center shadow-[0_6px_18px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.08)] transition-all duration-300 group-hover:from-[#4a5090]/85 group-hover:to-[#2a2e5e]/85 group-hover:shadow-[0_0_22px_rgba(143,166,255,0.5)] group-focus-visible:ring-2 group-focus-visible:ring-[#8fa6ff]">
-            <app.icon className="w-12 h-12 md:w-16 md:h-16 md:short:w-12 md:short:h-12 drop-shadow-[0_2px_4px_rgba(0,0,0,0.35)] transition-transform duration-300 group-hover:scale-110" />
+          <div className="w-20 h-20 md:w-32 md:h-32 md:short:w-20 md:short:h-20 rounded-lg bg-linear-to-b from-[#3b4072]/80 to-[#20234a]/80 backdrop-blur-sm flex items-center justify-center shadow-[0_6px_18px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.08)] transition-all duration-300 group-hover:from-[#4a5090]/85 group-hover:to-[#2a2e5e]/85 group-hover:shadow-[0_0_22px_rgba(143,166,255,0.5)] group-focus-visible:ring-2 group-focus-visible:ring-[#8fa6ff]">
+            <app.icon className="w-12 h-12 md:w-20 md:h-20 md:short:w-12 md:short:h-12 drop-shadow-[0_2px_4px_rgba(0,0,0,0.35)] transition-transform duration-300 group-hover:scale-110" />
           </div>
 
-          <span className="font-mono text-xs md:text-sm font-medium text-white drop-shadow-[0_1px_4px_rgba(0,0,0,0.8)] text-center leading-tight">
+          <span className="font-mono text-xs md:text-base md:short:text-sm font-medium text-white drop-shadow-[0_1px_4px_rgba(0,0,0,0.8)] text-center leading-tight">
             {app.name}
           </span>
 

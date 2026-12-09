@@ -20,7 +20,7 @@ Versi: web asli = tag `v1.0.0` / branch `v1` (dikunci). Hasil enhancement ini ma
 | 9 | Polish lanjutan: bar bawah baru (9a), keterangan fungsi ikon desktop (9b), judul buku Cormorant (9c), animasi buka-tutup app (9d), favicon + gambar preview link (9e) | ✅ selesai |
 | 10 | Constellation.exe (peta skill gaya Flame-Chaser): peta statis + data (10a), pilih node + panel + sambungan ke Projects (10b), zoom + geser peta (10b-2), polish HP (10c) | ✅ selesai |
 | 11 | Hub sampul buku (ADR [0002](decisions/0002-book-cover-hub.md)): hub + mode OS + tombol ✕ (11a), mode buku Dedication → Profile → Chronicles → Resume → Afterword (11b), polish HP + animasi pindah mode (11c) | 🔄 11a + 11b-1 selesai; 11b-2 direview bareng 12a; 11c digeser ke setelah tahap 12 |
-| 12 | Makin mirip referensi (perbandingan screenshot 1920×1080, 2026-12-09): bingkai buku + trim + tab panah + breadcrumb (12a), sekeliling monitor terang + latar desktop + ikon (12b), ornamen latar halaman: pilar berapi, figur, motif Dedication, pita daun, kartu foto Profile (12c), halaman Mem (12d), Constellation (12e), polish hub (12f) | 🔄 12a dikerjain, belum direview |
+| 12 | Makin mirip referensi (perbandingan screenshot 1920×1080, 2026-12-09): bingkai buku + trim + tab panah + breadcrumb (12a), sekeliling monitor terang + latar desktop + ikon (12b), ornamen latar halaman: pilar berapi, figur, motif Dedication, pita daun, kartu foto Profile (12c), halaman Mem (12d), Constellation (12e), polish hub (12f) | 🔄 12a selesai (11b-2 ikut disetujui); 12b dikerjain, belum direview |
 
 Aturan main: satu tahap selesai → direview pemilik → baru lanjut ke tahap berikutnya.
 
@@ -140,6 +140,10 @@ Tahap 12, makin mirip referensi (keputusan pemilik 2026-12-09). Kerja desain dik
   - Tab panah terakota (`PageTab`) gantiin teks "‹ Previous / Next: … ›": pil oranye dengan panah + titik, separuh nyembul di pojok kiri-bawah / kanan-bawah buku. Tujuannya ada di tooltip + aria-label. Di HP pil kecilnya di bar bawah, sebelah titik posisi.
   - Breadcrumb (`components/Breadcrumb.tsx`, dipake hub + meja + mode buku, dulunya ditulis ulang di 3 tempat): emblem emas baru (simpul ∞ + bintang di atas buku kebuka; versi pertama pake lingkaran tapi malah keliatan kayak muka berkacamata) gantiin ikon buku Lucide, teks digedein (atas 13px, bawah 18px di desktop), font tetep mono.
   - Tab "Contents" + tab bab I–VI Chronicles dikasih `z-20` biar tetep di atas sampul.
+- 12b:
+  - Latar desktop (`app/page.tsx`): gradasi ungu + grid + tekstur stardust (situs luar) diganti `Backdrop` hub (langit, gunung, jembatan runtuh, kelopak menyala, lantai air) dengan cakrawala di 64%, digelapin 35% biar ikon tetep kebaca. Ref: isi monitor "Melampaui Mitologi" = pemandangan hub. Wallpaper dari Display.exe tetep numpuk di atasnya kalo dinyalain.
+  - Sekeliling monitor (`components/MonitorFrame.tsx`): atas tetep gelap, bawah gradasi ke putih kebiruan + gumpalan awan putih blur di kiri-kanan bawah + lantai keramik (grid garis yang dimiringin `rotateX(68deg)` pake perspective, pudar ke atas). Bingkai monitor sedikit lebih terang + siku tebel di kanan atas dan kiri bawah. Teks UID digelapin (`#3f4a78`) soalnya sekarang di atas lantai terang.
+  - Ikon desktop (`components/DesktopMenu.tsx`): kotak 104 -> 128px, ikon 64 -> 80px, label `text-base`. Layar pendek (`md:short`) tetep ukuran lama, dicek di 1280×633 masih muat tanpa scroll.
 
 ## Temuan di kode
 
@@ -171,5 +175,5 @@ Dependency (dicatat 2026-12-08): `npm audit` melaporkan 20 vulnerability.
 Performa (dikerjakan bareng tahap terkait, jangan diselipkan):
 - ✅ (dicek 2026-12-09, gak perlu diubah) Video PV total sekitar 83 MB, dan `MusicPlayer.tsx` udah memanggil `load()` sebelum musik diputar. Diukur pakai Chrome headless (hitung byte jaringan lewat CDP): sebelum play cuma ~0,19 MB yang keambil, karena default `preload` video itu `metadata`. Waktu diputar, video di-stream sedikit-sedikit (~3 MB di 6 detik pertama), bukan diunduh utuh. Nambahin `preload="none"` gak ngasih beda, jadi gak dipasang. Yang masih makan kuota: selama musik diputar di HP, video tetap ikut di-stream padahal cuma tampil 15% opacity. Diputusin pemilik: video tetap ada di HP (yang buka cuma yang iseng).
 - ✅ `<img>` → `next/image`: `ProfileApp` (tahap 4), `ExperienceApp` (tahap 5), `ResumeApp` (tahap 6).
-- `app/page.tsx`: texture stardust diambil dari transparenttextures.com (situs eksternal). Sebaiknya di-host sendiri atau dibuat pakai CSS.
+- ✅ (tahap 12b) `app/page.tsx`: texture stardust dari transparenttextures.com (situs eksternal) udah dibuang, latar desktop sekarang pemandangan hub (`Backdrop`).
 - `next.config.ts`: `allowedDevOrigins` di-hardcode ke IP LAN `192.168.1.42`.

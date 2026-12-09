@@ -66,10 +66,18 @@ export default function MonitorFrame({ title, isAppOpen, onBack, onReward, onHom
   const crumb = <CrumbContent title={title} wrap />;
   return (
     <>
-      {/* --- LATAR DI LUAR BINGKAI: atas gelap, bawah awan terang --- */}
-      <div className="fixed inset-0 z-0 bg-[linear-gradient(#060918_0%,#0c1330_55%,#2c3a68_100%)]">
-        <div className="absolute -bottom-24 -left-24 w-[45vw] h-[40vh] rounded-full bg-[#dbe6ff]/25 blur-3xl" />
-        <div className="absolute -bottom-24 -right-24 w-[45vw] h-[40vh] rounded-full bg-[#dbe6ff]/25 blur-3xl" />
+      {/* --- LATAR DI LUAR BINGKAI (ref: ruangan gelap di atas, awan putih kebiruan + lantai keramik terang di bawah) --- */}
+      <div className="fixed inset-0 z-0 overflow-hidden bg-[linear-gradient(#050816_0%,#0b1230_38%,#2a3670_62%,#9aa8dc_86%,#dfe6ff_100%)]">
+        {/* lantai keramik: grid garis dimiringin pake perspective, pudar ke atas */}
+        <div className="absolute inset-x-0 bottom-0 h-[34vh] perspective-[600px] [mask-image:linear-gradient(to_top,black_35%,transparent)]" aria-hidden>
+          <div className="absolute -inset-x-1/2 bottom-0 h-[180%] origin-bottom transform-[rotateX(68deg)] bg-[linear-gradient(rgba(90,110,180,0.45)_1.5px,transparent_1.5px),linear-gradient(90deg,rgba(90,110,180,0.45)_1.5px,transparent_1.5px)] bg-size-[110px_110px] bg-[#e6ecff]/60" />
+        </div>
+        {/* awan: beberapa gumpalan blur numpuk di kiri-kanan bawah + pantulan terang di tengah bawah */}
+        <div className="absolute -bottom-[10vh] -left-[12vw] w-[42vw] h-[62vh] rounded-full bg-white/70 blur-3xl" />
+        <div className="absolute bottom-[18vh] -left-[6vw] w-[22vw] h-[30vh] rounded-full bg-[#dbe6ff]/45 blur-3xl" />
+        <div className="absolute -bottom-[10vh] -right-[12vw] w-[42vw] h-[62vh] rounded-full bg-white/70 blur-3xl" />
+        <div className="absolute bottom-[22vh] -right-[6vw] w-[22vw] h-[30vh] rounded-full bg-[#dbe6ff]/45 blur-3xl" />
+        <div className="absolute -bottom-[8vh] left-1/4 right-1/4 h-[18vh] rounded-full bg-white/55 blur-3xl" />
         <div className="hidden md:block" aria-hidden>
           {PIXELS.map(({ w, h, delay, ...pos }, i) => (
             <span key={i} className={styles.pixel} style={{ ...pos, width: w, height: h, animationDelay: `${delay}s` }} />
@@ -110,7 +118,10 @@ export default function MonitorFrame({ title, isAppOpen, onBack, onReward, onHom
       </header>
 
       {/* --- BINGKAI MONITOR: garis luar + garis dalam --- */}
-      <div className="absolute z-10 top-14 bottom-3 inset-x-3 md:inset-x-[6%] md:bottom-[5%] border border-white/50 p-1 md:p-1.5 bg-white/5 shadow-[0_0_40px_rgba(129,140,248,0.25)]">
+      <div className="absolute z-10 top-14 bottom-3 inset-x-3 md:inset-x-[6%] md:bottom-[5%] border border-white/60 p-1 md:p-1.5 bg-white/8 shadow-[0_0_40px_rgba(129,140,248,0.25)]">
+        {/* siku tebel di dua sudut berlawanan (ref: garis bingkai yang lebih tebel di kanan atas + kiri bawah) */}
+        <span className="hidden md:block absolute -top-1 -right-1 w-20 h-14 border-t-[3px] border-r-[3px] border-white/85 pointer-events-none" aria-hidden />
+        <span className="hidden md:block absolute -bottom-1 -left-1 w-20 h-14 border-b-[3px] border-l-[3px] border-white/85 pointer-events-none" aria-hidden />
         <div className="relative w-full h-full overflow-hidden border border-white/25 bg-[#070512]">
           {children}
           <div className={`${styles.scanlines} z-6`} />
@@ -126,7 +137,8 @@ export default function MonitorFrame({ title, isAppOpen, onBack, onReward, onHom
         <ModePill label="As I've Written" title="Back to cover (Esc)" onClick={onHome} className="hidden md:flex absolute z-20 right-2 top-[calc(3.5rem+4%)]" />
       )}
 
-      <p className="hidden md:block absolute z-20 left-4 bottom-1 font-mono text-[10px] tracking-wide text-slate-400">
+      {/* lantainya terang, jadi teksnya gelap (dulu abu muda, gak kebaca di atas lantai) */}
+      <p className="hidden md:block absolute z-20 left-4 bottom-1 font-mono text-[10px] tracking-wide text-[#3f4a78]">
         UID: HanashiroYuriku
       </p>
     </>
