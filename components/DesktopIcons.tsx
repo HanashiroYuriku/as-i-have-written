@@ -114,3 +114,23 @@ export function DisplayIcon({ className }: IconProps) {
     </Svg>
   );
 }
+
+// Constellation.exe: lingkaran orbit + bintang yang disambung garis
+export function ConstellationIcon({ className }: IconProps) {
+  const dots: [number, number, number][] = [[24, 5.5, 3.4], [41.5, 20, 3], [35, 40, 3.4], [12, 39, 3], [6.5, 18, 2.6]];
+  return (
+    <Svg className={className}>
+      <circle cx="24" cy="24" r="17" fill="none" stroke={B} strokeWidth="2" strokeDasharray="3 3" />
+      <g stroke={W} strokeWidth="1.4" opacity="0.85">
+        {dots.map(([x, y]) => (
+          <line key={`${x}-${y}`} x1="24" y1="24" x2={x} y2={y} />
+        ))}
+      </g>
+      <circle cx="24" cy="24" r="7" fill={W} />
+      <path d="M24 19.5 L25.3 22.7 L28.5 24 L25.3 25.3 L24 28.5 L22.7 25.3 L19.5 24 L22.7 22.7 Z" fill={B} />
+      {dots.map(([x, y, r]) => (
+        <circle key={`${x}-${y}`} cx={x} cy={y} r={r} fill={B} stroke={W} strokeWidth="1.2" />
+      ))}
+    </Svg>
+  );
+}

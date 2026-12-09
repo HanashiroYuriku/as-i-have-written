@@ -18,6 +18,7 @@ Versi: web asli = tag `v1.0.0` / branch `v1` (dikunci). Hasil enhancement ini ma
 | 7 | Contact (Kotak Pesan) + Display → gaya panel kaca, + Author's Reward jadi panel Colophon | ✅ selesai |
 | 8 | Polish HP: tampilan HP berdiri (8a), HP miring/landscape (8b), warna bar loading Projects (8c) | ✅ selesai |
 | 9 | Polish lanjutan: bar bawah baru (9a), keterangan fungsi ikon desktop (9b), judul buku Cormorant (9c), animasi buka-tutup app (9d), favicon + gambar preview link (9e) | ✅ selesai |
+| 10 | Constellation.exe (peta skill gaya Flame-Chaser): peta statis + data (10a), klik node + panel + zoom + sambungan ke Projects (10b), polish HP (10c) | 🔄 10a selesai, nunggu review |
 
 Aturan main: satu tahap selesai → direview pemilik → baru lanjut ke tahap berikutnya.
 
@@ -31,7 +32,8 @@ Udah diputuskan, detailnya di [decisions/0001-hsr-enhance-scope.md](decisions/00
 
 Ide yang ditunda (cuma dikerjakan kalau pemilik minta):
 - Hub sampul buku dengan dua mode: "As I've Written" (mode buku) dan "Beyond Mythology" (mode OS).
-- App baru **Flame-Chaser** (peta konstelasi skill/project) dan **Catatan Admin.wav** (log/changelog).
+- ~~App baru **Flame-Chaser**~~ (dikerjain di tahap 10 sebagai `Constellation.exe`) dan **Catatan Admin.wav** (log/changelog; usulan agent: skip, gayanya udah dipake Contact).
+- Hub sampul buku (dua mode) dikerjain **setelah** tahap 10 (keputusan pemilik 2026-12-09).
 - Halaman dedikasi ("This book is dedicated to …").
 
 Kalau sebuah keputusan udah dijawab, catat di `docs/decisions/NNNN-judul.md` (ADR singkat) dan update bagian ini.
@@ -106,6 +108,12 @@ Tahap 9 (disetujui pemilik, efek suara klik dibatalin karena bakal berisik, kota
   - Panel kertas (Recap di Resume, Colophon) pakai class `.scroll-paper` (jempol emas). Class scrollbar inline di `GlassPanel`, `ColophonPanel`, `ResumeApp` dihapus.
   - Judul Projects kadang 296px kadang 304px di HP: di layout HP yang scroll itu wadah `SystemWindow`, dan scrollbar klasik 8px cuma muncul kalo isinya panjang. Sekarang `ProjectsApp` pasang `data-stable-gutter`, dan `SystemWindow` nyediain tempat scrollbar terus (`scrollbar-gutter: stable`) cuma di layout HP lewat variant baru `mobile` (kebalikan `md` custom; `not-md:` gak jalan buat `md` custom). Desktop gak kena.
   - Ternyata yang dimaksud pemilik itu **tinggi** kotak judul di desktop/laptop layar pendek (mis. 1920×1080 skala 150% = viewport ~1280×633). Isi panel kiri (judul + 4 section + Previous/Next) gak muat, dan karena flex, kotak judul yang kegencet jadi ~29px. Project yang section-nya 3 (gak ada Gallery) tetap 44px, makanya keliatan beda-beda. Fix: kotak judul + navigasi `shrink-0`, di `md:short` jarak tombol section + navigasi dirapetin (4 section muat di 633), dan kalo tetep gak muat (tinggi ~500) panel kirinya yang di-scroll.
+Tahap 10, Constellation.exe (keputusan pemilik 2026-12-09):
+- Node otomatis dari kolom `tech` di `data/projects.ts` (diolah di `data/constellation.ts`). Tech yang dipake ≥2 project jadi node utama di cincin luar (maks 12; sekarang pas 12: MySQL, Golang, Laravel, PHP, .NET, C#, Fiber, Flutter, PostgreSQL, React, Tailwind CSS, TypeScript), urut paling sering dipake lalu abjad. Sisanya jadi bintang kecil di dalem cincin (namanya muncul pas hover). Nambah project = petanya ikut berubah, gak ada data dobel.
+- Pusat: medali emas berlogo buku kebuka (sama kayak favicon), bukan foto.
+- Klik project di panel (10b) langsung buka Projects di project itu. ↩/Esc dari situ balik ke peta; kalo Projects dibuka dari desktop tetap balik ke desktop.
+- Nama `Constellation.exe`, hint `// skills`, mode OS (font mono). Video PV tetap diputer di HP (keputusan pemilik).
+- 10a: `components/ConstellationApp.tsx` + `ConstellationApp.module.css`, SVG viewBox -500..500. Isinya cahaya biru, cincin berlapis, cincin bergerigi luar yang muter pelan (240 detik), garis emas melengkung dari pusat ke node (kayak lengan spiral), node berbingkai emas dobel berisi logo tech satu warna emas. Semua node ukurannya sama (jari-jari 36, kayak potret di referensi); awalnya ukurannya ikut jumlah project, tapi bedanya nanggung dan malah keliatan gak rapi, jadi jumlah project cukup di tooltip + panel 10b. Logo diambil dari Simple Icons (CC0), cuma path 10 logo yang kepake disalin ke `data/techIcons.ts` (gak nambah dependency). C# sama Fiber gak ada di Simple Icons, jadi digambar monogram teks ("C#", "Fi"). Logo sengaja satu warna (bukan warna asli brand) biar peta seragam kayak potret berbingkai emas di referensi. Label node setengah atas ditaruh di atas node biar gak nabrak bintang kecil. Bintang kecil kelap-kelip sambil melayang pelan di lintasan lonjong kecil (~8 unit, 9–15 detik, start + arah beda-beda biar gak serempak; sengaja gak muterin peta biar gak pusing + tetep gampang di-hover). Garis lengan ditebelin (2.5) + tiap garis dikasih 2 checkpoint (manik navy berbingkai emas) di t=0.45 sama 0.75 kurvanya, kayak sambungan di lengan referensi. Di latar ada angka 8 tegak (lemniskat) dari 4 helai pita (ide pemilik, terinspirasi gambar promo yang dikirim pemilik; bentuknya digambar sendiri dari rumus lemniskat Bernoulli, gayanya gak dijiplak): 2 emas + 1 biru periwinkle + 1 pink `#f4a7c8` (permintaan pemilik), ketebalannya berubah (tipis di ujung, tebel deket silangan), tiap helai beda lebar/miring dikit banget, jadi nempel kayak satu ikatan pita yang sesekali saling silang (awalnya bedanya gede, tapi kerasa kejauhan). Medali buku pas di titik silang + cahaya putih-emas di belakangnya. Muter pelan berlawanan arah cincin luar (360 detik), sesekali rebah jadi ∞. Kalo warnanya gak cocok, opsi berikutnya pelangi. (Sebelumnya sempet dicoba rasi jam pasir, tapi bentuk bersudutnya kerasa ganjal di peta yang serba bundar.) Reduced motion: semua animasi mati. Peta selalu ngisi sisa ruang window (lebar + tinggi) dan ngecil sendiri, jadi di layar pendek kayak HP landscape gak perlu di-scroll. Ikon desktop `ConstellationIcon` + grid desktop 4+3 (ditarik dari 10c, soalnya grid 3 kolom bikin ikon jadi 3 baris dan menu harus di-scroll di layar 1920×1080 scaling 150%). Gridnya 8 kolom, tiap ikon makan 2, ikon ke-5 mulai di kolom 2 biar baris bawah ketengah. HP portrait (2 kolom, ikon ke-7 sendirian) + HP landscape (6+1) masih nunggu 10c.
 - Temuan, belum dikerjain: `MusicPlayer.tsx` dari dulu punya 2 warning lint `react-hooks/exhaustive-deps` (effect ganti lagu + effect video). Logika audio sengaja gak disentuh di 9a.
 
 ## Temuan di kode
@@ -134,7 +142,7 @@ Dependency (dicatat 2026-12-08, sengaja belum ditangani atas keputusan pemilik):
 - Install script `sharp` dan `unrs-resolver` belum di-approve npm (`npm install-scripts approve`), tapi build tetap jalan.
 
 Performa (dikerjakan bareng tahap terkait, jangan diselipkan):
-- Video PV total sekitar 83 MB, dan `MusicPlayer.tsx` udah memanggil `load()` sebelum musik diputar. Sebaiknya dimuat waktu play aja.
+- ✅ (dicek 2026-12-09, gak perlu diubah) Video PV total sekitar 83 MB, dan `MusicPlayer.tsx` udah memanggil `load()` sebelum musik diputar. Diukur pakai Chrome headless (hitung byte jaringan lewat CDP): sebelum play cuma ~0,19 MB yang keambil, karena default `preload` video itu `metadata`. Waktu diputar, video di-stream sedikit-sedikit (~3 MB di 6 detik pertama), bukan diunduh utuh. Nambahin `preload="none"` gak ngasih beda, jadi gak dipasang. Yang masih makan kuota: selama musik diputar di HP, video tetap ikut di-stream padahal cuma tampil 15% opacity. Diputusin pemilik: video tetap ada di HP (yang buka cuma yang iseng).
 - ✅ `<img>` → `next/image`: `ProfileApp` (tahap 4), `ExperienceApp` (tahap 5), `ResumeApp` (tahap 6).
 - `app/page.tsx`: texture stardust diambil dari transparenttextures.com (situs eksternal). Sebaiknya di-host sendiri atau dibuat pakai CSS.
 - `next.config.ts`: `allowedDevOrigins` di-hardcode ke IP LAN `192.168.1.42`.

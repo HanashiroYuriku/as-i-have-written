@@ -1,7 +1,7 @@
 'use client';
 
 import { motion, Variants } from 'framer-motion';
-import { ChroniclesIcon, ContactIcon, DisplayIcon, ProfileIcon, ProjectsIcon, ResumeIcon } from './DesktopIcons';
+import { ChroniclesIcon, ConstellationIcon, ContactIcon, DisplayIcon, ProfileIcon, ProjectsIcon, ResumeIcon } from './DesktopIcons';
 
 // satu-satunya sumber nama app: dipake ikon desktop + breadcrumb di MonitorFrame.
 // hint = keterangan fungsi app di bawah nama (biar pengunjung tau Transmission.exe itu kontak, dst)
@@ -9,6 +9,7 @@ export const apps = [
   { id: 'profile', name: 'Dionisius.exe', hint: 'about me', icon: ProfileIcon },
   { id: 'experience', name: 'Chronicles.exe', hint: 'experience', icon: ChroniclesIcon },
   { id: 'projects', name: 'Projects.wav', hint: 'projects', icon: ProjectsIcon },
+  { id: 'constellation', name: 'Constellation.exe', hint: 'skills', icon: ConstellationIcon },
   { id: 'resume', name: 'CV-Resume.exe', hint: 'resume', icon: ResumeIcon },
   { id: 'contact', name: 'Transmission.exe', hint: 'contact', icon: ContactIcon },
   { id: 'wallpaper', name: 'Display.exe', hint: 'wallpaper', icon: DisplayIcon },
@@ -35,15 +36,17 @@ export default function DesktopMenu({ onOpenApp }: DesktopMenuProps) {
       variants={containerVariants}
       initial="hidden"
       animate="show"
-      className="grid grid-cols-2 phone-land:grid-cols-6 phone-land:gap-x-6 md:grid-cols-3 gap-x-10 gap-y-6 md:gap-x-24 md:gap-y-10 md:short:gap-y-5"
+      // layar lebar: 4 ikon di atas + 3 di bawah. gridnya 8 kolom, tiap ikon makan 2 kolom,
+      // ikon ke-5 mulai di kolom 2 biar baris bawah ketengah
+      className="grid grid-cols-2 phone-land:grid-cols-6 phone-land:gap-x-6 md:grid-cols-8 gap-x-10 gap-y-6 md:gap-x-6 lg:gap-x-12 md:gap-y-10 md:short:gap-y-5"
     >
-      {apps.map((app) => (
+      {apps.map((app, i) => (
         <motion.button
           key={app.id}
           variants={itemVariants}
           whileTap={{ scale: 0.95 }}
           onClick={() => onOpenApp(app.id)}
-          className="flex flex-col items-center gap-2 md:gap-3 group focus:outline-none"
+          className={`flex flex-col items-center gap-2 md:gap-3 md:col-span-2 ${i === 4 ? 'md:col-start-2' : ''} group focus:outline-none`}
         >
           {/* kotak ikon: gelap transparan, sedikit lebih terang di atas, tanpa garis tepi */}
           <div className="w-20 h-20 md:w-26 md:h-26 md:short:w-20 md:short:h-20 rounded-lg bg-linear-to-b from-[#3b4072]/80 to-[#20234a]/80 backdrop-blur-sm flex items-center justify-center shadow-[0_6px_18px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.08)] transition-all duration-300 group-hover:from-[#4a5090]/85 group-hover:to-[#2a2e5e]/85 group-hover:shadow-[0_0_22px_rgba(143,166,255,0.5)] group-focus-visible:ring-2 group-focus-visible:ring-[#8fa6ff]">

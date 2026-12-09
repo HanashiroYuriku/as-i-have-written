@@ -18,6 +18,7 @@ import { WallpaperProvider, useWallpaper } from '@/context/WallpaperContext';
 const ProfileApp = dynamic(() => import('@/components/ProfileApp'));
 const ExperienceApp = dynamic(() => import('@/components/ExperienceApp'));
 const ProjectsApp = dynamic(() => import('@/components/ProjectsApp'));
+const ConstellationApp = dynamic(() => import('@/components/ConstellationApp'));
 const ResumeApp = dynamic(() => import('@/components/ResumeApp'));
 const ContactApp = dynamic(() => import('@/components/ContactApp'));
 const WallpaperApp = dynamic(() => import('@/components/WallpaperApp'));
@@ -187,6 +188,7 @@ export default function Home() {
                   {activeApp === 'profile' && <ProfileApp />}
                   {activeApp === 'experience' && <ExperienceApp />}
                   {activeApp === 'projects' && <ProjectsApp />}
+                  {activeApp === 'constellation' && <ConstellationApp />}
                   {activeApp === 'resume' && <ResumeApp />}
                   {activeApp === 'contact' && <ContactApp />}
                   {activeApp === 'wallpaper' && <WallpaperApp />}
