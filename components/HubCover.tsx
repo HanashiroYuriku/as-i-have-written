@@ -261,8 +261,9 @@ function Book3D() {
   );
 }
 
-// background: langit, siluet jauh, lantai air. garis cakrawala di --horizon
-function Backdrop() {
+// background: langit, siluet jauh, lantai air. garis cakrawala di --horizon (dipasang sama yang make).
+// dipake juga di mode buku
+export function Backdrop() {
   return (
     <div className="absolute inset-0 overflow-hidden" aria-hidden>
       {/* langit */}
@@ -349,8 +350,7 @@ interface HubCoverProps {
 }
 
 const ENTRIES: { mode: HubMode; name: string; hint: string; icon: typeof BookOpen; ready: boolean }[] = [
-  // mode buku nyusul di 11b, sementara tampil tapi nonaktif
-  { mode: 'book', name: "As I've Written", hint: '// read it as a book', icon: BookOpen, ready: false },
+  { mode: 'book', name: "As I've Written", hint: '// read it as a book', icon: BookOpen, ready: true },
   { mode: 'os', name: "The Author's Desk", hint: '// explore every file', icon: Orbit, ready: true },
 ];
 
@@ -399,9 +399,15 @@ export default function HubCover({ onSelect, onReward }: HubCoverProps) {
             className="relative flex flex-col items-center"
           >
             {/* glow-nya di wadah luar: filter di elemen 3D-nya sendiri bikin bukunya jadi gepeng */}
-            <div className="drop-shadow-[0_0_34px_rgba(170,190,255,0.5)]">
+            {/* bukunya bisa diklik = buka mode buku (sama kayak entri "As I've Written") */}
+            <button
+              type="button"
+              onClick={() => onSelect('book')}
+              aria-label="Open the book"
+              className="block cursor-pointer rounded drop-shadow-[0_0_34px_rgba(170,190,255,0.5)] transition-[filter] hover:drop-shadow-[0_0_44px_rgba(190,205,255,0.75)] focus-visible:outline-2 focus-visible:outline-offset-8 focus-visible:outline-[#8fa6ff]"
+            >
               <Book3D />
-            </div>
+            </button>
             <div className={`absolute top-full h-[calc(var(--bh)*0.35)] overflow-hidden pointer-events-none ${styles.water}`} aria-hidden>
               <div className={styles.reflection}>
                 <Book3D />

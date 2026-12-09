@@ -14,6 +14,7 @@ import SystemWindow from '@/components/SystemWindow';
 import EpilogueText from '@/components/EpilogueText';
 import MusicPlayer from '@/components/MusicPlayer';
 import HubCover, { type HubMode } from '@/components/HubCover';
+import BookMode, { FIRST_SECTION, type BookSection } from '@/components/BookMode';
 import { WallpaperProvider, useWallpaper } from '@/context/WallpaperContext';
 // cuma tipe, jadi gak ikut nge-bundle ConstellationApp ke halaman utama (app-nya tetep di-load dinamis)
 import type { MapView } from '@/components/ConstellationApp';
@@ -85,6 +86,8 @@ export default function Home() {
   const [isLoading, setIsLoading] = useState(true);
   // layar yang lagi tampil: hub sampul buku (selalu pertama abis loader) atau salah satu mode (ADR 0002)
   const [screen, setScreen] = useState<'hub' | HubMode>('hub');
+  // halaman terakhir yang dibaca di mode buku (+ arah gesernya), disimpen di sini biar keinget pas bolak-balik ke hub
+  const [book, setBook] = useState<{ section: BookSection; dir: 1 | -1 }>({ section: FIRST_SECTION, dir: 1 });
   const [activeApp, setActiveApp] = useState<string | null>(null);
   // panel Colophon dari tombol Author's Reward
   const [isColophonOpen, setIsColophonOpen] = useState(false);
@@ -149,7 +152,9 @@ export default function Home() {
     setScreen('hub');
   }, []);
 
-  // Esc di desktop (gak ada app / Colophon kebuka) = balik ke sampul, sama kayak klik logo kiri atas.
+  const turnPage = useCallback((section: BookSection, dir: 1 | -1) => setBook({ section, dir }), []);
+
+  // Esc di desktop / mode buku (gak ada app / Colophon kebuka) = balik ke sampul, sama kayak klik logo kiri atas.
   // pas ada app kebuka, Esc-nya diurus SystemWindow (effect ini gak kepasang)
   useEffect(() => {
     if (screen === 'hub' || activeApp || isColophonOpen) return;
@@ -176,8 +181,8 @@ export default function Home() {
         </AnimatePresence>
 
         {!isLoading && (
-          // pas hub nutupin layar, monitor di belakangnya di-inert biar gak bisa ke-Tab / kebaca screen reader
-          <div inert={screen === 'hub'}>
+          // pas hub / mode buku nutupin layar, monitor di belakangnya di-inert biar gak bisa ke-Tab / kebaca screen reader
+          <div inert={screen !== 'os'}>
             <MonitorFrame
               title={activeApp ? activeTitle : screenTitle}
               isAppOpen={activeApp !== null}
@@ -256,7 +261,7 @@ export default function Home() {
               </AnimatePresence>
 
               <AnimatePresence>
-                {isColophonOpen && screen !== 'hub' && <ColophonPanel onClose={closeColophon} />}
+                {isColophonOpen && screen === 'os' && <ColophonPanel onClose={closeColophon} />}
               </AnimatePresence>
             </MonitorFrame>
           </div>
@@ -271,6 +276,28 @@ export default function Home() {
               <AnimatePresence>
                 {isColophonOpen && <ColophonPanel onClose={closeColophon} />}
               </AnimatePresence>
+            </motion.div>
+          )}
+        </AnimatePresence>
+
+        {/* mode buku: lapisan layar penuh juga, sama kayak hub (monitor + musik tetep jalan di belakang) */}
+        <AnimatePresence>
+          {!isLoading && screen === 'book' && (
+            <motion.div
+              key="book"
+              className="fixed inset-0 z-40"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.4 }}
+            >
+              <BookMode
+                section={book.section}
+                dir={book.dir}
+                onSectionChange={turnPage}
+                onHome={backToHub}
+                onDesk={() => setScreen('os')}
+              />
             </motion.div>
           )}
         </AnimatePresence>

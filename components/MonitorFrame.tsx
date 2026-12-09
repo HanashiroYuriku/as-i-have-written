@@ -28,6 +28,27 @@ export function RewardButton({ onClick, className = '' }: { onClick: () => void;
   );
 }
 
+// pil "⇄ Open '...'" buat pindah sisi (ref: pil di pinggir kanan desktop + sampul buku). dipake di desktop + mode buku.
+// compact = versi HP yang nongkrong di bar atas. posisi + display diatur dari luar lewat className
+export function ModePill({ label, onClick, title, compact = false, className = '' }: { label: string; onClick: () => void; title?: string; compact?: boolean; className?: string }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      title={title}
+      className={`${className} ${
+        compact
+          ? 'shrink-0 flex items-center gap-1.5 px-3 py-1.5 text-[11px]'
+          : 'items-center gap-2.5 pl-4 pr-5 py-2 text-xs backdrop-blur-sm shadow-[0_0_18px_rgba(0,0,0,0.4)] transition hover:border-white/70 hover:shadow-[0_0_18px_rgba(160,180,255,0.45)]'
+      } rounded-full border border-white/35 bg-[#0b1024]/85 font-mono text-white text-left focus-visible:outline-2 focus-visible:outline-[#8fa6ff]`}
+    >
+      <ArrowRightLeft className={`${compact ? 'w-4 h-4' : 'w-5 h-5'} shrink-0`} strokeWidth={1.6} />
+      {/* satu baris, gak boleh patah (permintaan pemilik) */}
+      <span className="whitespace-nowrap">Open &ldquo;{label}&rdquo;</span>
+    </button>
+  );
+}
+
 interface MonitorFrameProps {
   title: string;          // baris kedua breadcrumb: tagline atau nama app
   isAppOpen: boolean;
@@ -81,16 +102,7 @@ export default function MonitorFrame({ title, isAppOpen, onBack, onReward, onHom
         )}
 
         {/* versi HP dari pil ke sampul buku */}
-        {!isAppOpen && onHome && (
-          <button
-            type="button"
-            onClick={onHome}
-            className="md:hidden shrink-0 flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-white/35 bg-[#0b1024]/85 font-mono text-[11px] text-white whitespace-nowrap"
-          >
-            <ArrowRightLeft className="w-4 h-4" strokeWidth={1.6} />
-            Open &ldquo;As I&apos;ve Written&rdquo;
-          </button>
-        )}
+        {!isAppOpen && onHome && <ModePill compact label="As I've Written" onClick={onHome} className="md:hidden" />}
 
         {isAppOpen && (
           <button
@@ -118,16 +130,7 @@ export default function MonitorFrame({ title, isAppOpen, onBack, onReward, onHom
       {/* --- PIL PINDAH KE SAMPUL BUKU, nempel di pinggir kanan bingkai (ref: "⇄ Buka 'Seperti yang Kutulis'" di desktop).
              lebih keliatan daripada cuma Esc / klik logo. di HP pindah ke bar atas, soalnya bingkainya mepet layar --- */}
       {!isAppOpen && onHome && (
-        <button
-          type="button"
-          onClick={onHome}
-          title="Back to cover (Esc)"
-          className="hidden md:flex absolute z-20 right-2 top-[calc(3.5rem+4%)] items-center gap-2.5 pl-4 pr-5 py-2 rounded-full border border-white/35 bg-[#0b1024]/85 backdrop-blur-sm text-left text-white shadow-[0_0_18px_rgba(0,0,0,0.4)] transition hover:border-white/70 hover:shadow-[0_0_18px_rgba(160,180,255,0.45)] focus-visible:outline-2 focus-visible:outline-[#8fa6ff]"
-        >
-          <ArrowRightLeft className="w-5 h-5 shrink-0" strokeWidth={1.6} />
-          {/* satu baris, gak boleh patah (permintaan pemilik) */}
-          <span className="font-mono text-xs whitespace-nowrap">Open &ldquo;As I&apos;ve Written&rdquo;</span>
-        </button>
+        <ModePill label="As I've Written" title="Back to cover (Esc)" onClick={onHome} className="hidden md:flex absolute z-20 right-2 top-[calc(3.5rem+4%)]" />
       )}
 
       <p className="hidden md:block absolute z-20 left-4 bottom-1 font-mono text-[10px] tracking-wide text-slate-400">
