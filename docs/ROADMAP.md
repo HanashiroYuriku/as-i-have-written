@@ -2,7 +2,7 @@
 
 Tujuan: tampilan yang **udah ada** (desktop + 6 app + loader) di-enhance supaya semirip mungkin dengan UI "As I've Written" di Honkai: Star Rail. Acuan visualnya ada di [design/hsr-reference.md](design/hsr-reference.md).
 
-Versi: web asli = tag `v1.0.0` / branch `v1` (dikunci). Hasil enhancement ini masuk ke `master` dan dirilis sebagai **`v2.0.0`** (udah dirilis: tag `v2.0.0`, tahap 0–9 selesai). Patch keamanan `next`/`sharp` dikerjain pemilik sendiri setelah rilis.
+Versi: web asli = tag `v1.0.0` / branch `v1` (dikunci). Hasil enhancement ini masuk ke `master` dan dirilis sebagai **`v2.0.0`** (udah dirilis: tag `v2.0.0`, tahap 0–9 selesai). Patch keamanan `next`/`sharp` udah dikerjain setelah rilis (2026-12-09, lihat bagian "Dependency").
 
 ## Status tahap
 
@@ -142,12 +142,14 @@ Konten:
 Lint: kondisi awal v1 ada 13 error dan 8 warning, tapi `next build` tetap lolos. Dirapikan waktu tahap yang menyentuh file-nya, jangan sekaligus:
 - `react/no-unescaped-entities` (`'` dan `"` di teks JSX): ✅ ProfileApp beres di tahap 4, ✅ ResumeApp di tahap 6. Sisa: app lain yang belum disentuh.
 - `react-hooks/set-state-in-effect`: ✅ ProjectsApp beres di tahap 3 (reset index gambar sekarang terjadi di `goTo`, bukan di effect). Yang di MusicPlayer (portal node) ✅ udah beres di tahap 2: wadah video sekarang dikirim dari page lewat callback ref.
+- `react-hooks/set-state-in-effect` di `app/page.tsx` (`setIsLoading(false)` pas `hasSeenIntro` dibaca dari `sessionStorage` di effect): baru ketahuan setelah `eslint-plugin-react-hooks` naik 7.0.1 → 7.1.1 (ikut `eslint-config-next` 16.5.1, 2026-12-09). Kodenya gak berubah, cuma rule-nya makin teliti. `next build` gak jalanin lint, jadi gak ngeblok deploy. Belum dikerjain, nunggu arahan pemilik.
 - `react-hooks/exhaustive-deps` di MusicPlayer: sengaja dibiarkan. Kalau `isPlaying` dimasukkan ke deps, audio bakal di-load ulang tiap play/pause. Perbaikan yang bener butuh refactor alur audio, jadi dikerjakan terpisah kalau pemilik minta.
 - `@next/next/no-img-element`: lihat bagian Performa.
 
-Dependency (dicatat 2026-12-08, sengaja belum ditangani atas keputusan pemilik): `npm audit` melaporkan 20 vulnerability.
+Dependency (dicatat 2026-12-08): `npm audit` melaporkan 20 vulnerability.
 - 18 cuma ada di tooling dev/build (ESLint, Babel, PostCSS, browserslist, cross-spawn, dll.). Nggak ikut ke situs produksi, risikonya rendah.
-- `next` (critical, kebanyakan DoS di Server Components) dan `sharp` (high, libvips) **ikut jalan di produksi** lewat image optimizer. Situsnya full static, jadi paparannya kecil, tapi **jangan ditunda lama**. Usulan: naik patch `next` 16.x sebagai tugas kecil tersendiri setelah tahap 1. **Update: dikerjakan sendiri oleh pemilik di laptopnya**, agent nggak perlu menyentuh ini.
+- `next` (critical, kebanyakan DoS di Server Components) dan `sharp` (high, libvips) **ikut jalan di produksi** lewat image optimizer. Situsnya full static, jadi paparannya kecil, tapi **jangan ditunda lama**.
+- ✅ (2026-12-09, atas permintaan pemilik) `next` + `eslint-config-next` 16.2.1 → 16.5.1, `react` + `react-dom` 19.2.4 → 19.2.9 (patch, biar sejalan), `sharp` ikut naik ke 0.35.x lewat `next`, sisanya `npm audit fix` (tanpa `--force`). Hasil: `npm audit` 0 vulnerability. `next build` lolos (semua route tetep static), `npm run dev` (webpack) jalan, `/`, `/og`, `/icon.svg` 200. Efek samping: `next dev` 16.5 sekarang nulis ulang blok bertanda di `AGENTS.md` tiap start (`agentRules` + `experimental.agentUpgrade`), jadi perubahan `AGENTS.md`-nya ikut di-commit.
 - Install script `sharp` dan `unrs-resolver` belum di-approve npm (`npm install-scripts approve`), tapi build tetap jalan.
 
 Performa (dikerjakan bareng tahap terkait, jangan diselipkan):
