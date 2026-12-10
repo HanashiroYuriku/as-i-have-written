@@ -79,7 +79,7 @@ export default function DedicationApp() {
               initial={{ opacity: 0, scale: 0.94 }}
               animate={{ opacity: 1, scale: 1 }}
               transition={{ duration: 0.7, delay: 0.15, ease: [0.22, 1, 0.36, 1] }}
-              className="relative aspect-square w-[min(74vw,20rem)] md:w-auto md:h-[80%] md:max-h-120"
+              className="@container relative aspect-square w-[min(74vw,20rem)] md:w-auto md:h-[80%] md:max-h-120"
             >
               {/* dua orang ngangkat tangan ke medali dari bawah kiri-kanan (HP: halamannya sempit, diumpetin) */}
               <ReachingFigure className="hidden md:block absolute -left-[30%] -bottom-[16%] h-[66%] text-[#8b6b4a]/22" />
@@ -88,10 +88,11 @@ export default function DedicationApp() {
               <DedicationMedal />
               <BookCloud className="absolute left-1/2 top-[30%] -translate-x-1/2 w-1/2 text-[#8b6b4a]/8 pointer-events-none" />
 
-              <div className="absolute inset-[22%] flex flex-col items-center justify-center text-center">
-                <p className="font-serif text-[9px] sm:text-[11px] md:text-xs uppercase tracking-[0.3em] text-[#8b6b4a] text-balance">{dedication.lead}</p>
-                <span className="my-2 md:my-3 h-px w-10 md:w-14 bg-[#b5583a]/70" aria-hidden />
-                <p className="font-(family-name:--font-cormorant) italic font-semibold leading-snug text-lg sm:text-xl md:text-2xl lg:text-[1.9rem] text-[#3d2e25] text-balance">
+              {/* ukuran teks pake cqw (lebar medali), jadi kalo medalinya mengecil di layar pendek, teksnya ikut ngecil & gak tumpah ke cincin */}
+              <div className="absolute inset-x-[24%] inset-y-[25%] flex flex-col items-center justify-center text-center">
+                <p className="font-serif text-[clamp(8px,2.9cqw,0.75rem)] uppercase tracking-[0.3em] text-[#8b6b4a] text-balance">{dedication.lead}</p>
+                <span className="my-[3cqw] h-px w-[12cqw] bg-[#b5583a]/70" aria-hidden />
+                <p className="font-(family-name:--font-cormorant) italic font-semibold leading-snug text-[clamp(1rem,7.2cqw,1.9rem)] text-[#3d2e25] text-balance">
                   {dedication.line}
                 </p>
               </div>

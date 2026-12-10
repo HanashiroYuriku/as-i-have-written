@@ -3,6 +3,10 @@
 /* varian "short:" buat layar pendek (mis. laptop dengan scaling 150%), biar desktop muat tanpa scroll */
 @custom-variant short (@media (max-height: 720px));
 
+/* "compact:" = tinggi nanggung (721–860px, mis. laptop 1920x1080 scaling 125% + toolbar browser).
+   belom kena "short" tapi isi halaman buku yang padat udah mepet, jadi dirapetin dikit */
+@custom-variant compact (@media (max-height: 860px));
+
 /* "md:" = layout desktop. selain lebar >= 768px, tingginya juga harus >= 480px,
    jadi HP yang dimiringin (lebar ~850, tinggi ~390) tetep dapet layout HP yang satu kolom + bisa di-scroll */
 @custom-variant md (@media (width >= 48rem) and (height >= 30rem));

@@ -50,8 +50,9 @@ export default function ProfileApp() {
             initial={{ opacity: 0, x: -20 }}
             animate={{ opacity: 1, x: 0 }}
             transition={{ duration: 0.6, delay: 0.2 }}
-            className="relative h-full flex flex-col justify-center px-6 py-8 md:px-12 md:py-10 md:short:py-6 text-[#4a3b32]"
+            className="relative h-full flex flex-col justify-center-safe px-6 py-8 md:px-12 md:py-10 md:compact:py-6 md:overflow-y-auto [scrollbar-width:thin] text-[#4a3b32]"
           >
+            {/* justify-center-safe + overflow-y-auto: kalo isinya tetep gamuat, jadi bisa discroll, bukan kepotong atas-bawah */}
             {/* awan samar di pojok halaman + pilar berapi kepotong di tepi kiri + orang berlutut di bawahnya
                 (ditaruh di belakang teks, cukup pudar biar gak ganggu baca; HP diumpetin) */}
             <BookCloud className="absolute top-4 right-6 w-28 md:w-40 text-[#8b6b4a]/10 pointer-events-none" />
@@ -60,15 +61,15 @@ export default function ProfileApp() {
 
             {/* font serif + gaya "Hi, I'm" ikut versi v1 atas permintaan pemilik */}
             <p className="text-lg md:text-xl font-serif text-[#8b6b4a] mb-2 tracking-widest uppercase">Hi, I&apos;m</p>
-            <h1 className="text-3xl md:text-5xl md:short:text-4xl font-bold font-serif leading-tight text-[#3d2e25]">
+            <h1 className="text-3xl md:text-5xl md:compact:text-4xl font-bold font-serif leading-tight text-[#3d2e25]">
               Dionisius Geovanni<br />Caesario
             </h1>
-            <div className="mt-3 mb-6 md:short:mb-4 flex items-center gap-2" aria-hidden>
+            <div className="mt-3 mb-6 md:compact:mb-4 flex items-center gap-2" aria-hidden>
               <span className="h-0.5 w-16 bg-[#b5583a]" />
               <span className="text-[#b5583a] text-xs">✦</span>
             </div>
 
-            <p className="text-sm md:text-base leading-relaxed mb-8 md:short:mb-5 text-[#5c4b3f] font-medium">
+            <p className="text-sm md:text-base leading-relaxed mb-8 md:compact:mb-5 text-[#5c4b3f] font-medium">
               I am an Informatics graduate from Universitas Atma Jaya Yogyakarta.
               With a strong focus on backend development, I&apos;ve worked with technologies like
               Golang, PowerBI, and Next.js. I enjoy learning new things
