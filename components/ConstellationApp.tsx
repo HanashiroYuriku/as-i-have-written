@@ -377,7 +377,9 @@ export default function ConstellationApp({ initialTech = null, initialView = nul
     // di HP portrait jadi atas-bawah: panel di bawah peta (bukan numpuk), petanya ngecil sendiri jadi tetep keliatan utuh
     <div className="relative h-full flex flex-col phone-land:flex-row md:flex-row overflow-hidden font-mono text-white bg-[radial-gradient(ellipse_at_center,#1d2a6b_0%,#0d1336_62%,#080b22_100%)]">
       <div className="flex-1 min-w-0 min-h-0 flex flex-col">
-        <header className="relative z-1 px-4 pt-4 md:px-6 md:pt-5">
+        {/* HP miring + belum ada yang dipilih: judul ngambang di kiri atas, jadi petanya dapet tinggi penuh
+            (kiri-kanan peta emang kosong). pas panel kebuka kolom petanya nyempit, judul balik ke atas biar gak nimpa peta (12e) */}
+        <header className={`relative z-1 px-4 pt-4 md:px-6 md:pt-5 ${selected ? '' : 'phone-land:absolute phone-land:top-0 phone-land:left-0 phone-land:max-w-[30%] phone-land:pointer-events-none'}`}>
           <p className="text-xs md:text-sm tracking-[0.3em] uppercase text-white/90">Skill Constellation</p>
           <p className="mt-1 text-[10px] md:text-xs text-[#8fa6ff]/80">
             {`// ${mainStars.length} stars from ${projects.length} projects · tech used in 2+ projects`}
@@ -388,7 +390,8 @@ export default function ConstellationApp({ initialTech = null, initialView = nul
 
         {/* tanpa padding: svg-nya mepet container, jadi pas di-zoom gambar kepotong di pinggir area peta, bukan di garis padding.
             jarak napas di 1x udah ada dari viewBox (cincin terluar r=470 dari 500) */}
-        <div className="relative flex-1 min-h-0 flex items-center justify-center">
+        {/* HP: bawahnya disisain setinggi kontrol zoom, soalnya di layar sempit slider-nya numpuk sama label node bawah (React) (12e) */}
+        <div className="relative flex-1 min-h-0 flex items-center justify-center mobile:pb-11">
           <motion.svg
             ref={svgRef}
             // viewBox ngikut zoom + geseran (lihat moveTo). awalnya -500..500 = seluruh peta
@@ -615,13 +618,14 @@ export default function ConstellationApp({ initialTech = null, initialView = nul
 
           {/* kontrol zoom di bawah tengah peta (ref: slider - o + di Flame-Chaser) */}
           {/* tanpa kapsul/bingkai (permintaan pemilik): cuma - slider + yang ngambang di atas peta, dikasih bayangan tipis biar tetep kebaca */}
-          <div className="absolute bottom-3 left-1/2 -translate-x-1/2 z-1 flex items-center gap-1.5 md:gap-2 drop-shadow-[0_1px_3px_rgba(0,0,0,0.9)]">
+          {/* HP: tombol - / + area tap-nya 44px (ikonnya tetep kecil), jaraknya dirapetin biar lebarnya gak nambah (12e) */}
+          <div className="absolute bottom-3 mobile:bottom-0 left-1/2 -translate-x-1/2 z-1 flex items-center gap-1.5 mobile:gap-0 md:gap-2 drop-shadow-[0_1px_3px_rgba(0,0,0,0.9)]">
             <button
               type="button"
               onClick={() => zoomBy(-ZOOM_STEP)}
               disabled={!isZoomed}
               aria-label="Zoom out"
-              className="p-1 rounded-full text-white/80 hover:text-white hover:bg-white/10 disabled:opacity-35 disabled:hover:bg-transparent focus-visible:outline-2 focus-visible:outline-[#8fa6ff]"
+              className="p-1 mobile:p-3.5 rounded-full text-white/80 hover:text-white hover:bg-white/10 disabled:opacity-35 disabled:hover:bg-transparent focus-visible:outline-2 focus-visible:outline-[#8fa6ff]"
             >
               <Minus className="w-4 h-4" />
             </button>
@@ -641,7 +645,7 @@ export default function ConstellationApp({ initialTech = null, initialView = nul
               onClick={() => zoomBy(ZOOM_STEP)}
               disabled={zoom >= ZOOM_MAX - 0.001}
               aria-label="Zoom in"
-              className="p-1 rounded-full text-white/80 hover:text-white hover:bg-white/10 disabled:opacity-35 disabled:hover:bg-transparent focus-visible:outline-2 focus-visible:outline-[#8fa6ff]"
+              className="p-1 mobile:p-3.5 rounded-full text-white/80 hover:text-white hover:bg-white/10 disabled:opacity-35 disabled:hover:bg-transparent focus-visible:outline-2 focus-visible:outline-[#8fa6ff]"
             >
               <Plus className="w-4 h-4" />
             </button>
@@ -651,7 +655,7 @@ export default function ConstellationApp({ initialTech = null, initialView = nul
                 type="button"
                 onClick={() => moveTo(HOME, true)}
                 aria-label="Reset zoom"
-                className="ml-0.5 px-2 py-0.5 rounded-full border border-[#e4c58d]/50 text-[11px] text-[#e4c58d] hover:bg-[#e4c58d]/10 focus-visible:outline-2 focus-visible:outline-[#8fa6ff]"
+                className="ml-0.5 px-2 py-0.5 mobile:min-h-11 mobile:min-w-11 rounded-full border border-[#e4c58d]/50 text-[11px] text-[#e4c58d] hover:bg-[#e4c58d]/10 focus-visible:outline-2 focus-visible:outline-[#8fa6ff]"
               >
                 1×
               </button>
