@@ -140,7 +140,8 @@ export default function MusicPlayer({ videoContainer }: { videoContainer: HTMLEl
 
         <button
           onClick={togglePlay}
-          className="shrink-0 w-8 h-8 rounded-full border border-white/35 flex items-center justify-center text-white transition-colors hover:border-white hover:bg-white/10 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#8fa6ff]"
+          // HP: area tap diperluas lewat before (32 -> 44px), tampilannya tetep
+          className="relative mobile:before:absolute mobile:before:-inset-1.5 mobile:before:rounded-full shrink-0 w-8 h-8 rounded-full border border-white/35 flex items-center justify-center text-white transition-colors hover:border-white hover:bg-white/10 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#8fa6ff]"
           aria-label={isPlaying ? 'Pause' : 'Play'}
           title={isPlaying ? 'Pause' : 'Play'}
         >
@@ -148,7 +149,8 @@ export default function MusicPlayer({ videoContainer }: { videoContainer: HTMLEl
         </button>
         <button
           onClick={nextSong}
-          className="shrink-0 p-1 text-white/55 transition-colors hover:text-white focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#8fa6ff] rounded-sm"
+          // HP: padding gede + margin minus = kotak tap 44px tanpa geser layout; margin kiri cuma -4px biar gak tabrakan sama area tap Play
+          className="shrink-0 p-1 mobile:p-3.5 mobile:-m-2.5 mobile:ml-[-4px] text-white/55 transition-colors hover:text-white focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#8fa6ff] rounded-sm"
           aria-label="Next track"
           title="Next track"
         >

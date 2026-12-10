@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Cormorant_Garamond, Great_Vibes, JetBrains_Mono, Noto_Sans, Space_Grotesk } from "next/font/google";
 import "./globals.css";
 
@@ -33,6 +33,15 @@ export const metadata: Metadata = {
   },
   // biar di X/Twitter gambarnya tampil gede
   twitter: { card: 'summary_large_image', images: ['/og'] },
+};
+
+// viewportFit cover: halaman boleh ngisi sampe ke balik poni / home bar HP,
+// jarak amannya diatur sendiri pake env(safe-area-inset-*) di bar atas/bawah (11c-2)
+export const viewport: Viewport = {
+  width: 'device-width',
+  initialScale: 1,
+  viewportFit: 'cover',
+  themeColor: '#050816',
 };
 
 export default function RootLayout({

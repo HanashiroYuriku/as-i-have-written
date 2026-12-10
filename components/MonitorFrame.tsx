@@ -67,13 +67,13 @@ export function ModePill({ label, onClick, title, compact = false, className = '
       title={title}
       className={`${className} ${
         compact
-          ? 'shrink-0 flex items-center gap-1.5 px-3 py-1.5 text-[11px]'
+          ? 'shrink-0 flex items-center justify-center gap-1.5 px-3 py-1.5 min-h-11 text-[11px] phone-land:w-11 phone-land:px-0'
           : 'items-center gap-2.5 pl-4 pr-5 py-2 text-xs backdrop-blur-sm shadow-[0_0_18px_rgba(0,0,0,0.4)] transition hover:border-white/70 hover:shadow-[0_0_18px_rgba(160,180,255,0.45)]'
       } rounded-full border border-white/35 bg-[#0b1024]/85 font-mono text-white text-left focus-visible:outline-2 focus-visible:outline-[#8fa6ff]`}
     >
       <ArrowRightLeft className={`${compact ? 'w-4 h-4' : 'w-5 h-5'} shrink-0`} strokeWidth={1.6} />
-      {/* satu baris, gak boleh patah (permintaan pemilik) */}
-      <span className="whitespace-nowrap">Open &ldquo;{label}&rdquo;</span>
+      {/* satu baris, gak boleh patah (permintaan pemilik). HP miring: tinggal ikon ⇄, tulisannya cuma buat screen reader */}
+      <span className={`whitespace-nowrap ${compact ? 'phone-land:sr-only' : ''}`}>Open &ldquo;{label}&rdquo;</span>
     </button>
   );
 }
@@ -118,7 +118,8 @@ export default function MonitorFrame({ title, isAppOpen, onBack, onReward, onHom
       </div>
 
       {/* --- BAR ATAS: breadcrumb + tombol kembali --- */}
-      <header className="absolute top-0 inset-x-0 z-30 h-14 px-4 md:px-8 flex items-center justify-between">
+      {/* jarak aman poni + pinggir HP miring sama kayak mode buku; HP miring bar-nya dirampingin (11c-2) */}
+      <header className="absolute top-0 inset-x-0 z-30 h-[calc(3.5rem+env(safe-area-inset-top))] phone-land:h-[calc(2.75rem+env(safe-area-inset-top))] pt-[env(safe-area-inset-top)] pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] md:px-8 flex items-center justify-between">
         {/* logo = halaman utama: diklik balik ke sampul buku (gantinya tombol ✕ di referensi, permintaan pemilik) */}
         {onHome ? (
           <button
@@ -126,7 +127,7 @@ export default function MonitorFrame({ title, isAppOpen, onBack, onReward, onHom
             onClick={onHome}
             aria-label={`Back to cover. Current: ${title}`}
             title="Back to cover (Esc)"
-            className="group flex items-center gap-3 min-w-0 text-left rounded focus-visible:outline-2 focus-visible:outline-[#8fa6ff]"
+            className="group flex items-center gap-3 min-w-0 min-h-11 text-left rounded focus-visible:outline-2 focus-visible:outline-[#8fa6ff]"
           >
             {crumb}
           </button>
@@ -150,7 +151,7 @@ export default function MonitorFrame({ title, isAppOpen, onBack, onReward, onHom
       </header>
 
       {/* --- BINGKAI MONITOR: garis luar + garis dalam --- */}
-      <div className="absolute z-10 top-14 bottom-3 inset-x-3 md:inset-x-[6%] md:bottom-[5%] border border-white/60 p-1 md:p-1.5 bg-white/8 shadow-[0_0_40px_rgba(129,140,248,0.25)]">
+      <div className="absolute z-10 top-[calc(3.5rem+env(safe-area-inset-top))] phone-land:top-[calc(2.75rem+env(safe-area-inset-top))] bottom-[calc(0.75rem+env(safe-area-inset-bottom))] left-[max(0.75rem,env(safe-area-inset-left))] right-[max(0.75rem,env(safe-area-inset-right))] md:inset-x-[6%] md:bottom-[5%] border border-white/60 p-1 md:p-1.5 bg-white/8 shadow-[0_0_40px_rgba(129,140,248,0.25)]">
         {/* siku tebel di dua sudut berlawanan (ref: garis bingkai yang lebih tebel di kanan atas + kiri bawah) */}
         <span className="hidden md:block absolute -top-1 -right-1 w-20 h-14 border-t-[3px] border-r-[3px] border-white/85 pointer-events-none" aria-hidden />
         <span className="hidden md:block absolute -bottom-1 -left-1 w-20 h-14 border-b-[3px] border-l-[3px] border-white/85 pointer-events-none" aria-hidden />

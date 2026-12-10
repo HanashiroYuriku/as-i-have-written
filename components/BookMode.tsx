@@ -192,13 +192,14 @@ export default function BookMode({ section, onSectionChange, dir, onHome, onDesk
       <div className="absolute inset-0 bg-[#050816]/60" aria-hidden />
 
       {/* --- BAR ATAS: logo + posisi baca. diklik / Esc = balik ke sampul --- */}
-      <header className="absolute top-0 inset-x-0 z-30 h-14 px-4 md:px-8 flex items-center justify-between gap-3">
+      {/* HP: jarak aman poni (atas) + pinggir pas dimiringin. HP miring: bar-nya dirampingin biar halaman dapet tempat (11c-2) */}
+      <header className="absolute top-0 inset-x-0 z-30 h-[calc(3.5rem+env(safe-area-inset-top))] phone-land:h-[calc(2.75rem+env(safe-area-inset-top))] pt-[env(safe-area-inset-top)] pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] md:px-8 flex items-center justify-between gap-3">
         <button
           type="button"
           onClick={onHome}
           aria-label={`Back to cover. Current: ${current.label}`}
           title="Back to cover (Esc)"
-          className="group flex items-center gap-3 min-w-0 text-left rounded focus-visible:outline-2 focus-visible:outline-[#8fa6ff]"
+          className="group flex items-center gap-3 min-w-0 min-h-11 text-left rounded focus-visible:outline-2 focus-visible:outline-[#8fa6ff]"
         >
           <CrumbContent title={current.mark ? `${current.mark}. ${current.label}` : current.label} />
         </button>
@@ -217,7 +218,8 @@ export default function BookMode({ section, onSectionChange, dir, onHome, onDesk
         transition={reduceMotion ? { duration: 0.2 } : { duration: 0.55, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
         // perspective cuma dipasang selama masih muter, kalo udah diem transform-nya 'none' biar teks gak buram
         transformTemplate={({ rotateY }, generated) => (parseFloat(String(rotateY ?? 0)) ? `perspective(1600px) ${generated}` : generated)}
-        className="absolute z-10 top-14 bottom-14 inset-x-2 md:inset-x-[6%] md:bottom-[calc(5%+2.5rem)]"
+        // HP miring: bar bawah ilang (halaman turun sampe bawah), kiri-kanan disisain buat tab panah
+        className="absolute z-10 top-[calc(3.5rem+env(safe-area-inset-top))] bottom-[calc(3.5rem+env(safe-area-inset-bottom))] inset-x-2 md:inset-x-[6%] md:bottom-[calc(5%+2.5rem)] phone-land:top-[calc(2.75rem+env(safe-area-inset-top))] phone-land:bottom-[calc(0.5rem+env(safe-area-inset-bottom))] phone-land:inset-x-[calc(3.5rem+max(env(safe-area-inset-left),env(safe-area-inset-right)))]"
       >
         {/* pena bulu di belakang pinggir kanan buku: separuhnya ketutup halaman, sisanya nyembul ke kanan (layar lebar aja) */}
         <Quill className="hidden md:block absolute -right-18 -top-6 h-[82%] w-auto rotate-[8deg] pointer-events-none drop-shadow-[0_0_14px_rgba(246,169,207,0.45)]" />
@@ -282,19 +284,29 @@ export default function BookMode({ section, onSectionChange, dir, onHome, onDesk
         {next && (
           <PageTab dir="next" label={`Next: ${next.label}`} onClick={() => goTo(index + 1)} className="hidden md:flex absolute z-20 right-0 translate-x-1/2 bottom-2 h-12 w-32" />
         )}
+
+        {/* HP miring: tab panah berdiri di kiri-kanan halaman (bar bawah diilangin biar halaman lebih tinggi) */}
+        {prev && (
+          <PageTab dir="prev" label={`Previous: ${prev.label}`} onClick={() => goTo(index - 1)} className="hidden phone-land:flex absolute z-20 right-full mr-1.5 top-1/2 -translate-y-1/2 h-16 w-11" />
+        )}
+        {next && (
+          <PageTab dir="next" label={`Next: ${next.label}`} onClick={() => goTo(index + 1)} className="hidden phone-land:flex absolute z-20 left-full ml-1.5 top-1/2 -translate-y-1/2 h-16 w-11" />
+        )}
       </motion.div>
 
       {/* --- BAR BAWAH: titik posisi (+ tab panah di HP) --- */}
       <nav
         aria-label="Pages"
-        className="absolute z-20 bottom-0 inset-x-2 h-14 md:inset-x-[6%] md:h-auto md:bottom-[5%] flex items-center justify-between gap-3"
+        // HP: tinggi bar + jarak aman home bar. HP miring: diumpetin, gantinya tab panah di samping halaman
+        className="absolute z-20 bottom-0 inset-x-2 h-[calc(3.5rem+env(safe-area-inset-bottom))] pb-[env(safe-area-inset-bottom)] md:inset-x-[6%] md:h-auto md:bottom-[5%] phone-land:hidden flex items-center justify-between gap-1 md:gap-3"
       >
         <div className="flex-1 min-w-0">
-          {prev && <PageTab dir="prev" label={`Previous: ${prev.label}`} onClick={() => goTo(index - 1)} className="flex md:hidden h-9 w-16" />}
+          {prev && <PageTab dir="prev" label={`Previous: ${prev.label}`} onClick={() => goTo(index - 1)} className="flex md:hidden h-11 w-14" />}
         </div>
 
-        {/* titik posisi. di HP sekaligus jadi daftar isinya (tab kanan cuma muncul di layar lebar) */}
-        <div className="flex items-center gap-1">
+        {/* titik posisi. di HP sekaligus jadi daftar isinya (tab kanan cuma muncul di layar lebar).
+            di HP titiknya tetep kecil, tapi area tapnya 44×44 biar gampang dipencet jari */}
+        <div className="flex items-center gap-1 mobile:gap-0">
           {SECTIONS.map((s, i) => (
             <button
               key={s.id}
@@ -302,7 +314,7 @@ export default function BookMode({ section, onSectionChange, dir, onHome, onDesk
               onClick={() => goTo(i)}
               aria-label={s.label}
               aria-current={i === index ? 'page' : undefined}
-              className="p-1.5 rounded-full focus-visible:outline-2 focus-visible:outline-[#8fa6ff]"
+              className="p-1.5 mobile:p-0 mobile:size-11 flex items-center justify-center rounded-full focus-visible:outline-2 focus-visible:outline-[#8fa6ff]"
             >
               <span
                 className={`block rounded-full transition-all ${
@@ -314,7 +326,7 @@ export default function BookMode({ section, onSectionChange, dir, onHome, onDesk
         </div>
 
         <div className="flex-1 min-w-0 flex justify-end">
-          {next && <PageTab dir="next" label={`Next: ${next.label}`} onClick={() => goTo(index + 1)} className="flex md:hidden h-9 w-16" />}
+          {next && <PageTab dir="next" label={`Next: ${next.label}`} onClick={() => goTo(index + 1)} className="flex md:hidden h-11 w-14" />}
         </div>
       </nav>
     </div>

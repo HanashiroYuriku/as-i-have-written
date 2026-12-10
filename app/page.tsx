@@ -253,7 +253,8 @@ export default function Home() {
                   <button
                     type="button"
                     onClick={() => setIsColophonOpen(true)}
-                    className="md:hidden shrink-0 p-1.5 rounded-full border border-[#7aa2ff]/70 text-white"
+                    // before = area tap tak keliatan, 30px -> 44px tanpa ngubah tampilan (11c-2)
+                    className="md:hidden relative shrink-0 p-1.5 rounded-full border border-[#7aa2ff]/70 text-white before:absolute before:-inset-[7px] before:rounded-full"
                     aria-label="Author's Reward"
                   >
                     <Gift className="w-4 h-4" strokeWidth={1.5} />

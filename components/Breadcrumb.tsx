@@ -35,12 +35,13 @@ interface CrumbProps {
 export function CrumbContent({ title, wrap = false }: CrumbProps) {
   return (
     <>
-      <AuthorEmblem className="w-8 h-8 md:w-9 md:h-9 shrink-0 text-[#e4c58d] drop-shadow-[0_0_6px_rgba(228,197,141,0.45)] transition group-hover:drop-shadow-[0_0_10px_rgba(228,197,141,0.9)]" />
+      <AuthorEmblem className="w-8 h-8 md:w-9 md:h-9 phone-land:w-7 phone-land:h-7 shrink-0 text-[#e4c58d] drop-shadow-[0_0_6px_rgba(228,197,141,0.45)] transition group-hover:drop-shadow-[0_0_10px_rgba(228,197,141,0.9)]" />
       {title === undefined ? (
         <span className="font-mono text-sm md:text-lg font-medium text-white">As I&apos;ve Written</span>
       ) : (
         <span className="block leading-tight min-w-0">
-          <span className="block font-mono text-[11px] md:text-[13px] tracking-wide text-[#e4c58d]">As I&apos;ve Written</span>
+          {/* HP miring: bar atasnya dirampingin, jadi baris kecil ini diumpetin, cukup judulnya (11c-2) */}
+          <span className="block phone-land:hidden font-mono text-[11px] md:text-[13px] tracking-wide text-[#e4c58d]">As I&apos;ve Written</span>
           <span className={`block font-mono text-[13px] sm:text-sm md:text-lg font-medium text-white ${wrap ? 'text-balance md:truncate' : 'truncate'}`}>
             {title}
           </span>
