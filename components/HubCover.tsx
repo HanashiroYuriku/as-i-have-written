@@ -415,7 +415,8 @@ export default function HubCover({ onSelect, onReward }: HubCoverProps) {
       <ScreenParticles />
 
       {/* --- KIRI ATAS: logo (di hub cuma nama buku, kayak referensi) --- */}
-      <header className={`absolute top-0 inset-x-0 z-20 h-14 px-4 md:px-8 flex items-center gap-3 ${fadeAside}`}>
+      {/* jarak aman poni + HP miring bar-nya dirampingin, samain sama mode buku + meja (12f) */}
+      <header className={`absolute top-0 inset-x-0 z-20 h-[calc(3.5rem+env(safe-area-inset-top))] phone-land:h-[calc(2.75rem+env(safe-area-inset-top))] pt-[env(safe-area-inset-top)] pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] md:px-8 flex items-center gap-3 ${fadeAside}`}>
         <CrumbContent />
       </header>
 
@@ -472,7 +473,7 @@ export default function HubCover({ onSelect, onReward }: HubCoverProps) {
               type="button"
               onClick={() => ready && go(mode)}
               disabled={!ready}
-              className="group flex items-center gap-3 text-left focus-visible:outline-none disabled:cursor-default"
+              className="group flex items-center gap-3 min-h-11 text-left focus-visible:outline-none disabled:cursor-default"
             >
               <span
                 className={`shrink-0 w-10 h-10 md:w-11 md:h-11 rounded-full border-2 flex items-center justify-center bg-[#141a4a]/80 transition-shadow group-focus-visible:ring-2 group-focus-visible:ring-[#8fa6ff] ${
@@ -520,8 +521,9 @@ export default function HubCover({ onSelect, onReward }: HubCoverProps) {
       {/* --- KIRI BAWAH: Author's Reward + UID, sama kayak di monitor --- */}
       {/* di HP dikecilin biar gak nabrak status */}
       <div className={fadeAside}>
-        <RewardButton onClick={onReward} className="flex absolute z-20 left-4 bottom-6 scale-75 origin-bottom-left md:scale-100 md:left-8 md:bottom-8" />
-        <p className="absolute z-20 left-4 bottom-1 font-mono text-[10px] tracking-wide text-slate-400">UID: HanashiroYuriku</p>
+        {/* jarak aman home bar + pinggir HP miring (12f) */}
+        <RewardButton onClick={onReward} className="flex absolute z-20 left-[max(1rem,env(safe-area-inset-left))] bottom-[calc(1.5rem+env(safe-area-inset-bottom))] scale-75 origin-bottom-left md:scale-100 md:left-8 md:bottom-8" />
+        <p className="absolute z-20 left-[max(1rem,env(safe-area-inset-left))] bottom-[calc(0.25rem+env(safe-area-inset-bottom))] font-mono text-[10px] tracking-wide text-slate-400">UID: HanashiroYuriku</p>
       </div>
     </div>
   );
