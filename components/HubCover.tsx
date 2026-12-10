@@ -1,6 +1,6 @@
 'use client';
 
-import { useRef, type PointerEvent as ReactPointerEvent } from 'react';
+import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
 import { BookOpen, Orbit, PenLine } from 'lucide-react';
 import { CrumbContent } from './Breadcrumb';
@@ -244,18 +244,22 @@ function CoverArt() {
 }
 
 // buku 3D: kotak 6 muka (depan = SVG sampul, sisanya div), miringnya diatur CSS + posisi kursor.
-// dipake dua kali: buku asli + pantulan di air
-function Book3D() {
+// dipake dua kali: buku asli + pantulan di air. open = sampulnya kebuka (animasi masuk mode buku, 11c)
+function Book3D({ open = false }: { open?: boolean }) {
   return (
     <div className={styles.scene}>
-      <div className={styles.body}>
+      <div className={`${styles.body} ${open ? styles.open : ''}`}>
         <div className={`${styles.face} ${styles.back}`} />
         <div className={`${styles.face} ${styles.spine}`} />
         <div className={`${styles.face} ${styles.pagesRight}`} />
         <div className={`${styles.face} ${styles.pagesTop}`} />
         <div className={`${styles.face} ${styles.pagesBottom}`} />
+        <div className={`${styles.face} ${styles.firstPage}`} />
         <div className={`${styles.face} ${styles.front}`}>
-          <CoverArt />
+          <div className={styles.coverOut}>
+            <CoverArt />
+          </div>
+          <div className={styles.coverIn} />
         </div>
       </div>
     </div>
@@ -355,9 +359,37 @@ const ENTRIES: { mode: HubMode; name: string; hint: string; icon: typeof BookOpe
   { mode: 'os', name: "The Author's Desk", hint: '// explore every file', icon: Orbit, ready: true },
 ];
 
+// berapa lama animasi keluar hub jalan sebelum layar tujuan dipasang (11c).
+// buku: sampul keburu kebuka dulu, sisanya nyambung sama fade keluar hub di page.tsx
+const LEAVE_DELAY: Record<HubMode, number> = { book: 560, os: 240 };
+
 export default function HubCover({ onSelect, onReward }: HubCoverProps) {
   const reduceMotion = useReducedMotion();
   const rootRef = useRef<HTMLDivElement>(null);
+  // mode tujuan selama animasi keluar jalan (null = hub lagi diem)
+  const [leaving, setLeaving] = useState<HubMode | null>(null);
+  const leaveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  // zoom buku pas dibuka: maksimal 1.15, tapi bentangan dua halamannya harus muat di layar (HP portrait sempit)
+  const bookRef = useRef<HTMLButtonElement>(null);
+  const [openScale, setOpenScale] = useState(1.15);
+  useEffect(() => () => {
+    if (leaveTimer.current) clearTimeout(leaveTimer.current);
+  }, []);
+
+  // pilih mode: mainin animasi keluar dulu, baru pindah layar. reduced motion = langsung pindah
+  const go = (mode: HubMode) => {
+    if (leaving) return;
+    if (reduceMotion) {
+      onSelect(mode);
+      return;
+    }
+    const bookWidth = bookRef.current?.getBoundingClientRect().width;
+    if (mode === 'book' && bookWidth) setOpenScale(Math.min(1.15, (window.innerWidth * 0.94) / (bookWidth * 2)));
+    setLeaving(mode);
+    leaveTimer.current = setTimeout(() => onSelect(mode), LEAVE_DELAY[mode]);
+  };
+  // elemen pinggir (menu, status, Author's Reward) ilang duluan, apa pun tujuannya
+  const fadeAside = leaving ? 'opacity-0 transition-opacity duration-300' : 'transition-opacity duration-300';
 
   // buku ngelirik dikit ke arah kursor: posisi kursor (-1..1) ditaro di CSS var, rotasinya diitung di CSS.
   // lewat CSS var (bukan state) biar gak render ulang tiap gerak. cuma mouse; sentuhan + reduced motion = diem
@@ -377,13 +409,13 @@ export default function HubCover({ onSelect, onReward }: HubCoverProps) {
       ref={rootRef}
       onPointerMove={onPointerMove}
       onPointerLeave={onPointerLeave}
-      className={`${BOOK_SIZE} [--horizon:58%] md:[--horizon:64%] phone-land:[--horizon:64%] relative w-full h-full overflow-hidden text-white select-none`}
+      className={`${BOOK_SIZE} [--horizon:58%] md:[--horizon:64%] phone-land:[--horizon:64%] relative w-full h-full overflow-hidden text-white select-none ${leaving ? 'pointer-events-none' : ''}`}
     >
       <Backdrop />
       <ScreenParticles />
 
       {/* --- KIRI ATAS: logo (di hub cuma nama buku, kayak referensi) --- */}
-      <header className="absolute top-0 inset-x-0 z-20 h-14 px-4 md:px-8 flex items-center gap-3">
+      <header className={`absolute top-0 inset-x-0 z-20 h-14 px-4 md:px-8 flex items-center gap-3 ${fadeAside}`}>
         <CrumbContent />
       </header>
 
@@ -392,23 +424,30 @@ export default function HubCover({ onSelect, onReward }: HubCoverProps) {
       <div className="relative z-10 h-full">
         {/* buku + pantulan. wadah luarnya yang ditengahin (bukan motion.div), soalnya transform dipake animasi masuk */}
         <div className="absolute left-1/2 -translate-x-1/2 bottom-[calc(100%-var(--horizon)-2%)]">
+          {/* masuk: naik dikit + muncul. keluar ke buku: maju (gede) sambil sampulnya kebuka; keluar ke meja: mundur + pudar */}
           <motion.div
             initial={{ opacity: 0, y: 14 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.7, ease: 'easeOut' }}
+            animate={
+              leaving === 'book'
+                ? { opacity: 1, y: 0, scale: openScale, transition: { duration: 0.6, ease: [0.45, 0, 0.2, 1] } }
+                : leaving === 'os'
+                  ? { opacity: 0, y: 10, scale: 0.96, transition: { duration: 0.3, ease: 'easeIn' } }
+                  : { opacity: 1, y: 0, scale: 1, transition: { duration: 0.7, ease: 'easeOut' } }
+            }
             className="relative flex flex-col items-center"
           >
             {/* glow-nya di wadah luar: filter di elemen 3D-nya sendiri bikin bukunya jadi gepeng */}
             {/* bukunya bisa diklik = buka mode buku (sama kayak entri "As I've Written") */}
             <button
+              ref={bookRef}
               type="button"
-              onClick={() => onSelect('book')}
+              onClick={() => go('book')}
               aria-label="Open the book"
               className="block cursor-pointer rounded drop-shadow-[0_0_34px_rgba(170,190,255,0.5)] transition-[filter] hover:drop-shadow-[0_0_44px_rgba(190,205,255,0.75)] focus-visible:outline-2 focus-visible:outline-offset-8 focus-visible:outline-[#8fa6ff]"
             >
-              <Book3D />
+              <Book3D open={leaving === 'book'} />
             </button>
-            <div className={`absolute top-full h-[calc(var(--bh)*0.35)] overflow-hidden pointer-events-none ${styles.water}`} aria-hidden>
+            <div className={`absolute top-full h-[calc(var(--bh)*0.35)] overflow-hidden pointer-events-none ${styles.water} ${fadeAside}`} aria-hidden>
               <div className={styles.reflection}>
                 <Book3D />
               </div>
@@ -420,15 +459,18 @@ export default function HubCover({ onSelect, onReward }: HubCoverProps) {
         <motion.nav
           aria-label="Choose how to read"
           initial={{ opacity: 0, x: -12 }}
-          animate={{ opacity: 1, x: 0 }}
-          transition={{ duration: 0.5, delay: 0.25, ease: 'easeOut' }}
+          animate={
+            leaving
+              ? { opacity: 0, x: -12, transition: { duration: 0.25, ease: 'easeIn' } }
+              : { opacity: 1, x: 0, transition: { duration: 0.5, delay: 0.25, ease: 'easeOut' } }
+          }
           className="absolute left-[12%] top-[calc(var(--horizon)+4%)] flex flex-col gap-3 md:left-[13%] md:top-[28%] md:gap-6 phone-land:left-[7%] phone-land:top-[26%]"
         >
           {ENTRIES.map(({ mode, name, hint, icon: Icon, ready }) => (
             <button
               key={mode}
               type="button"
-              onClick={() => ready && onSelect(mode)}
+              onClick={() => ready && go(mode)}
               disabled={!ready}
               className="group flex items-center gap-3 text-left focus-visible:outline-none disabled:cursor-default"
             >
@@ -454,8 +496,11 @@ export default function HubCover({ onSelect, onReward }: HubCoverProps) {
         {/* status cerita (ganti "sudah tamat" di referensi: kariernya masih jalan) */}
         <motion.div
           initial={{ opacity: 0, x: 12 }}
-          animate={{ opacity: 1, x: 0 }}
-          transition={{ duration: 0.5, delay: 0.4, ease: 'easeOut' }}
+          animate={
+            leaving
+              ? { opacity: 0, x: 12, transition: { duration: 0.25, ease: 'easeIn' } }
+              : { opacity: 1, x: 0, transition: { duration: 0.5, delay: 0.4, ease: 'easeOut' } }
+          }
           className="absolute right-[10%] top-[calc(var(--horizon)+22%)] flex items-center gap-3 md:right-[12%] md:top-[60%] phone-land:right-[6%] phone-land:top-[58%]"
         >
           <span className="text-right">
@@ -474,8 +519,10 @@ export default function HubCover({ onSelect, onReward }: HubCoverProps) {
 
       {/* --- KIRI BAWAH: Author's Reward + UID, sama kayak di monitor --- */}
       {/* di HP dikecilin biar gak nabrak status */}
-      <RewardButton onClick={onReward} className="flex absolute z-20 left-4 bottom-6 scale-75 origin-bottom-left md:scale-100 md:left-8 md:bottom-8" />
-      <p className="absolute z-20 left-4 bottom-1 font-mono text-[10px] tracking-wide text-slate-400">UID: HanashiroYuriku</p>
+      <div className={fadeAside}>
+        <RewardButton onClick={onReward} className="flex absolute z-20 left-4 bottom-6 scale-75 origin-bottom-left md:scale-100 md:left-8 md:bottom-8" />
+        <p className="absolute z-20 left-4 bottom-1 font-mono text-[10px] tracking-wide text-slate-400">UID: HanashiroYuriku</p>
+      </div>
     </div>
   );
 }

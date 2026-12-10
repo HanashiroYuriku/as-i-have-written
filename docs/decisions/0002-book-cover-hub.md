@@ -17,6 +17,6 @@ Di [0001](0001-hsr-enhance-scope.md), hub dua mode sengaja dikeluarin dari scope
 7. **Buku:** 3D (CSS 3D, muka depan SVG), miring kayak referensi, gak ada animasi jalan sendiri; cuma ngelirik dikit ngikut kursor (mouse aja, diem di HP / reduced motion). Sampul: bingkai perak, pita lengkungan di atas, panel biru malam, cincin fase gerhana + matahari bintang (bukan zodiak), tutup sudut emas. Semua digambar sendiri pake SVG/CSS; komposisi + suasananya ngikut referensi, detail artwork-nya gak dijiplak.
 
 ## Konsekuensi
-- Dikerjain bertahap: 11a hub + mode OS, 11b mode buku, 11c polish HP + animasi pindah mode.
+- Dikerjain bertahap: 11a hub + mode OS, 11b mode buku, 11c polish HP + animasi pindah mode. 11c dipecah: 11c-1 animasi pindah mode (buka buku = sampul 3D kebuka; masuk/keluar meja = monitor nyala/padam ala CRT; reduced motion = fade), 11c-2 polish HP mode buku + meja. Polish HP hub digabung ke 12f biar gak dobel kerja.
 - Selama 11b belum jadi, entri mode buku di hub tampil tapi nonaktif ("coming soon"), soalnya pemilik push manual dan bisa ke-deploy di tengah jalan. Udah aktif sejak 11b-1 (Prologue / Chapters / Epilogue dulu); Dedication + Afterword masuk di 11b-2. Link app dari Afterword pindah ke meja dan app-nya kalo ditutup balik ke desktop, bukan ke buku: biar gak perlu state "asal" tambahan, halaman bukunya tetep keinget.
 - Kalimat dedikasi nunggu dari pemilik; sementara pake placeholder.

@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
-import { AnimatePresence, motion } from 'framer-motion';
+import { AnimatePresence, motion, useReducedMotion, type Variants } from 'framer-motion';
 import dynamic from 'next/dynamic';
 import Image from 'next/image';
 import { Gift } from 'lucide-react';
@@ -30,6 +30,19 @@ const ResumeApp = dynamic(() => import('@/components/ResumeApp'));
 const ContactApp = dynamic(() => import('@/components/ContactApp'));
 const WallpaperApp = dynamic(() => import('@/components/WallpaperApp'));
 const ColophonPanel = dynamic(() => import('@/components/ColophonPanel'));
+
+// lapisan layar penuh (hub + mode buku) pas pindah mode (11c). custom = layar tujuan.
+// hub -> buku: hub nunggu 0.25 detik (mode buku di bawahnya keburu muncul) baru memudar.
+// buku -> hub: buku nunggu sampe hub (di atasnya) nutup penuh, baru ilang. ke meja: langsung pudar
+const overlayVariants: Variants = {
+  hidden: { opacity: 0 },
+  shown: { opacity: 1, transition: { duration: 0.35 } },
+  // reduce = reduced motion: fade singkat tanpa jeda
+  leave: ({ to, reduce }: { to: string; reduce: boolean | null }) => ({
+    opacity: 0,
+    transition: reduce ? { duration: 0.2 } : { duration: 0.4, delay: to === 'book' ? 0.25 : to === 'hub' ? 0.4 : 0 },
+  }),
+};
 
 // app yang tampilannya buku, animasi bukanya kayak sampul kebuka. sisanya app OS, animasinya glitch
 const BOOK_APPS = ['profile', 'experience', 'resume'];
@@ -154,11 +167,14 @@ export default function Home() {
 
   const turnPage = useCallback((section: BookSection, dir: 1 | -1) => setBook({ section, dir }), []);
 
-  // link di Afterword: pindah ke meja terus langsung buka app-nya. ditutup = balik ke desktop (bukan ke buku)
+  // link di Afterword: pindah ke meja terus buka app-nya. ditutup = balik ke desktop (bukan ke buku).
+  // app-nya nunggu monitor nyala dulu (11c), biar animasi nyala + buka window gak numpuk. reduced motion = langsung
+  const reduceMotion = useReducedMotion();
   const openFromBook = useCallback((id: string) => {
-    openApp(id);
     setScreen('os');
-  }, [openApp]);
+    if (reduceMotion) openApp(id);
+    else setTimeout(() => openApp(id), 450);
+  }, [openApp, reduceMotion]);
 
   // Esc di desktop / mode buku (gak ada app / Colophon kebuka) = balik ke sampul, sama kayak klik logo kiri atas.
   // pas ada app kebuka, Esc-nya diurus SystemWindow (effect ini gak kepasang)
@@ -195,6 +211,7 @@ export default function Home() {
               onBack={closeApp}
               onReward={() => setIsColophonOpen(true)}
               onHome={screen === 'hub' ? undefined : backToHub}
+              poweredOn={screen === 'os'}
             >
               {/* --- LAYAR: pemandangan malam yang sama kayak hub (langit, gunung, jembatan runtuh, kelopak, lantai air),
                      ref: desktop "Melampaui Mitologi" isinya pemandangan hub di dalem monitor. digelapin dikit biar ikon kebaca.
@@ -275,10 +292,22 @@ export default function Home() {
         )}
 
         {/* hub sampul buku: lapisan layar penuh di atas monitor (ADR 0002). monitor tetep ke-mount di belakang,
-            jadi musik yang lagi diputer gak putus. pindah ke desktop = hub-nya memudar (animasi proper di 11c) */}
-        <AnimatePresence>
+            jadi musik yang lagi diputer gak putus. animasi keluarnya (buku kebuka / pudar) dimainin HubCover dulu,
+            abis itu lapisan ini memudar. balik ke hub = memudar masuk + bukunya "mendarat" (11c) */}
+        {/* custom = layar tujuan, dibaca varian exit di bawah. hub z-50 (di atas mode buku): pas ke buku,
+            hub nunggu bentar sampe halaman buku di bawahnya udah muncul, baru memudar. kalo dua-duanya
+            setengah tembus barengan, monitor di belakang sempet keliatan */}
+        <AnimatePresence custom={{ to: screen, reduce: reduceMotion }}>
           {!isLoading && screen === 'hub' && (
-            <motion.div key="hub" className="fixed inset-0 z-40" exit={{ opacity: 0 }} transition={{ duration: 0.4 }}>
+            <motion.div
+              key="hub"
+              className="fixed inset-0 z-50"
+              custom={{ to: screen, reduce: reduceMotion }}
+              variants={overlayVariants}
+              initial="hidden"
+              animate="shown"
+              exit="leave"
+            >
               <HubCover onSelect={setScreen} onReward={() => setIsColophonOpen(true)} />
               <AnimatePresence>
                 {isColophonOpen && <ColophonPanel onClose={closeColophon} />}
@@ -288,15 +317,16 @@ export default function Home() {
         </AnimatePresence>
 
         {/* mode buku: lapisan layar penuh juga, sama kayak hub (monitor + musik tetep jalan di belakang) */}
-        <AnimatePresence>
+        <AnimatePresence custom={{ to: screen, reduce: reduceMotion }}>
           {!isLoading && screen === 'book' && (
             <motion.div
               key="book"
               className="fixed inset-0 z-40"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.4 }}
+              custom={{ to: screen, reduce: reduceMotion }}
+              variants={overlayVariants}
+              initial="hidden"
+              animate="shown"
+              exit="leave"
             >
               <BookMode
                 section={book.section}

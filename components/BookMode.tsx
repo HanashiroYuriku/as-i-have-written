@@ -209,8 +209,16 @@ export default function BookMode({ section, onSectionChange, dir, onHome, onDesk
         <ModePill label="The Author's Desk" title="Explore every file" onClick={onDesk} className="hidden md:flex" />
       </header>
 
-      {/* --- HALAMAN: posisinya sama kayak bingkai monitor di meja, biar pindah mode gak loncat --- */}
-      <div className="absolute z-10 top-14 bottom-14 inset-x-2 md:inset-x-[6%] md:bottom-[calc(5%+2.5rem)]">
+      {/* --- HALAMAN: posisinya sama kayak bingkai monitor di meja, biar pindah mode gak loncat.
+             pas mode buku kebuka (dari hub / meja), bukunya muncul kayak sampul kebuka: muter dikit terus rata (11c) --- */}
+      <motion.div
+        initial={reduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.92, rotateY: -12 }}
+        animate={{ opacity: 1, scale: 1, rotateY: 0 }}
+        transition={reduceMotion ? { duration: 0.2 } : { duration: 0.55, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
+        // perspective cuma dipasang selama masih muter, kalo udah diem transform-nya 'none' biar teks gak buram
+        transformTemplate={({ rotateY }, generated) => (parseFloat(String(rotateY ?? 0)) ? `perspective(1600px) ${generated}` : generated)}
+        className="absolute z-10 top-14 bottom-14 inset-x-2 md:inset-x-[6%] md:bottom-[calc(5%+2.5rem)]"
+      >
         {/* pena bulu di belakang pinggir kanan buku: separuhnya ketutup halaman, sisanya nyembul ke kanan (layar lebar aja) */}
         <Quill className="hidden md:block absolute -right-18 -top-6 h-[82%] w-auto rotate-[8deg] pointer-events-none drop-shadow-[0_0_14px_rgba(246,169,207,0.45)]" />
 
@@ -274,7 +282,7 @@ export default function BookMode({ section, onSectionChange, dir, onHome, onDesk
         {next && (
           <PageTab dir="next" label={`Next: ${next.label}`} onClick={() => goTo(index + 1)} className="hidden md:flex absolute z-20 right-0 translate-x-1/2 bottom-2 h-12 w-32" />
         )}
-      </div>
+      </motion.div>
 
       {/* --- BAR BAWAH: titik posisi (+ tab panah di HP) --- */}
       <nav

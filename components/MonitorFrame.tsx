@@ -1,8 +1,36 @@
 'use client';
 
+import { motion, useReducedMotion, type Variants } from 'framer-motion';
 import { ArrowRightLeft, Gift, Undo2 } from 'lucide-react';
 import { CrumbContent } from './Breadcrumb';
 import styles from './MonitorFrame.module.css';
+
+// layar monitor nyala / padam kayak CRT (11c): nyala = garis tipis horizontal melebar ke atas-bawah + kilatan,
+// padam = kebalikannya (dempet jadi garis terus ilang). kalo udah nyala transform-nya balik 'none',
+// jadi gak ganggu elemen fixed di dalem app
+const screenPower: Variants = {
+  on: {
+    opacity: [0, 1, 1],
+    scaleY: [0.004, 0.004, 1],
+    scaleX: [0.25, 1, 1],
+    transition: { duration: 0.55, times: [0, 0.35, 1], ease: 'easeOut', delay: 0.12 },
+  },
+  off: {
+    opacity: [1, 1, 0],
+    scaleY: [1, 0.004, 0.004],
+    scaleX: [1, 1, 0],
+    transition: { duration: 0.4, times: [0, 0.55, 1], ease: 'easeIn' },
+  },
+};
+const screenFlash: Variants = {
+  on: { opacity: [0, 0.55, 0], transition: { duration: 0.6, times: [0, 0.4, 1], delay: 0.12 } },
+  off: { opacity: 0, transition: { duration: 0 } },
+};
+// reduced motion: fade aja
+const screenFade: Variants = {
+  on: { opacity: 1, transition: { duration: 0.2 } },
+  off: { opacity: 0, transition: { duration: 0.15 } },
+};
 
 // kotak piksel glitch di luar bingkai (posisi + ukuran + kapan nyala)
 const PIXELS = [
@@ -57,11 +85,15 @@ interface MonitorFrameProps {
   onReward: () => void;
   // balik ke hub sampul buku lewat klik logo + breadcrumb kiri atas. kosong = lagi di hub, logonya cuma hiasan
   onHome?: () => void;
+  // layar nyala cuma pas lagi di meja. pindah ke/dari hub atau mode buku = animasi nyala / padam
+  poweredOn?: boolean;
   children: React.ReactNode; // isi layar monitor
 }
 
 // "casing" mode OS ala As I've Written: breadcrumb di atas, bingkai monitor, dekorasi di luarnya
-export default function MonitorFrame({ title, isAppOpen, onBack, onReward, onHome, children }: MonitorFrameProps) {
+export default function MonitorFrame({ title, isAppOpen, onBack, onReward, onHome, poweredOn = true, children }: MonitorFrameProps) {
+  const reduceMotion = useReducedMotion();
+  const power = poweredOn ? 'on' : 'off';
   // di HP judul panjang boleh jadi dua baris (masih muat di h-14), di desktop cukup dipotong
   const crumb = <CrumbContent title={title} wrap />;
   return (
@@ -123,8 +155,20 @@ export default function MonitorFrame({ title, isAppOpen, onBack, onReward, onHom
         <span className="hidden md:block absolute -top-1 -right-1 w-20 h-14 border-t-[3px] border-r-[3px] border-white/85 pointer-events-none" aria-hidden />
         <span className="hidden md:block absolute -bottom-1 -left-1 w-20 h-14 border-b-[3px] border-l-[3px] border-white/85 pointer-events-none" aria-hidden />
         <div className="relative w-full h-full overflow-hidden border border-white/25 bg-[#070512]">
-          {children}
-          <div className={`${styles.scanlines} z-6`} />
+          {/* initial={false}: pas pertama ke-mount langsung di keadaan sekarang, gak animasi */}
+          <motion.div initial={false} animate={power} variants={reduceMotion ? screenFade : screenPower} className="absolute inset-0">
+            {children}
+            <div className={`${styles.scanlines} z-6`} />
+          </motion.div>
+          {!reduceMotion && (
+            <motion.div
+              initial={false}
+              animate={power}
+              variants={screenFlash}
+              className="absolute inset-0 z-50 pointer-events-none bg-[#dfe6ff] mix-blend-screen"
+              aria-hidden
+            />
+          )}
         </div>
       </div>
 
