@@ -49,7 +49,8 @@ const PIXELS = [
 export function RewardButton({ onClick, className = '' }: { onClick: () => void; className?: string }) {
   return (
     <button type="button" onClick={onClick} className={`${className} flex-col items-center gap-1 group`}>
-      <span className="w-16 h-16 rounded-full border-2 border-[#7aa2ff] bg-[#1c2a5e]/90 flex items-center justify-center shadow-[0_0_18px_rgba(122,162,255,0.6)] transition group-hover:shadow-[0_0_26px_rgba(122,162,255,0.9)]">
+      {/* outline titik-titik di luar cincin, kayak tombol Imbalan Penulis di referensi (12f) */}
+      <span className="w-16 h-16 rounded-full border-2 border-[#7aa2ff] bg-[#1c2a5e]/90 outline-2 outline-dotted outline-offset-4 outline-[#c9d4ff]/55 flex items-center justify-center shadow-[0_0_18px_rgba(122,162,255,0.6)] transition group-hover:shadow-[0_0_26px_rgba(122,162,255,0.9)]">
         <Gift className="w-8 h-8 text-white" strokeWidth={1.5} />
       </span>
       <span className="px-2 py-0.5 font-mono text-xs text-white bg-[#0b1024]/85 border-b border-white/60">Author&apos;s Reward</span>

@@ -15,7 +15,17 @@ import styles from './HubCover.module.css';
 export type HubMode = 'book' | 'os';
 
 // tinggi buku (--bh) ngikut tinggi layar. lebar + tebel buku diitung dari situ di CSS
-const BOOK_SIZE = '[--bh:min(42vh,24rem)] md:[--bh:min(52vh,32rem)] phone-land:[--bh:min(58vh,20rem)]';
+// layar lebar digedein (52vh -> 60vh) biar kayak referensi yang bukunya ngisi sebagian besar tinggi layar (12f)
+const BOOK_SIZE = '[--bh:min(42vh,24rem)] md:[--bh:min(60vh,40rem)] phone-land:[--bh:min(58vh,20rem)]';
+
+// kristal biru nyala di hub (posisi % layar, lebar px, miring derajat). kiri bawah kayak referensi (12f)
+const HUB_CRYSTALS = [
+  { left: '2%', top: '47%', w: 18, rot: -35 },
+  { left: '5%', top: '70%', w: 26, rot: -62 },
+  { left: '19%', top: '66%', w: 14, rot: 20 },
+  { left: '23%', top: '50%', w: 10, rot: -10 },
+  { left: '84%', top: '78%', w: 12, rot: 30 },
+];
 
 const NAVY = '#0d1747';
 const SILVER = '#dfe5f2';
@@ -412,6 +422,32 @@ export default function HubCover({ onSelect, onReward }: HubCoverProps) {
       className={`${BOOK_SIZE} [--horizon:58%] md:[--horizon:64%] phone-land:[--horizon:64%] relative w-full h-full overflow-hidden text-white select-none ${leaving ? 'pointer-events-none' : ''}`}
     >
       <Backdrop />
+      {/* hiasan khusus hub (Backdrop dipake juga mode buku + meja), layar lebar aja (12f):
+          lingkaran orbit tipis gede di langit ngelilingin buku + kristal biru nyala di kiri bawah (ref) */}
+      <div className="hidden md:block absolute inset-0 pointer-events-none" aria-hidden>
+        <div className="absolute left-1/2 top-[calc(var(--horizon)-var(--bh)*0.3)] -translate-x-1/2 -translate-y-1/2 size-[min(118vh,92vw)] rounded-full border border-[#c9d4ff]/14" />
+        <div className="absolute left-1/2 top-[calc(var(--horizon)-var(--bh)*0.3)] -translate-x-1/2 -translate-y-1/2 size-[min(96vh,76vw)] rounded-full border border-dashed border-[#c9d4ff]/8" />
+        {HUB_CRYSTALS.map((c, i) => (
+          <svg
+            key={i}
+            viewBox="0 0 10 30"
+            className="absolute drop-shadow-[0_0_8px_rgba(110,190,255,0.95)]"
+            style={{ left: c.left, top: c.top, width: c.w, transform: `rotate(${c.rot}deg)` }}
+          >
+            <path d="M5 0 9 11 5 30 1 11Z" fill="url(#hub-crystal)" />
+            <path d="M5 0 5 30 1 11Z" fill="#ffffff" fillOpacity="0.35" />
+          </svg>
+        ))}
+        <svg width="0" height="0" className="absolute">
+          <defs>
+            <linearGradient id="hub-crystal" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stopColor="#e6f7ff" />
+              <stop offset="0.5" stopColor="#7fc8ff" />
+              <stop offset="1" stopColor="#3a6dff" />
+            </linearGradient>
+          </defs>
+        </svg>
+      </div>
       <ScreenParticles />
 
       {/* --- KIRI ATAS: logo (di hub cuma nama buku, kayak referensi) --- */}
@@ -424,7 +460,8 @@ export default function HubCover({ onSelect, onReward }: HubCoverProps) {
              status kanan bawah (posisinya ngikut referensi). HP portrait: dua-duanya di bawah garis air --- */}
       <div className="relative z-10 h-full">
         {/* buku + pantulan. wadah luarnya yang ditengahin (bukan motion.div), soalnya transform dipake animasi masuk */}
-        <div className="absolute left-1/2 -translate-x-1/2 bottom-[calc(100%-var(--horizon)-2%)]">
+        {/* layar lebar: buku turun nyelup ke air (alasnya di bawah cakrawala) kayak referensi, biar muat walau digedein (12f) */}
+        <div className="absolute left-1/2 -translate-x-1/2 bottom-[calc(100%-var(--horizon)-2%)] md:bottom-[calc(100%-var(--horizon)-12%)]">
           {/* masuk: naik dikit + muncul. keluar ke buku: maju (gede) sambil sampulnya kebuka; keluar ke meja: mundur + pudar */}
           <motion.div
             initial={{ opacity: 0, y: 14 }}
