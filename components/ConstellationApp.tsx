@@ -375,7 +375,8 @@ export default function ConstellationApp({ initialTech = null, initialView = nul
   return (
     // dua kolom: kiri judul + peta, kanan panel project setinggi window (kayak laci samping).
     // di HP portrait jadi atas-bawah: panel di bawah peta (bukan numpuk), petanya ngecil sendiri jadi tetep keliatan utuh
-    <div className="relative h-full flex flex-col phone-land:flex-row md:flex-row overflow-hidden font-mono text-white bg-[radial-gradient(ellipse_at_center,#1d2a6b_0%,#0d1336_62%,#080b22_100%)]">
+    // latar biru agak teal kayak langit Flame-Chaser (dulu lebih ungu-navy) (12e)
+    <div className="relative h-full flex flex-col phone-land:flex-row md:flex-row overflow-hidden font-mono text-white bg-[radial-gradient(ellipse_at_center,#1c3772_0%,#0f2152_62%,#09142f_100%)]">
       <div className="flex-1 min-w-0 min-h-0 flex flex-col">
         {/* HP miring + belum ada yang dipilih: judul ngambang di kiri atas, jadi petanya dapet tinggi penuh
             (kiri-kanan peta emang kosong). pas panel kebuka kolom petanya nyempit, judul balik ke atas biar gak nimpa peta (12e) */}
@@ -446,6 +447,42 @@ export default function ConstellationApp({ initialTech = null, initialView = nul
               <circle r={R_MID} strokeOpacity="0.25" strokeWidth="1" />
               <circle r={R_NODES} strokeOpacity="0.4" strokeWidth="1.5" />
               <circle r={R_NODES + 12} strokeOpacity="0.15" strokeWidth="1" />
+            </g>
+
+            {/* pita cincin tebel tempat node duduk: biru tua + garis emas di dua pinggirnya (ref: cincin Flame-Chaser) (12e) */}
+            <g fill="none" aria-hidden>
+              <circle r={R_NODES} stroke="#13204f" strokeOpacity="0.85" strokeWidth="64" />
+              <circle r={R_NODES - 32} stroke={GOLD_DIM} strokeOpacity="0.55" strokeWidth="2" />
+              <circle r={R_NODES + 32} stroke={GOLD_DIM} strokeOpacity="0.55" strokeWidth="2" />
+              <circle r={R_NODES + 26} stroke={BLUE} strokeOpacity="0.18" strokeWidth="1" />
+            </g>
+
+            {/* "terowongan" belang di sekitar medali: irisan biru muda selang-seling yang agak melintir, kesannya muter ke dalem (12e) */}
+            <g fill="#b7ccff" fillOpacity="0.1" aria-hidden>
+              {Array.from({ length: 24 }, (_, i) => {
+                const a = i * 15;
+                const p1 = polar(R_INNER - 15, a);
+                const p2 = polar(215, a + 14);
+                const p3 = polar(215, a + 21.5);
+                const p4 = polar(R_INNER - 15, a + 7.5);
+                return <path key={i} d={`M${p1.x.toFixed(1)} ${p1.y.toFixed(1)}L${p2.x.toFixed(1)} ${p2.y.toFixed(1)}L${p3.x.toFixed(1)} ${p3.y.toFixed(1)}L${p4.x.toFixed(1)} ${p4.y.toFixed(1)}Z`} />;
+              })}
+            </g>
+
+            {/* bintang kompas di luar cincin, di sela node (selang satu) + garis sinar tipis ke luar-dalem (ref) (12e) */}
+            <g aria-hidden className="pointer-events-none">
+              {Array.from({ length: 6 }, (_, i) => {
+                const ang = i * 60 + 15;
+                const c = polar(424, ang);
+                const a = polar(400, ang);
+                const b = polar(452, ang);
+                return (
+                  <g key={i}>
+                    <line x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke={GOLD_DIM} strokeOpacity="0.45" strokeWidth="1" />
+                    <path d={sparkle(9)} transform={`translate(${c.x.toFixed(1)} ${c.y.toFixed(1)})`} fill={GOLD_DIM} fillOpacity="0.75" />
+                  </g>
+                );
+              })}
             </g>
 
             {/* cincin bergerigi paling luar, muter pelan */}
@@ -606,6 +643,16 @@ export default function ConstellationApp({ initialTech = null, initialView = nul
                 const b = polar(i % 2 ? 108 : 118, i * 45 + 22.5);
                 return <line key={i} x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke={GOLD} strokeWidth="2" strokeLinecap="round" />;
               })}
+              {/* bingkai gerigi emas kayak matahari di sekeliling medali (ref: bingkai potret pusat Flame-Chaser) (12e) */}
+              <g fill={GOLD} fillOpacity="0.85" aria-hidden>
+                {Array.from({ length: 32 }, (_, i) => {
+                  const a = i * 11.25;
+                  const l = polar(88, a - 3.2);
+                  const t = polar(100, a);
+                  const r = polar(88, a + 3.2);
+                  return <path key={i} d={`M${l.x.toFixed(1)} ${l.y.toFixed(1)}L${t.x.toFixed(1)} ${t.y.toFixed(1)}L${r.x.toFixed(1)} ${r.y.toFixed(1)}Z`} />;
+                })}
+              </g>
               <circle r="88" fill="#0c1330" stroke={GOLD} strokeWidth="3" />
               <circle r="77" fill="none" stroke={GOLD} strokeOpacity="0.55" strokeWidth="1" />
               <g transform="scale(2.1) translate(-32 -32)" fill="none" stroke={GOLD} strokeLinecap="round" strokeLinejoin="round">
@@ -615,6 +662,11 @@ export default function ConstellationApp({ initialTech = null, initialView = nul
               </g>
             </g>
           </motion.svg>
+
+          {/* bintang emas gede yang nyala di ruang kosong kiri peta (ref). hiasan aja, layar lebar doang (12e) */}
+          <svg viewBox="-20 -20 40 40" className="hidden md:block absolute left-[7%] top-[46%] w-12 h-12 pointer-events-none drop-shadow-[0_0_10px_rgba(255,214,140,0.9)]" aria-hidden>
+            <path d="M0-19C1.2-5 5-1.2 19 0 5 1.2 1.2 5 0 19-1.2 5-5 1.2-19 0-5-1.2-1.2-5 0-19Z" fill="#ffe1a3" />
+          </svg>
 
           {/* kontrol zoom di bawah tengah peta (ref: slider - o + di Flame-Chaser) */}
           {/* tanpa kapsul/bingkai (permintaan pemilik): cuma - slider + yang ngambang di atas peta, dikasih bayangan tipis biar tetep kebaca */}
@@ -627,7 +679,10 @@ export default function ConstellationApp({ initialTech = null, initialView = nul
               aria-label="Zoom out"
               className="p-1 mobile:p-3.5 rounded-full text-white/80 hover:text-white hover:bg-white/10 disabled:opacity-35 disabled:hover:bg-transparent focus-visible:outline-2 focus-visible:outline-[#8fa6ff]"
             >
-              <Minus className="w-4 h-4" />
+              {/* ikon di dalem lingkaran tipis kayak tombol - / + di ref (12e) */}
+              <span className="flex size-6 items-center justify-center rounded-full border border-white/55">
+                <Minus className="w-3.5 h-3.5" />
+              </span>
             </button>
             <input
               type="range"
@@ -647,7 +702,9 @@ export default function ConstellationApp({ initialTech = null, initialView = nul
               aria-label="Zoom in"
               className="p-1 mobile:p-3.5 rounded-full text-white/80 hover:text-white hover:bg-white/10 disabled:opacity-35 disabled:hover:bg-transparent focus-visible:outline-2 focus-visible:outline-[#8fa6ff]"
             >
-              <Plus className="w-4 h-4" />
+              <span className="flex size-6 items-center justify-center rounded-full border border-white/55">
+                <Plus className="w-3.5 h-3.5" />
+              </span>
             </button>
             {/* balik ke seluruh peta, cuma muncul pas lagi di-zoom */}
             {isZoomed && (
