@@ -50,7 +50,7 @@ body {
    mundur (back) kebalikannya.
    lapisan dua bagian diurutin bareng (bagian-nya sendiri gak dikasih z-index, jadi gak jadi wadah tumpukan sendiri):
      sampul (dua-duanya, posisinya sama persis) < pita baru (1) < pita lama (2, memudar) < halaman baru (3)
-     < halaman lama (4) < lembar baru yang lagi turun (5).
+     < lembar kosong tambahan pas lompat lewat medali (4) < halaman lama (5) < lembar baru yang lagi turun (6).
    jadi pita warnanya ganti pelan-pelan (terakota <-> emas), bukan kebelah di jilidan, dan bentuk sampul/sudut kertas gak diutak-atik.
    sengaja di luar @layer biar menang lawan utility overflow-hidden punya app buku */
 :root {
@@ -92,12 +92,34 @@ body {
   z-index: 3;
 }
 [data-flip^='out'] :is([data-page], [data-leaf]) {
-  z-index: 4;
+  z-index: 5;
 }
 [data-flip='in-fwd'] :is([data-page='left'], [data-leaf]),
 [data-flip='in-back'] :is([data-page='right'], [data-leaf]) {
-  z-index: 5;
+  z-index: 6;
 }
+
+/* lompat lewat medali (13c): data-skip = jumlah bagian yang dilewatin (maks 3). lembar kosong tambahan numpuk
+   di bawah lembar yang dibalik, terus keangkat satu-satu (selisih 0,12 detik), kayak beberapa halaman kebalik sekaligus */
+[data-flip][data-skip] [data-extra-leaf='1'],
+[data-flip][data-skip='2'] [data-extra-leaf='2'],
+[data-flip][data-skip='3'] :is([data-extra-leaf='2'], [data-extra-leaf='3']) {
+  display: block;
+  z-index: 4;
+}
+[data-flip='out-fwd'] [data-extra-leaf] {
+  left: 50%;
+  transform-origin: left center;
+  animation: flip-lift-r calc(var(--flip-half) * 0.9) ease-in both;
+}
+[data-flip='out-back'] [data-extra-leaf] {
+  left: 0;
+  transform-origin: right center;
+  animation: flip-lift-l calc(var(--flip-half) * 0.9) ease-in both;
+}
+[data-flip] [data-extra-leaf='1'] { animation-delay: 0.12s; }
+[data-flip] [data-extra-leaf='2'] { animation-delay: 0.24s; }
+[data-flip] [data-extra-leaf='3'] { animation-delay: 0.36s; }
 
 /* lembar yang dibalik */
 [data-flip='out-fwd'] :is([data-page='right'], [data-leaf]) {
@@ -237,6 +259,95 @@ body {
 @keyframes flip-reveal-right {
   0%, 85% { clip-path: inset(0 50% 0 0); }
   100% { clip-path: inset(0 0 0 0); }
+}
+
+/* --- BALIK HALAMAN di HP (13c) ---
+   halaman HP numpuk atas-bawah, jadi yang dibalik satu halaman utuh, engselnya di pinggir kiri layar.
+   maju: halaman lama keangkat ke kiri (0 -> -90°), halaman baru udah nunggu di bawahnya.
+   mundur: halaman baru turun dari kiri (-90 -> 0°) nutupin halaman lama */
+:root {
+  --flip-m: 0.6s;
+}
+[data-flip-m] {
+  pointer-events: none;
+  overflow: visible;
+}
+[data-flip-m='in-fwd'],
+[data-flip-m='out-back'] {
+  z-index: 1;
+}
+[data-flip-m='out-fwd'],
+[data-flip-m='in-back'] {
+  z-index: 2;
+  transform-origin: left center;
+}
+[data-flip-m='out-fwd'] {
+  animation: flipm-lift var(--flip-m) ease-in forwards;
+}
+[data-flip-m='in-back'] {
+  animation: flipm-land var(--flip-m) ease-out both;
+}
+/* bayangan: makin tegak makin gelap, paling gelap di pinggir yang jauh dari engsel */
+[data-flip-m='out-fwd']::after,
+[data-flip-m='in-back']::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(to right, rgba(20, 12, 4, 0.05), rgba(20, 12, 4, 0.45));
+  opacity: 0;
+}
+[data-flip-m='out-fwd']::after {
+  animation: flip-shade-up var(--flip-m) ease-in forwards;
+}
+[data-flip-m='in-back']::after {
+  animation: flip-shade-down var(--flip-m) ease-out both;
+}
+@keyframes flipm-lift {
+  from { transform: perspective(1200px) rotateY(0deg); }
+  to { transform: perspective(1200px) rotateY(-90deg); visibility: hidden; }
+}
+@keyframes flipm-land {
+  from { transform: perspective(1200px) rotateY(-90deg); visibility: hidden; }
+  to { transform: perspective(1200px) rotateY(0deg); }
+}
+
+/* --- HINT SUDUT KERTAS (mode buku, layar lebar, 13c) ---
+   tab panah disorot (hover / fokus keyboard) -> sudut bawah halaman di sisi itu keangkat dikit:
+   segitiga bawah = lembar berikutnya yang keliatan, segitiga atas = punggung kertas yang kelipat */
+@media (width >= 48rem) and (height >= 30rem) {
+  [data-book-mode] [data-page]::before {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    z-index: 30;
+    width: 0;
+    height: 0;
+    pointer-events: none;
+    transition: width 0.25s ease, height 0.25s ease;
+  }
+  [data-book-mode] :is([data-page='right'], [data-page='full'])::before {
+    right: 0;
+    background: linear-gradient(to top left, #d4c7ab 0%, #ddd1b7 48%, rgba(70, 50, 25, 0.35) 50%, #fbf7ec 52%, #e8dec8 100%);
+    box-shadow: -3px -3px 6px rgba(60, 40, 20, 0.22);
+  }
+  [data-book-mode] [data-page='left']::before {
+    left: 0;
+    background: linear-gradient(to top right, #d4c7ab 0%, #ddd1b7 48%, rgba(70, 50, 25, 0.35) 50%, #fbf7ec 52%, #e8dec8 100%);
+    box-shadow: 3px -3px 6px rgba(60, 40, 20, 0.22);
+  }
+  /* isi dua halaman + mundur: sudutnya di kiri bawah */
+  [data-book-mode] [data-curl='prev'] [data-page='full']::before {
+    left: 0;
+    right: auto;
+    background: linear-gradient(to top right, #d4c7ab 0%, #ddd1b7 48%, rgba(70, 50, 25, 0.35) 50%, #fbf7ec 52%, #e8dec8 100%);
+    box-shadow: 3px -3px 6px rgba(60, 40, 20, 0.22);
+  }
+  [data-curl='next'] :is([data-page='right'], [data-page='full'])::before,
+  [data-curl='prev'] :is([data-page='left'], [data-page='full'])::before {
+    width: 2.75rem;
+    height: 2.75rem;
+  }
 }
 
 /* --- SCROLLBAR: satu gaya buat semua ---

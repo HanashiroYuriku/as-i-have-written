@@ -90,11 +90,16 @@ function Quill({ className = '' }: { className?: string }) {
 
 // tab panah terakota yang nempel di pojok bawah buku (ref: pil oranye "‹·" / "·›" di tepi buku).
 // isinya cuma panah, tujuan halamannya ada di aria-label + tooltip
-function PageTab({ dir, label, onClick, className = '' }: { dir: 'prev' | 'next'; label: string; onClick: () => void; className?: string }) {
+// onHint: dipanggil pas tab disorot (hover/fokus) / dilepas, buat ngangkat sudut kertas di halaman (13c)
+function PageTab({ dir, label, onClick, onHint, className = '' }: { dir: 'prev' | 'next'; label: string; onClick: () => void; onHint?: (on: boolean) => void; className?: string }) {
   return (
     <button
       type="button"
       onClick={onClick}
+      onMouseEnter={() => onHint?.(true)}
+      onMouseLeave={() => onHint?.(false)}
+      onFocus={() => onHint?.(true)}
+      onBlur={() => onHint?.(false)}
       aria-label={label}
       title={label}
       className={`${className} items-center justify-center rounded-full bg-linear-to-b from-[#e3845a] to-[#b5583a] text-[#fff4e8] ring-1 ring-[#7a3a22] shadow-[0_4px_14px_rgba(0,0,0,0.45),inset_0_0_0_2px_rgba(255,236,214,0.5)] transition hover:brightness-110 hover:shadow-[0_0_16px_rgba(227,132,90,0.7),inset_0_0_0_2px_rgba(255,236,214,0.6)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#8fa6ff]`}
@@ -148,30 +153,26 @@ function Medal({ glyph, active }: { glyph: React.ReactNode; active: boolean }) {
 export type BookSection = (typeof SECTIONS)[number]['id'];
 export const FIRST_SECTION: BookSection = SECTIONS[0].id;
 
-// geser + memudar searah bacaan: maju = halaman baru dateng dari kanan, mundur = dari kiri
-const pageVariants: Variants = {
-  enter: (dir: number) => ({ opacity: 0, x: dir * 48 }),
-  center: { opacity: 1, x: 0, transition: { duration: 0.35, ease: [0.22, 1, 0.36, 1] } },
-  exit: (dir: number) => ({ opacity: 0, x: dir * -48, transition: { duration: 0.2, ease: 'easeIn' } }),
-};
-
-// reduced motion: fade aja
+// reduced motion: fade aja (selain itu halaman dibalik, lihat data-flip / data-flip-m)
 const fadeVariants: Variants = {
   enter: { opacity: 0 },
   center: { opacity: 1, transition: { duration: 0.2 } },
   exit: { opacity: 0, transition: { duration: 0.15 } },
 };
 
-// layar lebar (sama persis kayak varian md: di globals.css): di sini halaman dibalik kayak buku (13b).
-// di HP tetep geser, soalnya halamannya numpuk atas-bawah, bukan kiri-kanan
+// layar lebar (sama persis kayak varian md: di globals.css): lembar kiri/kanan dibalik di jilidan (13b).
+// HP: halamannya numpuk atas-bawah, jadi satu halaman utuh yang dibalik, engselnya di pinggir kiri (13c)
 const WIDE_QUERY = '(min-width: 48rem) and (min-height: 30rem)';
 const subscribeWide = (onChange: () => void) => {
   const mq = window.matchMedia(WIDE_QUERY);
   mq.addEventListener('change', onChange);
   return () => mq.removeEventListener('change', onChange);
 };
-// harus sama sama --flip-half x 2 di globals.css
+// harus sama sama durasi di globals.css: --flip-half x 2 (layar lebar), --flip-m (HP)
 const FLIP_MS = 900;
+const FLIP_M_MS = 600;
+// lompat lewat medali (mis. Dedication -> Epilogue): lembar kosong tambahan yang ikut kebalik, maksimal segini
+const MAX_SKIP_LEAVES = 3;
 
 // tebel tumpukan kertas kiri-kanan ngikut posisi baca: makin ke belakang, kiri makin tebel
 const stackStyle = (i: number) => {
@@ -198,21 +199,26 @@ export default function BookMode({ section, onSectionChange, dir, onHome, onDesk
   const next = SECTIONS[index + 1];
 
   const isWide = useSyncExternalStore(subscribeWide, () => window.matchMedia(WIDE_QUERY).matches, () => false);
-  const flipMode = isWide && !reduceMotion;
+  // reduced motion: gak ada yang dibalik, fade aja
+  const flipMode = !reduceMotion;
 
   // bagian yang lagi dibalik: dicatet pas render (bukan di effect) begitu index dari page.tsx berubah,
-  // jadi bagian lama + baru langsung kepasang bareng di render yang sama
+  // jadi bagian lama + baru langsung kepasang bareng di render yang sama.
+  // wide dicatet di awal, biar kalo layar diputer pas lagi muter animasinya gak ganti di tengah jalan
   const [shown, setShown] = useState(index);
-  const [flip, setFlip] = useState<{ from: number; dir: 1 | -1 } | null>(null);
+  const [flip, setFlip] = useState<{ from: number; dir: 1 | -1; wide: boolean } | null>(null);
   if (index !== shown) {
     setShown(index);
-    setFlip(flipMode ? { from: shown, dir: index > shown ? 1 : -1 } : null);
+    setFlip(flipMode ? { from: shown, dir: index > shown ? 1 : -1, wide: isWide } : null);
   }
   useEffect(() => {
     if (!flip) return;
-    const t = window.setTimeout(() => setFlip(null), FLIP_MS);
+    const t = window.setTimeout(() => setFlip(null), flip.wide ? FLIP_MS : FLIP_M_MS);
     return () => window.clearTimeout(t);
   }, [flip]);
+
+  // tab panah lagi disorot: sudut kertas di sisi itu keangkat dikit, ngasih tau halamannya bisa dibalik (layar lebar)
+  const [curl, setCurl] = useState<'next' | 'prev' | null>(null);
 
   // chunk semua app buku dimuat duluan, biar halaman yang dituju udah ada isinya pas lembarnya dibalik
   useEffect(() => {
@@ -231,6 +237,8 @@ export default function BookMode({ section, onSectionChange, dir, onHome, onDesk
 
   // urutan di array penting: key yang sama di array yang sama = app-nya gak dipasang ulang (state + scroll aman)
   const mounted = flip ? [flip.from, index] : [index];
+  // berapa lembar kosong tambahan yang ikut kebalik (lompat > 1 bagian, layar lebar aja)
+  const skip = flip?.wide ? Math.min(Math.abs(index - flip.from) - 1, MAX_SKIP_LEAVES) : 0;
 
   return (
     // data-book-mode: latar gelap app buku (.book-stage) dibuang, jadi yang keliatan di belakang buku langit hub
@@ -275,7 +283,9 @@ export default function BookMode({ section, onSectionChange, dir, onHome, onDesk
         {/* isolate: z-index di dalem app (mis. tab bab Chronicles) dikurung di halaman, jadi gak nimpa label medali.
             gak ada kotak/bingkai lagi: bukunya sendiri (sampul + halaman) yang jadi bingkai, kayak referensi */}
         {/* selama dibalik, overflow dilepas biar lembar yang keangkat (jadi lebih gede karena perspektif) gak kepotong */}
-        <div className={`relative isolate w-full h-full ${flip ? 'overflow-visible' : 'overflow-hidden'}`}>
+        {/* data-curl: sudut kertas yang keangkat pas tab panah disorot (globals.css), dimatiin selama dibalik */}
+        {/* cek prev/next juga: tab-nya bisa ilang (halaman terakhir) tanpa sempet mouseleave */}
+        <div data-curl={!flip && ((curl === 'next' && next) || (curl === 'prev' && prev)) ? curl! : undefined} className={`relative isolate w-full h-full ${flip ? 'overflow-visible' : 'overflow-hidden'}`}>
           {flipMode ? (
             mounted.map((i) => {
               const s = SECTIONS[i];
@@ -287,7 +297,10 @@ export default function BookMode({ section, onSectionChange, dir, onHome, onDesk
                   aria-label={leaving ? undefined : s.label}
                   aria-hidden={leaving || undefined}
                   inert={leaving || undefined}
-                  data-flip={role}
+                  // layar lebar: data-flip (lembar kiri/kanan). HP: data-flip-m (satu halaman utuh)
+                  data-flip={flip?.wide ? role : undefined}
+                  data-flip-m={flip && !flip.wide ? role : undefined}
+                  data-skip={leaving && skip > 0 ? skip : undefined}
                   style={stackStyle(i)}
                   className="absolute inset-0"
                 >
@@ -301,7 +314,7 @@ export default function BookMode({ section, onSectionChange, dir, onHome, onDesk
                 key={current.id}
                 aria-label={current.label}
                 custom={dir}
-                variants={reduceMotion ? fadeVariants : pageVariants}
+                variants={fadeVariants}
                 initial="enter"
                 animate="center"
                 exit="exit"
@@ -349,10 +362,10 @@ export default function BookMode({ section, onSectionChange, dir, onHome, onDesk
 
         {/* tab panah di pojok bawah buku, separuh nyembul keluar halaman (layar lebar). di HP ada di bar bawah */}
         {prev && (
-          <PageTab dir="prev" label={`Previous: ${prev.label}`} onClick={() => goTo(index - 1)} className="hidden md:flex absolute z-20 left-0 -translate-x-1/2 bottom-2 h-12 w-32" />
+          <PageTab dir="prev" label={`Previous: ${prev.label}`} onClick={() => goTo(index - 1)} onHint={(on) => setCurl(on ? 'prev' : null)} className="hidden md:flex absolute z-20 left-0 -translate-x-1/2 bottom-2 h-12 w-32" />
         )}
         {next && (
-          <PageTab dir="next" label={`Next: ${next.label}`} onClick={() => goTo(index + 1)} className="hidden md:flex absolute z-20 right-0 translate-x-1/2 bottom-2 h-12 w-32" />
+          <PageTab dir="next" label={`Next: ${next.label}`} onClick={() => goTo(index + 1)} onHint={(on) => setCurl(on ? 'next' : null)} className="hidden md:flex absolute z-20 right-0 translate-x-1/2 bottom-2 h-12 w-32" />
         )}
 
         {/* HP miring: tab panah berdiri di kiri-kanan halaman (bar bawah diilangin biar halaman lebih tinggi) */}

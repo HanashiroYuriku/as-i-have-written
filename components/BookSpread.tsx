@@ -136,6 +136,11 @@ export function BookSpread({ left, right, full, trim = 'terracotta', band, patte
             <span className="absolute left-[calc(50%-9px)] inset-y-0 w-0.5 bg-[#fff8e6]/35 blur-[1px]" />
             <span className="absolute left-[calc(50%+8px)] inset-y-0 w-0.5 bg-[#fff8e6]/35 blur-[1px]" />
           </div>
+          {/* lembar kosong tambahan pas lompat lewat medali (mode buku, 13c): numpuk di bawah lembar yang dibalik,
+              ikut keangkat satu-satu, cuma nongol selama dibalik. urutannya kebalik (3, 2, 1) biar lembar 1 yang paling atas */}
+          {[3, 2, 1].map((n) => (
+            <span key={n} data-extra-leaf={n} aria-hidden className={`hidden absolute inset-y-0 w-1/2 ${paper}`} style={paperStyle} />
+          ))}
           {full !== undefined ? (
             <>
               <div data-page="full" className={`relative flex-1 min-h-0 rounded-[10px] ${paper}`} style={paperStyle}>{full}</div>

@@ -21,7 +21,7 @@ Versi: web asli = tag `v1.0.0` / branch `v1` (dikunci). Hasil enhancement ini ma
 | 10 | Constellation.exe (peta skill gaya Flame-Chaser): peta statis + data (10a), pilih node + panel + sambungan ke Projects (10b), zoom + geser peta (10b-2), polish HP (10c) | ✅ selesai |
 | 11 | Hub sampul buku (ADR [0002](decisions/0002-book-cover-hub.md)): hub + mode OS + tombol ✕ (11a), mode buku Dedication → Profile → Chronicles → Resume → Afterword (11b), polish HP + animasi pindah mode (11c) | 🔄 11a + 11b-1 selesai; 11b-2 direview bareng 12a; 11c-1 + 11c-2 selesai (polish HP hub ikut 12f) |
 | 12 | Makin mirip referensi (perbandingan screenshot 1920×1080, 2026-12-09): bingkai buku + trim + tab panah + breadcrumb (12a), sekeliling monitor terang + latar desktop + ikon (12b), ornamen latar halaman: pilar berapi, figur, motif Dedication, pita daun, kartu foto Profile (12c), halaman Mem (12d), Constellation (12e), polish hub (12f) | 🔄 12a selesai (11b-2 ikut disetujui); 12b, 12c, 12d selesai; 12e + 12f selesai (dibandingin sama `../ref/`), nunggu dicek pemilik |
-| 13 | Mode buku beneran kayak buku: bentuk buku (tumpukan kertas, lipatan dalem, Chronicles disamain) (13a), balik halaman di layar lebar + pita ganti warna pelan-pelan (13b), balik halaman di HP + lompat lewat medali + hint sudut kertas (13c) | 🔄 13a + 13b selesai |
+| 13 | Mode buku beneran kayak buku: bentuk buku (tumpukan kertas, lipatan dalem, Chronicles disamain) (13a), balik halaman di layar lebar + pita ganti warna pelan-pelan (13b), balik halaman di HP + lompat lewat medali + hint sudut kertas (13c) | ✅ selesai |
 
 Aturan main: satu tahap selesai → direview pemilik → baru lanjut ke tahap berikutnya.
 
@@ -175,6 +175,10 @@ Tahap 12, makin mirip referensi (keputusan pemilik 2026-12-09). Kerja desain dik
   - Isi yang membentang dua halaman (Dedication, Contents Chronicles) dibalik pake lembar kertas kosong (`data-leaf`), isinya dipotong separuh + muncul lagi pas lembarnya rebah.
   - Pita gak dibelah di jilidan: lapisan dua bagian diurutin bareng (sampul < pita baru < pita lama yang memudar < halaman baru < halaman lama < lembar yang turun), jadi warna pita ganti pelan-pelan (terakota <-> emas) dan bentuk sampul/sudut kertas gak diutak-atik. Tab Chronicles diumpetin selama dibalik.
   - HP + reduced motion tetep geser/fade kayak sebelumnya (HP dikerjain di 13c).
+- 13c (balik halaman di HP, lompat lewat medali, hint sudut kertas, `components/BookMode.tsx` + `components/BookSpread.tsx` + `app/globals.css`, 2026-12-11):
+  - HP/phone-land: satu halaman dibalik utuh 0,6 detik (`data-flip-m`), engselnya di kiri kayak buka buku tipis, maju = halaman lama keangkat, mundur = halaman sebelumnya turun lagi. Reduced motion tetep fade.
+  - Lompat lewat medali/dot (layar lebar): kalo loncatnya lebih dari satu bagian, ikut keangkat 1-3 lembar kertas kosong tambahan (`data-extra-leaf`, jeda 0,12 detik), jadi keliatan beberapa halaman kelewat.
+  - Tab panah di layar lebar disorot (hover/fokus) -> sudut bawah kertas di sisi itu keangkat dikit (`data-curl` + `[data-page]::before`), mati selama dibalik.
 
 ## Temuan di kode
 
