@@ -66,14 +66,18 @@ export default function ExperienceApp() {
   const latest = chapters.length - 1;
 
   return (
-    // latar kosmik gelap di belakang buku
-    <div className="w-full h-full overflow-y-auto md:overflow-hidden [scrollbar-width:none] [&::-webkit-scrollbar]:hidden book-stage p-3 md:px-8 md:pt-11 md:pb-6 md:short:pt-10 md:short:pb-3">
-      <div className="relative md:h-full md:pr-11">
+    // latar kosmik gelap di belakang buku.
+    // mode buku (book:): padding disamain sama app buku lain + kolom tab kanan dibuang, biar posisi + ukuran bukunya
+    // sama persis, jadi pas halaman dibalik sampulnya nyambung di jilidan (13a). tab bab gantinya nyelip di pinggir halaman
+    <div className="w-full h-full overflow-y-auto md:overflow-hidden [scrollbar-width:none] [&::-webkit-scrollbar]:hidden book-stage p-3 md:px-8 md:pt-11 md:pb-6 md:short:pt-10 md:short:pb-3 book:md:p-8 book:md:short:p-4">
+      <div className="relative md:h-full md:pr-11 book:md:pr-0">
         {/* tab terakota "Contents" yang nempel di tepi atas buku */}
+        {/* data-book-extra: di luar buku, diumpetin selama animasi balik halaman mode buku (globals.css) */}
         <button
           type="button"
+          data-book-extra
           onClick={() => openChapter(null)}
-          className={`hidden md:flex absolute z-20 -top-8 right-28 h-12 px-6 pt-1.5 items-start rounded-t-md text-sm font-bold tracking-wide shadow-md transition-colors ${
+          className={`hidden md:flex absolute z-20 -top-8 right-28 h-12 book:md:short:-top-4 book:md:short:h-8 px-6 pt-1.5 items-start rounded-t-md text-sm font-bold tracking-wide shadow-md transition-colors ${
             chapter === null ? 'bg-[#c4653f] text-[#fbeee0]' : 'bg-[#a9583a] text-[#f0d9c4] hover:bg-[#c4653f]'
           }`}
         >
@@ -81,7 +85,7 @@ export default function ExperienceApp() {
         </button>
 
         {/* tab bulat bab: di desktop numpuk di sisi kanan buku, di HP jadi baris di atas buku */}
-        <nav className="flex gap-1 sm:gap-1.5 mb-3 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:overflow-visible md:mb-0 md:flex-col md:gap-2 md:absolute md:z-20 md:right-0 md:top-10 md:short:top-8 md:w-14" aria-label="Chapters">
+        <nav data-book-extra className="flex gap-1 sm:gap-1.5 mb-3 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:overflow-visible md:mb-0 md:flex-col md:gap-2 md:absolute md:z-20 md:right-0 book:md:-right-6 book:md:short:-right-2 md:top-10 md:short:top-8 md:w-14" aria-label="Chapters">
           <ChapterTab active={chapter === null} onClick={() => openChapter(null)} label="Contents">
             <BookOpen size={16} />
           </ChapterTab>
@@ -92,7 +96,8 @@ export default function ExperienceApp() {
           ))}
         </nav>
 
-        <div className="relative z-10 md:h-full">
+        {/* data-book-holder: z-10 ini dilepas selama balik halaman mode buku, biar lapisan buku bisa diurutin bareng bagian lain (globals.css) */}
+        <div data-book-holder className="relative z-10 md:h-full">
           <BookSpread
             trim="gold"
             full={
@@ -282,7 +287,7 @@ function ChapterTab({ active, onClick, label, children }: { active: boolean; onC
       onClick={onClick}
       aria-label={label}
       aria-current={active ? 'page' : undefined}
-      className={`shrink-0 w-9 h-9 sm:w-10 sm:h-10 rounded-full md:w-14 md:h-11 md:short:h-9 md:rounded-l-none md:rounded-r-full md:pl-3 flex items-center justify-center text-sm border shadow-sm transition-all ${
+      className={`shrink-0 w-9 h-9 sm:w-10 sm:h-10 rounded-full md:w-14 md:h-11 md:short:h-9 book:md:short:w-11 book:md:short:pl-2 md:rounded-l-none md:rounded-r-full md:pl-3 flex items-center justify-center text-sm border shadow-sm transition-all ${
         active
           ? 'bg-[#f8f4e6] text-[#b5583a] border-[#c2a878] md:translate-x-2'
           : 'bg-[#e6dcc6] text-[#6b5848] border-[#c9b896] hover:bg-[#f3ead6]'

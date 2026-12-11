@@ -1,5 +1,6 @@
 'use client';
 
+import { useEffect, useState, useSyncExternalStore } from 'react';
 import dynamic from 'next/dynamic';
 import { AnimatePresence, motion, useReducedMotion, type Variants } from 'framer-motion';
 import { Backdrop } from '@/components/HubCover';
@@ -161,6 +162,23 @@ const fadeVariants: Variants = {
   exit: { opacity: 0, transition: { duration: 0.15 } },
 };
 
+// layar lebar (sama persis kayak varian md: di globals.css): di sini halaman dibalik kayak buku (13b).
+// di HP tetep geser, soalnya halamannya numpuk atas-bawah, bukan kiri-kanan
+const WIDE_QUERY = '(min-width: 48rem) and (min-height: 30rem)';
+const subscribeWide = (onChange: () => void) => {
+  const mq = window.matchMedia(WIDE_QUERY);
+  mq.addEventListener('change', onChange);
+  return () => mq.removeEventListener('change', onChange);
+};
+// harus sama sama --flip-half x 2 di globals.css
+const FLIP_MS = 900;
+
+// tebel tumpukan kertas kiri-kanan ngikut posisi baca: makin ke belakang, kiri makin tebel
+const stackStyle = (i: number) => {
+  const read = i / (SECTIONS.length - 1);
+  return { '--stack-l': `${3 + read * 6}px`, '--stack-r': `${9 - read * 6}px` } as React.CSSProperties;
+};
+
 interface BookModeProps {
   section: BookSection;
   // arah dikirim balik biar animasinya tau geser ke mana (state-nya dipegang page.tsx, biar keinget selama sesi)
@@ -179,10 +197,40 @@ export default function BookMode({ section, onSectionChange, dir, onHome, onDesk
   const prev = SECTIONS[index - 1];
   const next = SECTIONS[index + 1];
 
+  const isWide = useSyncExternalStore(subscribeWide, () => window.matchMedia(WIDE_QUERY).matches, () => false);
+  const flipMode = isWide && !reduceMotion;
+
+  // bagian yang lagi dibalik: dicatet pas render (bukan di effect) begitu index dari page.tsx berubah,
+  // jadi bagian lama + baru langsung kepasang bareng di render yang sama
+  const [shown, setShown] = useState(index);
+  const [flip, setFlip] = useState<{ from: number; dir: 1 | -1 } | null>(null);
+  if (index !== shown) {
+    setShown(index);
+    setFlip(flipMode ? { from: shown, dir: index > shown ? 1 : -1 } : null);
+  }
+  useEffect(() => {
+    if (!flip) return;
+    const t = window.setTimeout(() => setFlip(null), FLIP_MS);
+    return () => window.clearTimeout(t);
+  }, [flip]);
+
+  // chunk semua app buku dimuat duluan, biar halaman yang dituju udah ada isinya pas lembarnya dibalik
+  useEffect(() => {
+    void import('@/components/ProfileApp');
+    void import('@/components/ExperienceApp');
+    void import('@/components/ResumeApp');
+    void import('@/components/DedicationApp');
+    void import('@/components/AfterwordApp');
+  }, []);
+
   const goTo = (i: number) => {
-    if (i === index || !SECTIONS[i]) return;
+    // selama lembar masih muter, klik lain dicuekin
+    if (flip || i === index || !SECTIONS[i]) return;
     onSectionChange(SECTIONS[i].id, i > index ? 1 : -1);
   };
+
+  // urutan di array penting: key yang sama di array yang sama = app-nya gak dipasang ulang (state + scroll aman)
+  const mounted = flip ? [flip.from, index] : [index];
 
   return (
     // data-book-mode: latar gelap app buku (.book-stage) dibuang, jadi yang keliatan di belakang buku langit hub
@@ -226,23 +274,45 @@ export default function BookMode({ section, onSectionChange, dir, onHome, onDesk
 
         {/* isolate: z-index di dalem app (mis. tab bab Chronicles) dikurung di halaman, jadi gak nimpa label medali.
             gak ada kotak/bingkai lagi: bukunya sendiri (sampul + halaman) yang jadi bingkai, kayak referensi */}
-        <div className="relative isolate w-full h-full overflow-hidden">
-          <AnimatePresence mode="wait" initial={false} custom={dir}>
-            <motion.section
-              key={current.id}
-              aria-label={current.label}
-              custom={dir}
-              variants={reduceMotion ? fadeVariants : pageVariants}
-              initial="enter"
-              animate="center"
-              exit="exit"
-              className="absolute inset-0"
-            >
-              <div className="relative h-full overflow-y-auto">
-                {current.render({ onOpenApp })}
-              </div>
-            </motion.section>
-          </AnimatePresence>
+        {/* selama dibalik, overflow dilepas biar lembar yang keangkat (jadi lebih gede karena perspektif) gak kepotong */}
+        <div className={`relative isolate w-full h-full ${flip ? 'overflow-visible' : 'overflow-hidden'}`}>
+          {flipMode ? (
+            mounted.map((i) => {
+              const s = SECTIONS[i];
+              const leaving = flip !== null && i === flip.from;
+              const role = flip === null ? undefined : `${leaving ? 'out' : 'in'}-${flip.dir === 1 ? 'fwd' : 'back'}`;
+              return (
+                <section
+                  key={s.id}
+                  aria-label={leaving ? undefined : s.label}
+                  aria-hidden={leaving || undefined}
+                  inert={leaving || undefined}
+                  data-flip={role}
+                  style={stackStyle(i)}
+                  className="absolute inset-0"
+                >
+                  <div className="relative h-full overflow-y-auto">{s.render({ onOpenApp })}</div>
+                </section>
+              );
+            })
+          ) : (
+            <AnimatePresence mode="wait" initial={false} custom={dir}>
+              <motion.section
+                key={current.id}
+                aria-label={current.label}
+                custom={dir}
+                variants={reduceMotion ? fadeVariants : pageVariants}
+                initial="enter"
+                animate="center"
+                exit="exit"
+                className="absolute inset-0"
+              >
+                <div className="relative h-full overflow-y-auto">
+                  {current.render({ onOpenApp })}
+                </div>
+              </motion.section>
+            </AnimatePresence>
+          )}
         </div>
 
         {/* daftar isi: medali disambung benang emas kayak pita pembatas buku, nempel di kanan halaman (layar lebar aja) */}

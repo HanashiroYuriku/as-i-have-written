@@ -17,6 +17,9 @@
 /* "phone-land:" = HP miring: lebar tapi pendek banget. dipake buat ngerapetin yang boros tempat (ikon desktop sebaris, Mem dikecilin) */
 @custom-variant phone-land (@media (width >= 40rem) and (height < 30rem));
 
+/* "book:" = cuma pas app-nya tampil di mode buku (BookMode masang data-book-mode). pake :is biar menang lawan utility biasa */
+@custom-variant book (&:is([data-book-mode] *));
+
 /* judul lagu yang kepanjangan: diem sebentar, geser sampe ujung, diem, balik (dipake bareng animation-direction alternate).
    jaraknya dari --marquee-shift yang diitung di MusicPlayer */
 @keyframes marquee {
@@ -39,6 +42,201 @@ body {
   [data-book-mode] .book-stage {
     background-image: none;
   }
+}
+
+/* --- BALIK HALAMAN di mode buku (layar lebar, tahap 13b) ---
+   BookMode masang dua bagian sekaligus selama --flip-half x 2: yang ditinggal (data-flip="out-*") dan yang dituju ("in-*").
+   maju (fwd): lembar kanan yang lama keangkat muter di jilidan 0 -> -90°, terus lembar kiri yang baru turun 90 -> 0°.
+   mundur (back) kebalikannya.
+   lapisan dua bagian diurutin bareng (bagian-nya sendiri gak dikasih z-index, jadi gak jadi wadah tumpukan sendiri):
+     sampul (dua-duanya, posisinya sama persis) < pita baru (1) < pita lama (2, memudar) < halaman baru (3)
+     < halaman lama (4) < lembar baru yang lagi turun (5).
+   jadi pita warnanya ganti pelan-pelan (terakota <-> emas), bukan kebelah di jilidan, dan bentuk sampul/sudut kertas gak diutak-atik.
+   sengaja di luar @layer biar menang lawan utility overflow-hidden punya app buku */
+:root {
+  --flip-half: 0.45s;
+}
+
+[data-flip] {
+  pointer-events: none;
+}
+
+/* lembar yang keangkat jadi lebih gede (perspektif), jangan sampe kepotong pembungkusnya */
+[data-flip] > div,
+[data-flip] .book-stage,
+[data-flip] [data-pages] {
+  overflow: visible;
+}
+/* z-index pembungkus buku di Chronicles dilepas, kalo nggak bukunya kekurung jadi satu tumpukan */
+[data-flip] [data-book-holder] {
+  z-index: auto;
+}
+[data-flip] [data-gutter],
+[data-flip] [data-book-extra] {
+  visibility: hidden;
+}
+[data-flip] [data-page],
+[data-flip] [data-leaf] {
+  isolation: isolate;
+}
+
+[data-flip^='in'] [data-book-trim] {
+  z-index: 1;
+}
+[data-flip^='out'] [data-book-trim] {
+  z-index: 2;
+  /* sekarang pita lama selalu di atas pita baru, jadi pudarnya bisa sepanjang balik halaman (lebih halus) */
+  animation: flip-trim-out calc(var(--flip-half) * 2) ease-in-out forwards;
+}
+[data-flip^='in'] :is([data-page], [data-leaf]) {
+  z-index: 3;
+}
+[data-flip^='out'] :is([data-page], [data-leaf]) {
+  z-index: 4;
+}
+[data-flip='in-fwd'] :is([data-page='left'], [data-leaf]),
+[data-flip='in-back'] :is([data-page='right'], [data-leaf]) {
+  z-index: 5;
+}
+
+/* lembar yang dibalik */
+[data-flip='out-fwd'] :is([data-page='right'], [data-leaf]) {
+  transform-origin: left center;
+  animation: flip-lift-r var(--flip-half) ease-in forwards;
+}
+[data-flip='out-back'] :is([data-page='left'], [data-leaf]) {
+  transform-origin: right center;
+  animation: flip-lift-l var(--flip-half) ease-in forwards;
+}
+[data-flip='in-fwd'] :is([data-page='left'], [data-leaf]) {
+  transform-origin: right center;
+  animation: flip-land-l var(--flip-half) ease-out var(--flip-half) both;
+}
+[data-flip='in-back'] :is([data-page='right'], [data-leaf]) {
+  transform-origin: left center;
+  animation: flip-land-r var(--flip-half) ease-out var(--flip-half) both;
+}
+
+/* bayangan di lembar yang lagi muter: makin tegak makin gelap */
+[data-flip] :is([data-page], [data-leaf])::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 50;
+  pointer-events: none;
+  border-radius: inherit;
+  opacity: 0;
+}
+[data-flip='out-fwd'] :is([data-page='right'], [data-leaf])::after,
+[data-flip='in-back'] :is([data-page='right'], [data-leaf])::after {
+  background: linear-gradient(to right, rgba(50, 32, 14, 0.1), rgba(50, 32, 14, 0.45));
+}
+[data-flip='out-back'] :is([data-page='left'], [data-leaf])::after,
+[data-flip='in-fwd'] :is([data-page='left'], [data-leaf])::after {
+  background: linear-gradient(to left, rgba(50, 32, 14, 0.1), rgba(50, 32, 14, 0.45));
+}
+[data-flip^='out'] :is([data-page], [data-leaf])::after {
+  animation: flip-shade-up var(--flip-half) ease-in forwards;
+}
+[data-flip^='in'] :is([data-page], [data-leaf])::after {
+  animation: flip-shade-down var(--flip-half) ease-out var(--flip-half) both;
+}
+
+/* isi yang membentang dua halaman (Dedication, Contents Chronicles) gak punya lembar kiri/kanan sendiri:
+   isinya dipotong separuh, terus lembar kertas kosong (data-leaf) yang dibalik di atasnya */
+[data-flip] [data-leaf] {
+  display: block;
+}
+[data-flip='out-fwd'] [data-leaf],
+[data-flip='in-back'] [data-leaf] {
+  left: 50%;
+}
+[data-flip='out-back'] [data-leaf],
+[data-flip='in-fwd'] [data-leaf] {
+  left: 0;
+}
+/* lembar kosongnya muncul pelan (barengan isinya kepotong) dan ilang pelan pas rebah, biar gak kedip */
+[data-flip='out-fwd'] [data-leaf] {
+  animation: flip-lift-r var(--flip-half) ease-in forwards, flip-leaf-in calc(var(--flip-half) * 0.3) linear both;
+}
+[data-flip='out-back'] [data-leaf] {
+  animation: flip-lift-l var(--flip-half) ease-in forwards, flip-leaf-in calc(var(--flip-half) * 0.3) linear both;
+}
+[data-flip='in-fwd'] [data-leaf] {
+  animation: flip-land-l var(--flip-half) ease-out var(--flip-half) both, flip-leaf-out calc(var(--flip-half) * 2) linear both;
+}
+[data-flip='in-back'] [data-leaf] {
+  animation: flip-land-r var(--flip-half) ease-out var(--flip-half) both, flip-leaf-out calc(var(--flip-half) * 2) linear both;
+}
+[data-flip='out-fwd'] [data-page='full'] {
+  animation: flip-cut-right var(--flip-half) ease-in forwards;
+}
+[data-flip='out-back'] [data-page='full'] {
+  animation: flip-cut-left var(--flip-half) ease-in forwards;
+}
+[data-flip='in-fwd'] [data-page='full'] {
+  animation: flip-reveal-left calc(var(--flip-half) * 2) linear forwards;
+}
+[data-flip='in-back'] [data-page='full'] {
+  animation: flip-reveal-right calc(var(--flip-half) * 2) linear forwards;
+}
+
+/* perspektif ditaruh di transform-nya sendiri (bukan property perspective di wadah halaman):
+   property perspective bikin wadahnya jadi tumpukan sendiri, urutan lapisan antar bagian jadi rusak.
+   titik hilangnya di transform-origin = jilidan, sama kayak sebelumnya */
+@keyframes flip-lift-r {
+  from { transform: perspective(3400px) rotateY(0deg); }
+  to { transform: perspective(3400px) rotateY(-90deg); visibility: hidden; }
+}
+@keyframes flip-lift-l {
+  from { transform: perspective(3400px) rotateY(0deg); }
+  to { transform: perspective(3400px) rotateY(90deg); visibility: hidden; }
+}
+@keyframes flip-land-l {
+  from { transform: perspective(3400px) rotateY(90deg); visibility: hidden; }
+  to { transform: perspective(3400px) rotateY(0deg); }
+}
+@keyframes flip-land-r {
+  from { transform: perspective(3400px) rotateY(-90deg); visibility: hidden; }
+  to { transform: perspective(3400px) rotateY(0deg); }
+}
+/* pita bagian lama memudar di atas pita bagian baru */
+@keyframes flip-trim-out {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+@keyframes flip-shade-up {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes flip-shade-down {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+/* isi dua halaman: separuh yang dibalik ilang ketutup lembar kosong, separuh yang baru nongol pas lembarnya udah rebah */
+@keyframes flip-cut-right {
+  from { clip-path: inset(0 0 0 0); }
+  30%, to { clip-path: inset(0 50% 0 0); }
+}
+@keyframes flip-cut-left {
+  from { clip-path: inset(0 0 0 0); }
+  30%, to { clip-path: inset(0 0 0 50%); }
+}
+@keyframes flip-reveal-left {
+  0%, 85% { clip-path: inset(0 0 0 50%); }
+  100% { clip-path: inset(0 0 0 0); }
+}
+@keyframes flip-leaf-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes flip-leaf-out {
+  0%, 85% { opacity: 1; }
+  100% { opacity: 0; }
+}
+@keyframes flip-reveal-right {
+  0%, 85% { clip-path: inset(0 50% 0 0); }
+  100% { clip-path: inset(0 0 0 0); }
 }
 
 /* --- SCROLLBAR: satu gaya buat semua ---

@@ -77,9 +77,15 @@ export function BookSpread({ left, right, full, trim = 'terracotta', band, patte
   const isGold = trim === 'gold';
   const hasLeaves = band === 'leaves' && !isGold;
 
+  // kertas dipasang per lembar (bukan sekali di wadah halaman), biar tiap lembar bisa dibalik sendiri di mode buku (13b).
+  // bayangan dalem per lembar sekalian bikin pinggir deket lipatan agak gelap, kayak kertas yang melengkung ke jilidan
+  const paper = `bg-[#ece5d3] ${pattern ? 'bg-size-[44px_44px]' : 'bg-[radial-gradient(rgba(139,107,74,0.12)_1px,transparent_1px)] bg-size-[18px_18px]'} shadow-[inset_0_0_40px_rgba(90,60,30,0.15)]`;
+  const paperStyle = pattern ? { backgroundImage: TRIANGLE_TILE } : undefined;
+
   return (
     <div className="relative w-full md:h-full">
-      {/* sampul: nongol dikit di sekeliling buku, ngisi padding app (makanya inset-nya ngikut padding terkecil) */}
+      {/* sampul: nongol dikit di sekeliling buku, ngisi padding app (makanya inset-nya ngikut padding terkecil).
+          data-book-trim / data-pages / data-page / data-leaf = pegangan CSS animasi balik halaman (globals.css) */}
       <div
         className="absolute -inset-2 md:-inset-x-5 md:-inset-y-4 md:short:-inset-x-3 md:short:-inset-y-2.5 rounded-[18px] md:rounded-[22px] bg-linear-to-br from-[#33468f] via-[#202c63] to-[#141b42] shadow-[0_24px_60px_rgba(0,0,0,0.6),inset_0_0_0_1px_rgba(228,197,141,0.45),inset_0_0_0_4px_rgba(20,27,66,0.9),inset_0_0_0_5px_rgba(228,197,141,0.25)]"
         aria-hidden
@@ -90,39 +96,56 @@ export function BookSpread({ left, right, full, trim = 'terracotta', band, patte
         <CoverCorner className="-bottom-1 -right-1 -scale-100" />
       </div>
 
-      <div className={`relative w-full md:h-full rounded-[14px] px-1.5 md:px-2 py-6 md:py-7 ${hasLeaves ? 'md:pb-16 md:short:pb-12' : ''} shadow-[0_10px_30px_rgba(0,0,0,0.45)] ${isGold ? 'bg-linear-to-b from-[#d8bb80] via-[#c7a467] to-[#b8955a]' : 'bg-[#b5583a]'}`}>
-        {/* pita daun: nempel pas di bawah halaman, sisa pita di bawahnya terakota polos */}
-        {hasLeaves && (
-          <span
-            className="hidden md:block absolute inset-x-1.5 md:inset-x-2 bottom-[calc(4rem-1.375rem)] md:short:bottom-[calc(3rem-1.375rem)] h-4.5 bg-size-[30px_18px] bg-repeat-x pointer-events-none"
-            style={{ backgroundImage: LEAF_TILE }}
-            aria-hidden
-          />
-        )}
-        {isGold && (
-          <>
-            <span className={`${SCROLL_BAND} top-1.25 md:top-1.75`} style={{ backgroundImage: SCROLL_TILE }} aria-hidden />
-            <span className={`${SCROLL_BAND} bottom-1.25 md:bottom-1.75`} style={{ backgroundImage: SCROLL_TILE }} aria-hidden />
-          </>
-        )}
+      <div className={`relative w-full md:h-full px-1.5 md:px-2 py-6 md:py-7 ${hasLeaves ? 'md:pb-16 md:short:pb-12' : ''}`}>
+        {/* tumpukan kertas di pinggir luar kiri-kanan (layar lebar): garis krem tipis berlapis kayak tebel buku.
+            tebelnya dari --stack-l / --stack-r: di mode buku ngikut posisi baca, di meja sama rata */}
+        <span aria-hidden className="hidden md:block absolute right-full top-3 bottom-3 w-[var(--stack-l,6px)] rounded-l-[3px] bg-[repeating-linear-gradient(90deg,#f4ecd9_0_2px,#c9b48f_2px_3px)] shadow-[-2px_2px_4px_rgba(0,0,0,0.35)]" />
+        <span aria-hidden className="hidden md:block absolute left-full top-3 bottom-3 w-[var(--stack-r,6px)] rounded-r-[3px] bg-[repeating-linear-gradient(270deg,#f4ecd9_0_2px,#c9b48f_2px_3px)] shadow-[2px_2px_4px_rgba(0,0,0,0.35)]" />
 
-        {/* ✦ di keempat sudut pita */}
-        {['top-1 left-3', 'top-1 right-3', 'bottom-1 left-3', 'bottom-1 right-3'].map((pos) => (
-          <span key={pos} className={`absolute ${pos} text-[#f8f4e6] text-base md:text-lg leading-none select-none`} aria-hidden>✦</span>
-        ))}
-
+        {/* pita (terakota / emas) dipisah jadi lapisan sendiri di belakang halaman: pas balik halaman, pita bagian lama
+            memudar di atas pita bagian baru, jadi warnanya ganti pelan-pelan, bukan kebelah di jilidan */}
         <div
-          className={`relative md:h-full rounded-[10px] overflow-hidden bg-[#ece5d3] ${pattern ? 'bg-size-[44px_44px]' : 'bg-[radial-gradient(rgba(139,107,74,0.12)_1px,transparent_1px)] bg-size-[18px_18px]'} flex flex-col md:flex-row shadow-[inset_0_0_40px_rgba(90,60,30,0.15)]`}
-          style={pattern ? { backgroundImage: TRIANGLE_TILE } : undefined}
+          data-book-trim
+          aria-hidden
+          className={`absolute inset-0 rounded-[14px] shadow-[0_10px_30px_rgba(0,0,0,0.45)] ${isGold ? 'bg-linear-to-b from-[#d8bb80] via-[#c7a467] to-[#b8955a]' : 'bg-[#b5583a]'}`}
         >
-          {/* lipatan tengah buku */}
-          <div className="hidden md:block absolute left-1/2 inset-y-0 w-12 -translate-x-1/2 bg-linear-to-r from-transparent via-[#8b6b4a]/15 to-transparent pointer-events-none z-10" />
+          {/* pita daun: nempel pas di bawah halaman, sisa pita di bawahnya terakota polos */}
+          {hasLeaves && (
+            <span
+              className="hidden md:block absolute inset-x-1.5 md:inset-x-2 bottom-[calc(4rem-1.375rem)] md:short:bottom-[calc(3rem-1.375rem)] h-4.5 bg-size-[30px_18px] bg-repeat-x pointer-events-none"
+              style={{ backgroundImage: LEAF_TILE }}
+            />
+          )}
+          {isGold && (
+            <>
+              <span className={`${SCROLL_BAND} top-1.25 md:top-1.75`} style={{ backgroundImage: SCROLL_TILE }} />
+              <span className={`${SCROLL_BAND} bottom-1.25 md:bottom-1.75`} style={{ backgroundImage: SCROLL_TILE }} />
+            </>
+          )}
+
+          {/* ✦ di keempat sudut pita */}
+          {['top-1 left-3', 'top-1 right-3', 'bottom-1 left-3', 'bottom-1 right-3'].map((pos) => (
+            <span key={pos} className={`absolute ${pos} text-[#f8f4e6] text-base md:text-lg leading-none select-none`}>✦</span>
+          ))}
+        </div>
+
+        <div data-pages className="relative md:h-full rounded-[10px] overflow-hidden flex flex-col md:flex-row">
+          {/* lipatan tengah buku: cekungan gelap + garis jilidan + dua kilap tipis di lengkungan kertas */}
+          <div data-gutter aria-hidden className="hidden md:block absolute left-1/2 inset-y-0 w-16 -translate-x-1/2 bg-linear-to-r from-transparent via-[#5c4128]/22 to-transparent pointer-events-none z-10">
+            <span className="absolute left-1/2 inset-y-0 w-px -translate-x-1/2 bg-[#5c4128]/45" />
+            <span className="absolute left-[calc(50%-9px)] inset-y-0 w-0.5 bg-[#fff8e6]/35 blur-[1px]" />
+            <span className="absolute left-[calc(50%+8px)] inset-y-0 w-0.5 bg-[#fff8e6]/35 blur-[1px]" />
+          </div>
           {full !== undefined ? (
-            <div className="relative flex-1 min-h-0">{full}</div>
+            <>
+              <div data-page="full" className={`relative flex-1 min-h-0 rounded-[10px] ${paper}`} style={paperStyle}>{full}</div>
+              {/* lembar kosong buat animasi balik halaman isi yang membentang dua halaman (cuma nongol pas lagi dibalik) */}
+              <span data-leaf aria-hidden className={`hidden absolute inset-y-0 w-1/2 z-20 ${paper}`} style={paperStyle} />
+            </>
           ) : (
             <>
-              <div className="relative flex-1 min-h-0">{left}</div>
-              <div className="relative flex-1 min-h-0 border-t md:border-t-0 border-[#d3c5af]">{right}</div>
+              <div data-page="left" className={`relative flex-1 min-h-0 rounded-t-[10px] md:rounded-tr-none md:rounded-l-[10px] ${paper}`} style={paperStyle}>{left}</div>
+              <div data-page="right" className={`relative flex-1 min-h-0 border-t md:border-t-0 border-[#d3c5af] rounded-b-[10px] md:rounded-bl-none md:rounded-r-[10px] ${paper}`} style={paperStyle}>{right}</div>
             </>
           )}
         </div>
