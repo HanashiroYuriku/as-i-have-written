@@ -106,6 +106,7 @@ export function BookSpread({ left, right, full, trim = 'terracotta', band, patte
             memudar di atas pita bagian baru, jadi warnanya ganti pelan-pelan, bukan kebelah di jilidan */}
         <div
           data-book-trim
+          data-leaves={hasLeaves || undefined}
           aria-hidden
           className={`absolute inset-0 rounded-[14px] shadow-[0_10px_30px_rgba(0,0,0,0.45)] ${isGold ? 'bg-linear-to-b from-[#d8bb80] via-[#c7a467] to-[#b8955a]' : 'bg-[#b5583a]'}`}
         >
