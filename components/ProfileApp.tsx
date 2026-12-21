@@ -4,22 +4,7 @@ import { motion } from 'framer-motion';
 import Image from 'next/image';
 import { BookCloud, BookSpread } from './BookSpread';
 import { BookBrazier, KneelingFigure } from './BookOrnaments';
-
-const techStack = [
-  { name: 'Golang', isCore: true },
-  { name: 'C#', isCore: true },
-  { name: '.NET', isCore: true },
-  { name: 'MySQL', isCore: true },
-  { name: 'PostgreSQL', isCore: true },
-  { name: 'Redis', isCore: true },
-  { name: 'Docker', isCore: true },
-  { name: 'Next.js', isCore: true },
-  { name: 'Laravel', isCore: false },
-  { name: 'PHP', isCore: false },
-  { name: 'TypeScript', isCore: false },
-  { name: 'PowerBI', isCore: false },
-  { name: 'Tableau', isCore: false },
-];
+import { profile } from '@/data/profile';
 
 const PHOTO = '/profile-pict-ayaka.jpeg';
 
@@ -70,10 +55,7 @@ export default function ProfileApp() {
             </div>
 
             <p className="text-sm md:text-base leading-relaxed mb-8 md:compact:mb-5 text-[#5c4b3f] font-medium">
-              I am an Informatics graduate from Universitas Atma Jaya Yogyakarta.
-              With a strong focus on backend development, I&apos;ve worked with technologies like
-              Golang, C#, .NET, and Next.js. I enjoy learning new things
-              and solving complex problems.
+              {profile.bio}
             </p>
 
             <div className="mt-auto">
@@ -82,7 +64,7 @@ export default function ProfileApp() {
                 <span className="flex-1 h-px bg-[#c2a878]/60" />
               </div>
               <div className="flex flex-wrap gap-2">
-                {techStack.map((tech) => (
+                {profile.techStack.map((tech) => (
                   <span
                     key={tech.name}
                     className={`px-3 py-1 rounded-sm text-xs font-bold cursor-default transition-colors ${

@@ -1,3 +1,4 @@
+import { profile } from '@/data/profile';
 import { projects } from '@/data/projects';
 
 // daftar URL situs (15b): / = sampul, /book/<bagian> = mode buku, /desk/<app> = meja + app-nya,
@@ -35,8 +36,7 @@ export function parsePath(path: string): AppRoute {
   return app === 'projects' && third ? { screen: 'os', app, project: third } : { screen: 'os', app };
 }
 
-// judul tab per halaman. app pake nama fungsinya (bukan "Transmission.exe") biar kebaca di tab + hasil pencarian
-const OWNER = 'Dionisius Geovanni Caesario';
+// nama halaman, dipake di judul tab + teks HTML dari server. app pake nama fungsinya (bukan "Transmission.exe") biar kebaca di tab + hasil pencarian
 const SECTION_TITLES: Record<BookSection, string> = {
   dedication: 'Dedication',
   prologue: 'Prologue',
@@ -54,12 +54,14 @@ const APP_TITLES: Record<AppId, string> = {
   wallpaper: 'Wallpaper',
 };
 
-export function titleOf(route: AppRoute): string {
-  if (route.screen === 'hub') return `As I've Written | ${OWNER}`;
-  if (route.screen === 'book') return `${SECTION_TITLES[route.section]} | ${OWNER}`;
+export function nameOf(route: AppRoute): string {
+  if (route.screen === 'hub') return "As I've Written";
+  if (route.screen === 'book') return SECTION_TITLES[route.section];
   const project = projects.find((p) => p.slug === route.project);
-  return `${project?.title ?? (route.app ? APP_TITLES[route.app] : "The Author's Desk")} | ${OWNER}`;
+  return project?.title ?? (route.app ? APP_TITLES[route.app] : "The Author's Desk");
 }
+
+export const titleOf = (route: AppRoute) => `${nameOf(route)} | ${profile.name}`;
 
 // semua URL yang valid, dibikin statis pas build. /book tanpa bagian = mulai dari halaman pertama
 export const allPaths: string[] = [

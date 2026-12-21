@@ -23,7 +23,7 @@ Versi: web asli = tag `v1.0.0` / branch `v1` (dikunci). Hasil enhancement ini ma
 | 12 | Makin mirip referensi (perbandingan screenshot 1920×1080, 2026-12-09): bingkai buku + trim + tab panah + breadcrumb (12a), sekeliling monitor terang + latar desktop + ikon (12b), ornamen latar halaman: pilar berapi, figur, motif Dedication, pita daun, kartu foto Profile (12c), halaman Mem (12d), Constellation (12e), polish hub (12f) | ✅ selesai |
 | 13 | Mode buku beneran kayak buku: bentuk buku (tumpukan kertas, lipatan dalem, Chronicles disamain) (13a), balik halaman di layar lebar + pita ganti warna pelan-pelan (13b), balik halaman di HP + lompat lewat medali + hint sudut kertas (13c) | ✅ selesai |
 | 14 | Balik halaman lebih halus + realistis: layar lebar (14a), HP: cuma kertasnya yang muter, sampul diem (14b) | ✅ selesai |
-| 15 | Performa, navigasi, SEO: cover lagu + isi yang gak akurat (15a), URL per app + tombol Back (15b-1), Back buat gambar layar penuh + Colophon + judul tab (15b-2), halaman 404 (15b-3), HTML awal + SEO + font (15c) | 🔄 15a + 15b selesai |
+| 15 | Performa, navigasi, SEO: cover lagu + isi yang gak akurat (15a), URL per app + tombol Back (15b-1), Back buat gambar layar penuh + Colophon + judul tab (15b-2), halaman 404 (15b-3), HTML dari server (15c-1), SEO + preview link (15c-2), font (15c-3) | 🔄 15a + 15b + 15c-1 selesai |
 
 Aturan main: satu tahap selesai → direview pemilik → baru lanjut ke tahap berikutnya.
 
@@ -195,6 +195,7 @@ Tahap 12, makin mirip referensi (keputusan pemilik 2026-12-09). Kerja desain dik
   - Belum dicek di HP asli: gestur geser buat Back di iPhone punya animasi sendiri, bisa kerasa dobel sama animasi kita.
 - 15b-2 (Back buat lapisan + judul tab, 2026-12-21): gambar layar penuh (Projects, Chronicles, sertifikat Resume) + Colophon dapet satu entri riwayat lewat `lib/useOverlay.ts`, jadi Back nutup lapisannya aja. Refresh pas lapisannya kebuka = entrinya dibuang. Esc di Colophon sekarang nutup Colophon doang (dulu app di belakangnya ikut ketutup). Judul tab per halaman dari `titleOf` di `lib/routes.ts`, app pake nama fungsinya (Experience, Skills, Contact, ...).
 - 15b-3 (halaman 404, `app/not-found.tsx`, 2026-12-21): selembar kertas kesobek dari jilidan di atas `Backdrop` hub, baris kosong + goresan pena yang berhenti, tombol ke sampul + meja. Sengaja di luar `HomeShell`, jadi gak lewat loader. Kepake buat semua URL di luar daftar `lib/routes.ts`, termasuk slug project yang salah.
+- 15c-1 (HTML dari server, 2026-12-21): tiap URL punya versi teks polos (`components/PageText.tsx`, isinya dari `data/*`), soalnya dulu `<body>` dari server kosong. Teksnya di belakang layar gelap `HomeShell`, disembunyiin `BeforeShell` begitu JS siap; kalo JS mati, teks itu yang tampil (varian `noscript:`). Email + nomor telepon sengaja gak ditulis di HTML. Bio + tech stack Profile pindah ke `data/profile.ts`.
 
 ## Temuan di kode
 

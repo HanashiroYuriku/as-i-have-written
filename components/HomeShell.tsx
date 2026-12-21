@@ -205,7 +205,8 @@ export default function HomeShell() {
   const screenTitle = screen === 'os' ? "The Author's Desk" : 'A Story About Tomorrow, Dedicated to You';
 
   if (isChecking) {
-    return <main className="w-full h-screen bg-slate-900"></main>;
+    // teks HTML dari server (PageText) ada di belakang ini. kalo JS mati, layar gelapnya ilang biar teksnya kebaca
+    return <main className="w-full h-screen bg-slate-900 noscript:hidden"></main>;
   }
 
   return (

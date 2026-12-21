@@ -12,6 +12,7 @@ Web portfolio pribadi bertema UI "As I've Written" (Honkai: Star Rail, Amphoreus
 ## Struktur
 - `components/HomeShell.tsx`: shell situs (preloader, hub, mode buku, desktop, wallpaper, menu ikon, music player, jam, `SystemWindow`). Dipasang di `app/(site)/layout.tsx`, layar yang tampil ngikut URL.
 - `lib/routes.ts` + `lib/navigation.ts`: daftar URL + pindah halaman (ADR 0003). Pindah layar/app selalu lewat sini, jangan pake state sendiri. Lapisan layar penuh baru (dialog, viewer) pake `lib/useOverlay.ts` biar Back nutup lapisannya.
+- `components/PageText.tsx`: versi teks tiap halaman buat mesin pencari + tanpa JS. Nambah app / bagian buku = isi juga di sini (TypeScript yang ngingetin).
 - `components/*App.tsx`: isi tiap "aplikasi" (Profile, Experience/Chronicles, Projects, Resume, Contact, Wallpaper/Display).
 - `data/*.ts`: **semua konten** ada di sini. Update konten = edit data, bukan komponen.
 - `context/WallpaperContext.tsx`: satu-satunya state global (wallpaper + flag video lagi diputar).
