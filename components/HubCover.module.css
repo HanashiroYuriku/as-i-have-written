@@ -114,16 +114,16 @@
   transform: rotateX(90deg);
 }
 
-/* pantulan buku di air: dibalik atas-bawah + agak blur */
+/* pantulan buku di air: sampul dicerminin di pinggir bawah buku (di dalem .body, jadi pinggirnya nempel terus).
+   skewX = 2x miringnya buku (rotateZ 4deg di .body), biar arah pantulannya balik kayak cermin air, bukan nerusin miringnya buku.
+   makin jauh dari buku makin pudar (elemennya kebalik, jadi "to top" = ke bawah di layar) */
 .reflection {
-  transform: scaleY(-1);
+  inset: 0;
+  transform-origin: center bottom;
+  transform: translateY(-2px) skewX(8deg) scaleY(-1);
   filter: blur(2px);
-}
-
-/* wadah pantulan: makin jauh dari buku makin pudar */
-.water {
-  -webkit-mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.3), transparent 85%);
-  mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.3), transparent 85%);
+  -webkit-mask-image: linear-gradient(to top, rgba(0, 0, 0, 0.34), transparent 34%);
+  mask-image: linear-gradient(to top, rgba(0, 0, 0, 0.34), transparent 34%);
 }
 
 /* garis kilau di permukaan air */

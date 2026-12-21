@@ -254,7 +254,7 @@ function CoverArt() {
 }
 
 // buku 3D: kotak 6 muka (depan = SVG sampul, sisanya div), miringnya diatur CSS + posisi kursor.
-// dipake dua kali: buku asli + pantulan di air. open = sampulnya kebuka (animasi masuk mode buku, 11c)
+// open = sampulnya kebuka (animasi masuk mode buku, 11c)
 function Book3D({ open = false }: { open?: boolean }) {
   return (
     <div className={styles.scene}>
@@ -270,6 +270,20 @@ function Book3D({ open = false }: { open?: boolean }) {
             <CoverArt />
           </div>
           <div className={styles.coverIn} />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// pantulan buku di air: miringnya sama persis kayak buku asli (kelas scene + body yang sama, ikut ngelirik kursor juga),
+// terus sampulnya dicerminin di pinggir bawah buku. jadi selalu nempel, gak ada celah / geser
+function BookReflection() {
+  return (
+    <div className={styles.scene}>
+      <div className={styles.body}>
+        <div className={`${styles.face} ${styles.reflection}`}>
+          <CoverArt />
         </div>
       </div>
     </div>
@@ -474,6 +488,10 @@ export default function HubCover({ onSelect, onReward }: HubCoverProps) {
             }
             className="relative flex flex-col items-center"
           >
+            {/* pantulan: numpuk pas di posisi buku, digambar duluan biar sambungannya ketutup buku */}
+            <div className={`absolute inset-0 pointer-events-none ${fadeAside}`} aria-hidden>
+              <BookReflection />
+            </div>
             {/* glow-nya di wadah luar: filter di elemen 3D-nya sendiri bikin bukunya jadi gepeng */}
             {/* bukunya bisa diklik = buka mode buku (sama kayak entri "As I've Written") */}
             <button
@@ -481,15 +499,10 @@ export default function HubCover({ onSelect, onReward }: HubCoverProps) {
               type="button"
               onClick={() => go('book')}
               aria-label="Open the book"
-              className="block cursor-pointer rounded drop-shadow-[0_0_34px_rgba(170,190,255,0.5)] transition-[filter] hover:drop-shadow-[0_0_44px_rgba(190,205,255,0.75)] focus-visible:outline-2 focus-visible:outline-offset-8 focus-visible:outline-[#8fa6ff]"
+              className="relative block cursor-pointer rounded drop-shadow-[0_0_34px_rgba(170,190,255,0.5)] transition-[filter] hover:drop-shadow-[0_0_44px_rgba(190,205,255,0.75)] focus-visible:outline-2 focus-visible:outline-offset-8 focus-visible:outline-[#8fa6ff]"
             >
               <Book3D open={leaving === 'book'} />
             </button>
-            <div className={`absolute top-full h-[calc(var(--bh)*0.35)] overflow-hidden pointer-events-none ${styles.water} ${fadeAside}`} aria-hidden>
-              <div className={styles.reflection}>
-                <Book3D />
-              </div>
-            </div>
           </motion.div>
         </div>
 
