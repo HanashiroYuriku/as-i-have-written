@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Cormorant_Garamond, Great_Vibes, JetBrains_Mono, Noto_Sans, Space_Grotesk } from "next/font/google";
+import { SITE_DESCRIPTION, SITE_URL } from "@/lib/seo";
 import "./globals.css";
 
 // font di-host sendiri lewat next/font, dipake lewat CSS variable (sekarang baru dipake loader)
@@ -20,17 +21,11 @@ const cormorant = Cormorant_Garamond({
 // font tulisan tangan buat tanda tangan (mis. di panel Colophon)
 const greatVibes = Great_Vibes({ subsets: ["latin"], weight: "400", variable: "--font-signature" });
 
+// judul, deskripsi, + preview link tiap halaman ada di lib/seo.ts. di sini cuma yang berlaku buat semua (termasuk 404)
 export const metadata: Metadata = {
-  // domain asli (Vercel + domain dari Cloudflare), dipake buat bikin URL absolut gambar preview /og
-  metadataBase: new URL('https://dionisius.seleniasync.com'),
-  title: "As I've Written | Dionisius Geovanni Caesario",
-  description: "Dionisius Geovanni Caesario's personal profile website, showcasing projects, skills, and contact information in a unique terminal-inspired design.",
-  // gambar preview link, digambar di app/og/route.tsx
-  openGraph: {
-    title: "As I've Written",
-    description: 'A Story About Tomorrow, Dedicated to You',
-    images: [{ url: '/og', width: 1200, height: 630, alt: "As I've Written: a story about tomorrow, dedicated to you" }],
-  },
+  // dipake buat bikin URL absolut (canonical + gambar preview /og)
+  metadataBase: new URL(SITE_URL),
+  description: SITE_DESCRIPTION,
   // biar di X/Twitter gambarnya tampil gede
   twitter: { card: 'summary_large_image', images: ['/og'] },
 };
