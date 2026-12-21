@@ -2,7 +2,7 @@
 
 Tujuan: tampilan yang **udah ada** (desktop + 6 app + loader) di-enhance supaya semirip mungkin dengan UI "As I've Written" di Honkai: Star Rail. Acuan visualnya ada di [design/hsr-reference.md](design/hsr-reference.md).
 
-Versi: web asli = tag `v1.0.0` / branch `v1` (dikunci). Hasil enhancement ini masuk ke `master` dan dirilis sebagai **`v2.0.0`** (udah dirilis: tag `v2.0.0`, tahap 0–9 selesai). Tahap 10–13 dirilis sebagai **`v2.1.0`** (tag `v2.1.0`, 2026-12-21). Patch keamanan `next`/`sharp` udah dikerjain setelah rilis (2026-12-09, lihat bagian "Dependency").
+Versi: web asli = tag `v1.0.0` / branch `v1` (dikunci). Hasil enhancement ini masuk ke `master` dan dirilis sebagai **`v2.0.0`** (udah dirilis: tag `v2.0.0`, tahap 0–9 selesai). Tahap 10–13 dirilis sebagai **`v2.1.0`** (tag `v2.1.0`, 2026-12-21), tahap 14 sebagai **`v2.1.1`** (tag `v2.1.1`, 2026-12-21). Patch keamanan `next`/`sharp` udah dikerjain setelah rilis (2026-12-09, lihat bagian "Dependency").
 
 ## Status tahap
 
@@ -81,7 +81,7 @@ Pilihan default di tahap 7 (diambil agent, belum dikonfirmasi pemilik):
 - Judul layar utama di header: "A Story About Tomorrow, Dedicated to You" (pilihan pemilik, gantiin "Beyond Mythology" yang merupakan nama desktop di game). Tagline di dalam layar (`HeroHeader`) dihapus biar area desktop lebih lega.
 - Ikon desktop diganti ilustrasi dua warna putih + biru periwinkle buatan sendiri (`components/DesktopIcons.tsx`), kotaknya gelap transparan bergradasi tanpa garis tepi, ikut gaya referensi.
 - Aturan font (disetujui pemilik): **mode komputer/OS pakai mono** (JetBrains Mono): Contact, Display, Projects, label ikon desktop, breadcrumb header, UID, label Author's Reward, Main Menu, tanggal + jam, tagline, music player. **Mode buku tetap** pakai font buku (Profile, Chronicles, Resume, Colophon). Kutipan epilog tetap serif miring, loader tetap sans multibahasa.
-- Versi di Colophon ditulis `2.0.0` di data. `package.json` udah disamain jadi `2.0.0` waktu rilis `v2.0.0`. Dua-duanya naik ke `2.1.0` waktu rilis `v2.1.0`.
+- Versi di Colophon ditulis `2.0.0` di data. `package.json` udah disamain jadi `2.0.0` waktu rilis `v2.0.0`. Dua-duanya naik bareng tiap rilis (sekarang `2.1.1`).
 - Scrollbar global (cyan, warisan tema lama) disembunyiin di app buku (Profile, Chronicles, Resume) karena nggak nyambung. Daftar Recap pakai scrollbar tipis warna emas.
 
 Tahap 8 (polish HP, hasil cek pakai Chrome headless di 390×844, 360×740, dan 844×390):
