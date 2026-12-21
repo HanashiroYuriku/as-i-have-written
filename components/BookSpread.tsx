@@ -88,7 +88,7 @@ export function BookSpread({ left, right, full, trim = 'terracotta', band, patte
           data-book-cover / data-book-trim / data-pages / data-page / data-leaf = pegangan CSS animasi balik halaman (globals.css) */}
       <div
         data-book-cover
-        className="absolute -inset-2 md:-inset-x-5 md:-inset-y-4 md:short:-inset-x-3 md:short:-inset-y-2.5 rounded-[18px] md:rounded-[22px] bg-linear-to-br from-[#33468f] via-[#202c63] to-[#141b42] shadow-[0_24px_60px_rgba(0,0,0,0.6),inset_0_0_0_1px_rgba(228,197,141,0.45),inset_0_0_0_4px_rgba(20,27,66,0.9),inset_0_0_0_5px_rgba(228,197,141,0.25)]"
+        className="absolute -inset-2 md:-inset-x-5 md:-inset-y-4 md:short:-inset-x-3 md:short:-inset-y-2.5 rounded-[18px] md:rounded-[22px] bg-linear-to-br from-[#33468f] via-[#202c63] to-[#141b42] shadow-[var(--cover-drop),inset_0_0_0_1px_rgba(228,197,141,0.45),inset_0_0_0_4px_rgba(20,27,66,0.9),inset_0_0_0_5px_rgba(228,197,141,0.25)]"
         aria-hidden
       >
         <CoverCorner className="-top-1 -left-1" />

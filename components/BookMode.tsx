@@ -277,6 +277,15 @@ export default function BookMode({ section, onSectionChange, onHome, onDesk, onO
         {/* pena bulu di belakang pinggir kanan buku: separuhnya ketutup halaman, sisanya nyembul ke kanan (layar lebar aja) */}
         <Quill className="hidden md:block absolute -right-18 -top-6 h-[82%] w-auto rotate-[8deg] pointer-events-none drop-shadow-[0_0_14px_rgba(246,169,207,0.45)]" />
 
+        {/* bayangan buku (16b): satu lapisan diem di luar wadah halaman, jadi gak kepotong overflow dan gak ikut dibalik.
+            inset-nya = posisi sampul di BookSpread (padding app dikurangi sampul yang nongol). di HP atasnya diturunin,
+            soalnya di Chapters ada baris tab di atas buku. bayangan bawaan sampul dimatiin lewat --cover-drop (globals.css) */}
+        <div
+          data-book-shadow
+          aria-hidden
+          className="absolute inset-x-1 top-16 bottom-1 md:inset-x-3 md:inset-y-4 md:short:inset-x-1 md:short:inset-y-1.5 rounded-[18px] md:rounded-[22px] pointer-events-none shadow-[0_2px_5px_rgba(2,4,16,0.7),0_14px_22px_-6px_rgba(2,4,16,0.65),0_34px_48px_-14px_rgba(2,4,16,0.75)]"
+        />
+
         {/* isolate: z-index di dalem app (mis. tab bab Chronicles) dikurung di halaman, jadi gak nimpa label medali.
             gak ada kotak/bingkai lagi: bukunya sendiri (sampul + halaman) yang jadi bingkai, kayak referensi */}
         {/* selama dibalik, overflow dilepas biar lembar yang keangkat (jadi lebih gede karena perspektif) gak kepotong */}

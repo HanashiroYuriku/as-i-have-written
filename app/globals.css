@@ -44,6 +44,14 @@ body {
   }
 }
 
+/* bayangan sampul buku (dipake BookSpread). di mode buku dimatiin, gantinya satu lapisan di BookMode (data-book-shadow) */
+:root {
+  --cover-drop: 0 24px 60px rgba(0, 0, 0, 0.6);
+}
+[data-book-mode] {
+  --cover-drop: 0 0 #0000;
+}
+
 /* --- BALIK HALAMAN di mode buku (layar lebar, tahap 13b) ---
    BookMode masang dua bagian sekaligus selama --flip-half x 2: yang ditinggal (data-flip="out-*") dan yang dituju ("in-*").
    maju (fwd): lembar kanan yang lama keangkat muter di jilidan 0 -> -90°, terus lembar kiri yang baru turun 90 -> 0°.
