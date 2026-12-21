@@ -170,7 +170,7 @@ const subscribeWide = (onChange: () => void) => {
 };
 // harus sama sama durasi di globals.css: --flip-half x 2 (layar lebar), --flip-m (HP)
 const FLIP_MS = 1100;
-const FLIP_M_MS = 600;
+const FLIP_M_MS = 800;
 // lompat lewat medali (mis. Dedication -> Epilogue): lembar kosong tambahan yang ikut kebalik, maksimal segini
 const MAX_SKIP_LEAVES = 3;
 

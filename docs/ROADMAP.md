@@ -22,7 +22,7 @@ Versi: web asli = tag `v1.0.0` / branch `v1` (dikunci). Hasil enhancement ini ma
 | 11 | Hub sampul buku (ADR [0002](decisions/0002-book-cover-hub.md)): hub + mode OS + tombol ✕ (11a), mode buku Dedication → Profile → Chronicles → Resume → Afterword (11b), polish HP + animasi pindah mode (11c) | ✅ selesai (polish HP hub ikut 12f) |
 | 12 | Makin mirip referensi (perbandingan screenshot 1920×1080, 2026-12-09): bingkai buku + trim + tab panah + breadcrumb (12a), sekeliling monitor terang + latar desktop + ikon (12b), ornamen latar halaman: pilar berapi, figur, motif Dedication, pita daun, kartu foto Profile (12c), halaman Mem (12d), Constellation (12e), polish hub (12f) | ✅ selesai |
 | 13 | Mode buku beneran kayak buku: bentuk buku (tumpukan kertas, lipatan dalem, Chronicles disamain) (13a), balik halaman di layar lebar + pita ganti warna pelan-pelan (13b), balik halaman di HP + lompat lewat medali + hint sudut kertas (13c) | ✅ selesai |
-| 14 | Balik halaman lebih halus + realistis: layar lebar (14a), HP: cuma kertasnya yang muter, sampul diem (14b) | 🔄 14a selesai |
+| 14 | Balik halaman lebih halus + realistis: layar lebar (14a), HP: cuma kertasnya yang muter, sampul diem (14b) | ✅ selesai |
 
 Aturan main: satu tahap selesai → direview pemilik → baru lanjut ke tahap berikutnya.
 
@@ -185,6 +185,10 @@ Tahap 12, makin mirip referensi (keputusan pemilik 2026-12-09). Kerja desain dik
   - Lengkungan kertas = ilusi cahaya (garis terang geser di `::after`), bentuknya tetep rata. Versi strip yang beneran melengkung sengaja belum dibikin (berat, isi halaman harus digandain); dicoba cuma kalo ilusi ini kurang.
   - Bayangan jatuh di halaman diem di bawah lembar (`flip-cast-*`). Lipatan tengah + tab Chronicles gak kedip lagi. Isi dua halaman naik ke atas halaman lama sebelum lembar kosongnya memudar.
   - Bagian yang punya pita daun (`data-leaves`, halamannya lebih pendek): tinggi halaman satunya nyusul pelan-pelan (`flip-strip-grow`).
+- 14b (balik halaman di HP, `app/globals.css` + `data-book-cover` di `components/BookSpread.tsx`, 2026-12-21):
+  - Yang keliatan muter cuma kertasnya. Aslinya satu bagian utuh yang muter (biar posisi scroll aman), tapi sampul (`data-book-cover`) + pitanya dipudarin, sampul yang diem punya bagian satunya.
+  - Tempo 0,6 -> 0,8 detik (`--flip-m` + `FLIP_M_MS` harus sama). Kurva, garis terang, bayangan jatuh, sama miringnya ikut 14a.
+  - HP miring: perspektif dijauhin (`--flip-m-persp`), soalnya kertasnya lebih lebar dan tadinya menuhin layar.
 
 ## Temuan di kode
 
