@@ -24,6 +24,7 @@ Versi: web asli = tag `v1.0.0` / branch `v1` (dikunci). Hasil enhancement ini ma
 | 13 | Mode buku beneran kayak buku: bentuk buku (tumpukan kertas, lipatan dalem, Chronicles disamain) (13a), balik halaman di layar lebar + pita ganti warna pelan-pelan (13b), balik halaman di HP + lompat lewat medali + hint sudut kertas (13c) | ✅ selesai |
 | 14 | Balik halaman lebih halus + realistis: layar lebar (14a), HP: cuma kertasnya yang muter, sampul diem (14b) | ✅ selesai |
 | 15 | Performa, navigasi, SEO: cover lagu + isi yang gak akurat (15a), URL per app + tombol Back (15b-1), Back buat gambar layar penuh + Colophon + judul tab (15b-2), halaman 404 (15b-3), HTML dari server (15c-1), SEO + preview link (15c-2), font (15c-3) | ✅ selesai |
+| 16 | Hidupin buku + hub: pantulan buku nempel di buku yang miring (16a), bayangan buku kebuka gak kepotong / lompat pas dibalik (16b), satu garis kelopak nyerong yang ngalir searah garisnya + kristal naik-turun di hub (16c) | ✅ selesai |
 
 Aturan main: satu tahap selesai → direview pemilik → baru lanjut ke tahap berikutnya.
 

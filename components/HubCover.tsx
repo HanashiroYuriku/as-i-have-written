@@ -20,11 +20,12 @@ const BOOK_SIZE = '[--bh:min(42vh,24rem)] md:[--bh:min(60vh,40rem)] phone-land:[
 
 // kristal biru nyala di hub (posisi % layar, lebar px, miring derajat). kiri bawah kayak referensi (12f)
 const HUB_CRYSTALS = [
-  { left: '2%', top: '47%', w: 18, rot: -35 },
-  { left: '5%', top: '70%', w: 26, rot: -62 },
-  { left: '19%', top: '66%', w: 14, rot: 20 },
-  { left: '23%', top: '50%', w: 10, rot: -10 },
-  { left: '84%', top: '78%', w: 12, rot: 30 },
+  // dur = lama sekali naik-turun (detik), delay negatif biar gak barengan
+  { left: '2%', top: '47%', w: 18, rot: -35, dur: 8.5, delay: -2 },
+  { left: '5%', top: '70%', w: 26, rot: -62, dur: 10, delay: -6.5 },
+  { left: '19%', top: '66%', w: 14, rot: 20, dur: 7.5, delay: -4 },
+  { left: '23%', top: '50%', w: 10, rot: -10, dur: 7, delay: -1 },
+  { left: '84%', top: '78%', w: 12, rot: 30, dur: 9, delay: -5 },
 ];
 
 const NAVY = '#0d1747';
@@ -132,6 +133,26 @@ const PETALS = PETAL_STREAMS.flatMap((st, si) =>
     };
   }),
 );
+// versi hub: satu garis kelopak nyerong dari kiri bawah ke kanan atas, ngalir searah garisnya.
+// digambar rata dulu di bidang 1600x200 (garisnya di tengah), nanti bidangnya yang dimiringin.
+// dua lapis di garis yang sama: deket (gede, cepet) + jauh (kecil, agak nyebar, lebih pelan), biar ada kedalaman
+const PETAL_LANES = [
+  { count: 34, width: 110, size: 5, dur: 85 },
+  { count: 38, width: 70, size: 8, dur: 60 },
+].map((lane, li) => ({
+  ...lane,
+  petals: Array.from({ length: lane.count }, (_, i) => {
+    const n = 500 + li * 100 + i;
+    return {
+      x: ((i + hash(n + 7)) / lane.count) * 1600,
+      // dua angka acak dijumlah = kebanyakan ngumpul di tengah garis, makin ke pinggir makin jarang
+      y: 100 + (hash(n + 53) + hash(n + 61) - 1) * lane.width,
+      s: lane.size + hash(n + 91) * 6,
+      rot: hash(n + 13) * 360,
+      o: 0.5 + hash(n + 29) * 0.5,
+    };
+  }),
+}));
 // satu kelopak sakura (ujungnya belah dikit), pangkalnya di (0,0), panjangnya 1 satuan ke atas
 const PETAL_PATH = 'M0 0 C-0.5 -0.3 -0.45 -0.85 -0.12 -1 L0 -0.86 L0.12 -1 C0.45 -0.85 0.5 -0.3 0 0Z';
 
@@ -290,9 +311,27 @@ function BookReflection() {
   );
 }
 
+// sekumpulan kelopak + glow pink-ungunya (feGaussianBlur dobel, warnanya dikuatin lewat drop-shadow)
+function Petals({ petals }: { petals: typeof PETALS }) {
+  return (
+    <g filter="url(#hub-bloom)" className="drop-shadow-[0_0_6px_rgba(255,110,200,0.9)]">
+      {petals.map((p, i) => (
+        <path
+          key={i}
+          d={PETAL_PATH}
+          transform={`translate(${fmt(p.x)} ${fmt(p.y)}) rotate(${fmt(p.rot)}) scale(${fmt(p.s)} ${fmt(p.s * 1.5)})`}
+          fill="url(#hub-petal)"
+          opacity={fmt(p.o)}
+        />
+      ))}
+    </g>
+  );
+}
+
 // background: langit, siluet jauh, lantai air. garis cakrawala di --horizon (dipasang sama yang make).
 // dipake juga di mode buku
-export function Backdrop() {
+// drift = kelopaknya satu garis yang ngalir (hub aja). di mode buku + meja diem, biar gak ganggu yang lagi baca
+export function Backdrop({ drift = false }: { drift?: boolean }) {
   return (
     <div className="absolute inset-0 overflow-hidden" aria-hidden>
       {/* langit */}
@@ -345,19 +384,28 @@ export function Backdrop() {
             </feMerge>
           </filter>
         </defs>
-        {/* glow pink-ungu di sekitar kelopak: feGaussianBlur dobel + warna dikuatin lewat drop-shadow wadahnya */}
-        <g filter="url(#hub-bloom)" className="drop-shadow-[0_0_6px_rgba(255,110,200,0.9)]">
-          {PETALS.map((p, i) => (
-            <path
-              key={i}
-              d={PETAL_PATH}
-              transform={`translate(${fmt(p.x)} ${fmt(p.y)}) rotate(${fmt(p.rot)}) scale(${fmt(p.s)} ${fmt(p.s * 1.5)})`}
-              fill="url(#hub-petal)"
-              opacity={fmt(p.o)}
-            />
-          ))}
-        </g>
+        {!drift && <Petals petals={PETALS} />}
       </svg>
+      {/* garis kelopak yang ngalir: titik tengah garisnya di sini, terus dimiringin. --pl = panjang satu bidang (dilebihin dikit
+          dari layar soalnya miring). tiap lapis digambar dua kali sebelahan, digeser pas satu bidang, jadi muternya gak putus.
+          yang digeser lapisan jadinya (glow-nya udah kegambar), bukan kelopaknya satu-satu, biar enteng */}
+      {drift && (
+        <div className="absolute left-1/2 top-[calc(var(--horizon)-var(--pl)*0.11)] -rotate-[11.5deg] [--pl:max(107vw,144vh)]">
+          {PETAL_LANES.map((lane) => (
+            <div
+              key={lane.dur}
+              className={`absolute flex left-[calc(var(--pl)*-1.5)] top-[calc(var(--pl)*-0.0625)] ${styles.drift}`}
+              style={{ animationDuration: `${lane.dur}s` }}
+            >
+              {[0, 1].map((copy) => (
+                <svg key={copy} className="shrink-0 w-(--pl) h-auto overflow-visible" viewBox="0 0 1600 200">
+                  <Petals petals={lane.petals} />
+                </svg>
+              ))}
+            </div>
+          ))}
+        </div>
+      )}
 
       {/* lantai air: kilau garis horizontal + pantulan cahaya */}
       <div className="absolute inset-x-0 top-(--horizon) bottom-0 bg-[radial-gradient(ellipse_45%_30%_at_50%_0%,rgba(190,150,255,0.35),transparent_70%)]" />
@@ -435,7 +483,7 @@ export default function HubCover({ onSelect, onReward }: HubCoverProps) {
       onPointerLeave={onPointerLeave}
       className={`${BOOK_SIZE} [--horizon:58%] md:[--horizon:64%] phone-land:[--horizon:64%] relative w-full h-full overflow-hidden text-white select-none ${leaving ? 'pointer-events-none' : ''}`}
     >
-      <Backdrop />
+      <Backdrop drift />
       {/* hiasan khusus hub (Backdrop dipake juga mode buku + meja), layar lebar aja (12f):
           lingkaran orbit tipis gede di langit ngelilingin buku + kristal biru nyala di kiri bawah (ref) */}
       <div className="hidden md:block absolute inset-0 pointer-events-none" aria-hidden>
@@ -445,8 +493,8 @@ export default function HubCover({ onSelect, onReward }: HubCoverProps) {
           <svg
             key={i}
             viewBox="0 0 10 30"
-            className="absolute drop-shadow-[0_0_8px_rgba(110,190,255,0.95)]"
-            style={{ left: c.left, top: c.top, width: c.w, transform: `rotate(${c.rot}deg)` }}
+            className={`absolute drop-shadow-[0_0_8px_rgba(110,190,255,0.95)] ${styles.hubCrystal}`}
+            style={{ left: c.left, top: c.top, width: c.w, rotate: `${c.rot}deg`, animationDuration: `${c.dur}s`, animationDelay: `${c.delay}s` }}
           >
             <path d="M5 0 9 11 5 30 1 11Z" fill="url(#hub-crystal)" />
             <path d="M5 0 5 30 1 11Z" fill="#ffffff" fillOpacity="0.35" />

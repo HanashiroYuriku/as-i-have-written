@@ -143,7 +143,35 @@
   }
 }
 
+/* garis kelopak (wadahnya udah dimiringin, jadi geser "ke kanan" = searah garisnya): isinya dua bidang sebelahan, geser separuh lebarnya = pas satu bidang, jadi pas ngulang gak keliatan */
+.drift {
+  animation: hub-drift 75s linear infinite;
+}
+
+@keyframes hub-drift {
+  to {
+    transform: translateX(50%);
+  }
+}
+
+/* kristal biru gede: naik-turun pelan. miringnya di properti rotate, jadi arah geraknya tetep lurus ke atas */
+.hubCrystal {
+  animation: hub-float 8s ease-in-out infinite;
+}
+
+@keyframes hub-float {
+  0%,
+  100% {
+    translate: 0 6px;
+  }
+  50% {
+    translate: 0 -6px;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .drift,
+  .hubCrystal,
   .ripple {
     animation: none;
   }
