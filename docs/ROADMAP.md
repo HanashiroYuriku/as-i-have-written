@@ -2,7 +2,7 @@
 
 Tujuan: tampilan yang **udah ada** (desktop + 6 app + loader) di-enhance supaya semirip mungkin dengan UI "As I've Written" di Honkai: Star Rail. Acuan visualnya ada di [design/hsr-reference.md](design/hsr-reference.md).
 
-Versi: web asli = tag `v1.0.0` / branch `v1` (dikunci). Hasil enhancement ini masuk ke `master` dan dirilis sebagai **`v2.0.0`** (udah dirilis: tag `v2.0.0`, tahap 0–9 selesai). Patch keamanan `next`/`sharp` udah dikerjain setelah rilis (2026-12-09, lihat bagian "Dependency").
+Versi: web asli = tag `v1.0.0` / branch `v1` (dikunci). Hasil enhancement ini masuk ke `master` dan dirilis sebagai **`v2.0.0`** (udah dirilis: tag `v2.0.0`, tahap 0–9 selesai). Tahap 10–13 dirilis sebagai **`v2.1.0`** (tag `v2.1.0`, 2026-12-21). Patch keamanan `next`/`sharp` udah dikerjain setelah rilis (2026-12-09, lihat bagian "Dependency").
 
 ## Status tahap
 
@@ -19,8 +19,8 @@ Versi: web asli = tag `v1.0.0` / branch `v1` (dikunci). Hasil enhancement ini ma
 | 8 | Polish HP: tampilan HP berdiri (8a), HP miring/landscape (8b), warna bar loading Projects (8c) | ✅ selesai |
 | 9 | Polish lanjutan: bar bawah baru (9a), keterangan fungsi ikon desktop (9b), judul buku Cormorant (9c), animasi buka-tutup app (9d), favicon + gambar preview link (9e) | ✅ selesai |
 | 10 | Constellation.exe (peta skill gaya Flame-Chaser): peta statis + data (10a), pilih node + panel + sambungan ke Projects (10b), zoom + geser peta (10b-2), polish HP (10c) | ✅ selesai |
-| 11 | Hub sampul buku (ADR [0002](decisions/0002-book-cover-hub.md)): hub + mode OS + tombol ✕ (11a), mode buku Dedication → Profile → Chronicles → Resume → Afterword (11b), polish HP + animasi pindah mode (11c) | 🔄 11a + 11b-1 selesai; 11b-2 direview bareng 12a; 11c-1 + 11c-2 selesai (polish HP hub ikut 12f) |
-| 12 | Makin mirip referensi (perbandingan screenshot 1920×1080, 2026-12-09): bingkai buku + trim + tab panah + breadcrumb (12a), sekeliling monitor terang + latar desktop + ikon (12b), ornamen latar halaman: pilar berapi, figur, motif Dedication, pita daun, kartu foto Profile (12c), halaman Mem (12d), Constellation (12e), polish hub (12f) | 🔄 12a selesai (11b-2 ikut disetujui); 12b, 12c, 12d selesai; 12e + 12f selesai (dibandingin sama `../ref/`), nunggu dicek pemilik |
+| 11 | Hub sampul buku (ADR [0002](decisions/0002-book-cover-hub.md)): hub + mode OS + tombol ✕ (11a), mode buku Dedication → Profile → Chronicles → Resume → Afterword (11b), polish HP + animasi pindah mode (11c) | ✅ selesai (polish HP hub ikut 12f) |
+| 12 | Makin mirip referensi (perbandingan screenshot 1920×1080, 2026-12-09): bingkai buku + trim + tab panah + breadcrumb (12a), sekeliling monitor terang + latar desktop + ikon (12b), ornamen latar halaman: pilar berapi, figur, motif Dedication, pita daun, kartu foto Profile (12c), halaman Mem (12d), Constellation (12e), polish hub (12f) | ✅ selesai |
 | 13 | Mode buku beneran kayak buku: bentuk buku (tumpukan kertas, lipatan dalem, Chronicles disamain) (13a), balik halaman di layar lebar + pita ganti warna pelan-pelan (13b), balik halaman di HP + lompat lewat medali + hint sudut kertas (13c) | ✅ selesai |
 
 Aturan main: satu tahap selesai → direview pemilik → baru lanjut ke tahap berikutnya.
@@ -80,7 +80,7 @@ Pilihan default di tahap 7 (diambil agent, belum dikonfirmasi pemilik):
 - Judul layar utama di header: "A Story About Tomorrow, Dedicated to You" (pilihan pemilik, gantiin "Beyond Mythology" yang merupakan nama desktop di game). Tagline di dalam layar (`HeroHeader`) dihapus biar area desktop lebih lega.
 - Ikon desktop diganti ilustrasi dua warna putih + biru periwinkle buatan sendiri (`components/DesktopIcons.tsx`), kotaknya gelap transparan bergradasi tanpa garis tepi, ikut gaya referensi.
 - Aturan font (disetujui pemilik): **mode komputer/OS pakai mono** (JetBrains Mono): Contact, Display, Projects, label ikon desktop, breadcrumb header, UID, label Author's Reward, Main Menu, tanggal + jam, tagline, music player. **Mode buku tetap** pakai font buku (Profile, Chronicles, Resume, Colophon). Kutipan epilog tetap serif miring, loader tetap sans multibahasa.
-- Versi di Colophon ditulis `2.0.0` di data. `package.json` udah disamain jadi `2.0.0` waktu rilis `v2.0.0`.
+- Versi di Colophon ditulis `2.0.0` di data. `package.json` udah disamain jadi `2.0.0` waktu rilis `v2.0.0`. Dua-duanya naik ke `2.1.0` waktu rilis `v2.1.0`.
 - Scrollbar global (cyan, warisan tema lama) disembunyiin di app buku (Profile, Chronicles, Resume) karena nggak nyambung. Daftar Recap pakai scrollbar tipis warna emas.
 
 Tahap 8 (polish HP, hasil cek pakai Chrome headless di 390×844, 360×740, dan 844×390):
