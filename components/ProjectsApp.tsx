@@ -6,6 +6,7 @@ import Image from 'next/image';
 import { CalendarDays, ChevronLeft, ChevronRight, CirclePlus, ExternalLink, Folder, Search } from 'lucide-react';
 import { projects, type Project } from '@/data/projects';
 import ImageViewer from './ImageViewer';
+import { useOverlay } from '@/lib/useOverlay';
 import styles from './ProjectsApp.module.css';
 
 const GithubIcon = () => (
@@ -245,6 +246,7 @@ export default function ProjectsApp({ initialSlug, onProjectChange }: ProjectsAp
   const [section, setSection] = useState<SectionId>('overview');
   const [imageIndex, setImageIndex] = useState(0);
   const [isViewerOpen, setIsViewerOpen] = useState(false);
+  useOverlay(isViewerOpen, setIsViewerOpen); // Back = tutup gambarnya aja
 
   const shelfRef = useRef<HTMLDivElement>(null);
   const groupRefs = useRef<(HTMLButtonElement | null)[]>([]);

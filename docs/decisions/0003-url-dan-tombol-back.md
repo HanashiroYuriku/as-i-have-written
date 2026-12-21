@@ -8,7 +8,7 @@ Dulu semua perpindahan (hub, mode buku, meja, app) cuma disimpen di state React.
 
 ## Keputusan
 1. **URL berbentuk path, bukan query:** `/`, `/book/<bagian>`, `/desk/<app>`, `/desk/projects/<slug>`. Lebih enak dibaca, dan tiap URL bisa punya judul, preview link, sama HTML statis sendiri (15c). `slug` project disimpen di `data/projects.ts`, jangan diganti kalo linknya udah disebar.
-2. **Back = naik satu tingkat, sama kayak Esc / ↩.** Tingkatnya: sampul → buku/meja → app. Balik halaman buku, ganti project, sama pindah buku ↔ meja gak nambah riwayat, jadi Back gak mundur satu-satu.
+2. **Back = naik satu tingkat, sama kayak Esc / ↩.** Tingkatnya: sampul → buku/meja → app → gambar layar penuh / Colophon (dua yang terakhir gak ngubah URL). Balik halaman buku, ganti project, sama pindah buku ↔ meja gak nambah riwayat, jadi Back gak mundur satu-satu.
 3. **Projects yang dibuka dari Constellation** balik ke peta (bintang + zoom tetep). Yang dibuka dari Afterword balik ke desktop.
 4. **Dateng dari link langsung:** Back = keluar ke tempat asal (gak dijebak), ↩ tetep ke desktop.
 5. **Loader tetep tampil sekali tiap tab baru, di URL mana pun** (keputusan pemilik), abis itu langsung ke halaman tujuan tanpa lewat sampul.

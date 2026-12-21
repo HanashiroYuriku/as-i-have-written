@@ -35,6 +35,32 @@ export function parsePath(path: string): AppRoute {
   return app === 'projects' && third ? { screen: 'os', app, project: third } : { screen: 'os', app };
 }
 
+// judul tab per halaman. app pake nama fungsinya (bukan "Transmission.exe") biar kebaca di tab + hasil pencarian
+const OWNER = 'Dionisius Geovanni Caesario';
+const SECTION_TITLES: Record<BookSection, string> = {
+  dedication: 'Dedication',
+  prologue: 'Prologue',
+  chapters: 'Chapters',
+  epilogue: 'Epilogue',
+  afterword: 'Afterword',
+};
+const APP_TITLES: Record<AppId, string> = {
+  profile: 'About Me',
+  experience: 'Experience',
+  projects: 'Projects',
+  constellation: 'Skills',
+  resume: 'Resume',
+  contact: 'Contact',
+  wallpaper: 'Wallpaper',
+};
+
+export function titleOf(route: AppRoute): string {
+  if (route.screen === 'hub') return `As I've Written | ${OWNER}`;
+  if (route.screen === 'book') return `${SECTION_TITLES[route.section]} | ${OWNER}`;
+  const project = projects.find((p) => p.slug === route.project);
+  return `${project?.title ?? (route.app ? APP_TITLES[route.app] : "The Author's Desk")} | ${OWNER}`;
+}
+
 // semua URL yang valid, dibikin statis pas build. /book tanpa bagian = mulai dari halaman pertama
 export const allPaths: string[] = [
   '/',

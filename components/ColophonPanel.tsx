@@ -9,14 +9,16 @@ import { colophon } from '@/data/colophon';
 export default function ColophonPanel({ onClose }: { onClose: () => void }) {
   const dialogRef = useRef<HTMLDivElement>(null);
 
-  // Esc = tutup. fokus awal ke dialognya (bukan tombol ✕, biar nggak muncul lingkaran fokus), Tab lanjut ke isinya
+  // Esc = tutup. capture + stopPropagation: app yang kebuka di belakangnya gak ikut ketutup. fokus awal ke dialognya (bukan tombol ✕, biar nggak muncul lingkaran fokus), Tab lanjut ke isinya
   useEffect(() => {
     dialogRef.current?.focus();
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
+      if (e.key !== 'Escape') return;
+      onClose();
+      e.stopPropagation();
     };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
+    window.addEventListener('keydown', onKey, true);
+    return () => window.removeEventListener('keydown', onKey, true);
   }, [onClose]);
 
   return (

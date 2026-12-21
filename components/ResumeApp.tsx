@@ -7,6 +7,7 @@ import { Award, Download, ExternalLink, History } from 'lucide-react';
 import { resumeTimeline } from '@/data/resume';
 import { BookCloud, BookSpread } from './BookSpread';
 import ImageViewer from './ImageViewer';
+import { useOverlay } from '@/lib/useOverlay';
 
 // data urutannya dari yang terbaru, Mem nyeritain dari awal: index 0 = paling lama
 const lines = [...resumeTimeline].reverse();
@@ -34,6 +35,7 @@ export default function ResumeApp() {
   const [isRecap, setIsRecap] = useState(false);
   const [lang, setLang] = useState<CvLang>('EN');
   const [isCertOpen, setIsCertOpen] = useState(false);
+  useOverlay(isCertOpen, setIsCertOpen); // Back = tutup gambarnya aja
 
   const line = lines[index];
   // deskripsi ditampilin kayak kutipan (gaya v1), tanda kutipnya ikut "diketik"

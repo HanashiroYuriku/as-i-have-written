@@ -9,6 +9,7 @@ import { BookSpread } from './BookSpread';
 import { StatuePedestal } from './BookOrnaments';
 import { ChapterCover } from './ChapterArt';
 import ImageViewer from './ImageViewer';
+import { useOverlay } from '@/lib/useOverlay';
 
 // data urutannya dari yang terbaru, buku dibaca dari yang paling lama: Bab I = pengalaman pertama
 const chapters = [...experiences].reverse();
@@ -39,6 +40,7 @@ export default function ExperienceApp() {
   const [direction, setDirection] = useState(1);
   const [imageIndex, setImageIndex] = useState(0);
   const [isViewerOpen, setIsViewerOpen] = useState(false);
+  useOverlay(isViewerOpen, setIsViewerOpen); // Back = tutup gambarnya aja
 
   const openChapter = (index: number | null) => {
     setDirection((index ?? -1) >= (chapter ?? -1) ? 1 : -1);

@@ -18,7 +18,8 @@ import HubCover, { Backdrop, type HubMode } from '@/components/HubCover';
 import BookMode from '@/components/BookMode';
 import { projects } from '@/data/projects';
 import { closeCurrentApp, currentRoute, goHome, pushRoute, replaceRoute, restoreTrail } from '@/lib/navigation';
-import { BOOK_SECTIONS, DESK, parsePath, type AppId, type BookSection } from '@/lib/routes';
+import { BOOK_SECTIONS, DESK, parsePath, titleOf, type AppId, type BookSection } from '@/lib/routes';
+import { useOverlay } from '@/lib/useOverlay';
 import { WallpaperProvider, useWallpaper } from '@/context/WallpaperContext';
 // cuma tipe, jadi gak ikut nge-bundle ConstellationApp ke halaman utama (app-nya tetep di-load dinamis)
 import type { MapView } from '@/components/ConstellationApp';
@@ -111,6 +112,7 @@ export default function HomeShell() {
   const [lastSection, setLastSection] = useState<BookSection>(route.screen === 'book' ? route.section : BOOK_SECTIONS[0]);
   // panel Colophon dari tombol Author's Reward
   const [isColophonOpen, setIsColophonOpen] = useState(false);
+  useOverlay(isColophonOpen, setIsColophonOpen);
   const [isChecking, setIsChecking] = useState(true);
   // wadah video background di dalam layar monitor, diisi lewat callback ref terus dikirim ke MusicPlayer
   const [videoContainer, setVideoContainer] = useState<HTMLDivElement | null>(null);
@@ -129,6 +131,12 @@ export default function HomeShell() {
   }, []);
 
   useEffect(restoreTrail, []);
+
+  // pindahnya gak lewat router Next, jadi judul tab-nya diganti sendiri
+  const title = titleOf(route);
+  useEffect(() => {
+    document.title = title;
+  }, [title]);
 
   // useCallback biar timer Preloader gak ke-reset tiap Home render ulang
   const handlePreloaderComplete = useCallback(() => {

@@ -23,7 +23,7 @@ Versi: web asli = tag `v1.0.0` / branch `v1` (dikunci). Hasil enhancement ini ma
 | 12 | Makin mirip referensi (perbandingan screenshot 1920×1080, 2026-12-09): bingkai buku + trim + tab panah + breadcrumb (12a), sekeliling monitor terang + latar desktop + ikon (12b), ornamen latar halaman: pilar berapi, figur, motif Dedication, pita daun, kartu foto Profile (12c), halaman Mem (12d), Constellation (12e), polish hub (12f) | ✅ selesai |
 | 13 | Mode buku beneran kayak buku: bentuk buku (tumpukan kertas, lipatan dalem, Chronicles disamain) (13a), balik halaman di layar lebar + pita ganti warna pelan-pelan (13b), balik halaman di HP + lompat lewat medali + hint sudut kertas (13c) | ✅ selesai |
 | 14 | Balik halaman lebih halus + realistis: layar lebar (14a), HP: cuma kertasnya yang muter, sampul diem (14b) | ✅ selesai |
-| 15 | Performa, navigasi, SEO: cover lagu + isi yang gak akurat (15a), URL per app + tombol Back (15b-1), Back buat gambar layar penuh + Colophon + judul tab (15b-2), halaman 404 (15b-3), HTML awal + SEO + font (15c) | 🔄 15a + 15b-1 selesai |
+| 15 | Performa, navigasi, SEO: cover lagu + isi yang gak akurat (15a), URL per app + tombol Back (15b-1), Back buat gambar layar penuh + Colophon + judul tab (15b-2), halaman 404 (15b-3), HTML awal + SEO + font (15c) | 🔄 15a + 15b-1 + 15b-2 selesai |
 
 Aturan main: satu tahap selesai → direview pemilik → baru lanjut ke tahap berikutnya.
 
@@ -193,6 +193,7 @@ Tahap 12, makin mirip referensi (keputusan pemilik 2026-12-09). Kerja desain dik
 - 15a (cover lagu + isi, 2026-12-21): 6 cover lagu di `public/artworks/` (PNG, total ±34 MB, cuma dipake buat cover kecil di kontrol media HP/OS) diganti JPEG maks 512px. Versi aslinya ada di riwayat git. Bio + fitur Columbina dibenerin (lihat "Temuan di kode").
 - 15b-1 (URL + tombol Back, ADR [0003](decisions/0003-url-dan-tombol-back.md), 2026-12-21): tiap layar + app + project punya URL sendiri, Back naik satu tingkat, refresh tetep di halaman yang sama. `app/page.tsx` pindah jadi `components/HomeShell.tsx`, dipasang di `app/(site)/layout.tsx`. Esc yang kepencet pas URL udah ganti tapi app-nya belum kegambar nutup app-nya dulu, gak loncat ke sampul.
   - Belum dicek di HP asli: gestur geser buat Back di iPhone punya animasi sendiri, bisa kerasa dobel sama animasi kita.
+- 15b-2 (Back buat lapisan + judul tab, 2026-12-21): gambar layar penuh (Projects, Chronicles, sertifikat Resume) + Colophon dapet satu entri riwayat lewat `lib/useOverlay.ts`, jadi Back nutup lapisannya aja. Refresh pas lapisannya kebuka = entrinya dibuang. Esc di Colophon sekarang nutup Colophon doang (dulu app di belakangnya ikut ketutup). Judul tab per halaman dari `titleOf` di `lib/routes.ts`, app pake nama fungsinya (Experience, Skills, Contact, ...).
 
 ## Temuan di kode
 

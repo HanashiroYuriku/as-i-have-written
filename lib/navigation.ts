@@ -10,11 +10,19 @@ const readTrail = (): string[] => window.history.state?.trail ?? [];
 // pas refresh, Next nulis ulang history.state dan trail-nya ilang. jadi dicatet dulu pas file ini dimuat
 let bootTrail: string[] | null = typeof window === 'undefined' ? null : (window.history.state?.trail ?? null);
 
+const writeTrail = (trail: string[]) => window.history.replaceState({ ...window.history.state, trail }, '');
+
 export function restoreTrail() {
-  if (bootTrail && !window.history.state?.trail) {
-    window.history.replaceState({ ...window.history.state, trail: bootTrail }, '');
-  }
+  const trail = bootTrail;
   bootTrail = null; // sekali pake, cuma berlaku buat entri yang di-refresh
+  if (!trail) return;
+  // di-refresh pas gambar layar penuh / Colophon kebuka: lapisannya udah ilang, jadi entrinya ikut dibuang
+  if (trail.at(-1) === window.location.pathname) {
+    window.addEventListener('popstate', () => writeTrail(trail.slice(0, -1)), { once: true });
+    window.history.back();
+    return;
+  }
+  writeTrail(trail);
 }
 
 // history.go() jalannya gak langsung. selama nunggu, perintah lain dicuekin
@@ -35,27 +43,42 @@ export function replaceRoute(route: AppRoute) {
   window.history.replaceState({ trail: readTrail() }, '', pathOf(route));
 }
 
+// lapisan di atas halaman (dipake lib/useOverlay.ts): nambah satu entri riwayat dengan URL yang sama
+export const isOverlayOpen = (id: string) => window.history.state?.overlay === id;
+
+export function openOverlay(id: string) {
+  if (isRewinding || isOverlayOpen(id)) return;
+  window.history.pushState({ trail: [...readTrail(), window.location.pathname], overlay: id }, '');
+}
+
+export function closeOverlay(id: string) {
+  // ditutup pake Back = entrinya udah kelewat, gak ada yang perlu dimundurin
+  if (isOverlayOpen(id)) goBack(1);
+}
+
 // naik ke halaman tertentu. kalo ada di trail, mundur beneran ke situ.
 // kalo gak ada (dateng dari link langsung), mundur ke entri pertama kita terus URL-nya diganti
 function rewindTo(route: AppRoute) {
-  if (isRewinding) return;
   const trail = readTrail();
   const at = trail.lastIndexOf(pathOf(route));
-  if (trail.length === 0) {
-    replaceRoute(route);
-    return;
-  }
+  if (trail.length === 0) replaceRoute(route);
+  else if (at < 0) goBack(trail.length, () => replaceRoute(route));
+  else goBack(trail.length - at);
+}
+
+function goBack(steps: number, after?: () => void) {
+  if (isRewinding) return;
   isRewinding = true;
   const done = () => {
     window.clearTimeout(timer);
     window.removeEventListener('popstate', done);
     isRewinding = false;
-    if (at < 0) replaceRoute(route);
+    after?.();
   };
   // jaga-jaga kalo popstate-nya gak dateng, biar navigasi gak kekunci
   const timer = window.setTimeout(done, 1000);
   window.addEventListener('popstate', done);
-  window.history.go(at < 0 ? -trail.length : at - trail.length);
+  window.history.go(-steps);
 }
 
 export function goHome() {
@@ -67,6 +90,8 @@ export function goHome() {
 export function closeCurrentApp() {
   const route = currentRoute();
   if (route.screen !== 'os' || !route.app) return;
-  const fromMap = route.app === 'projects' && readTrail().at(-1) === pathOf(MAP);
+  // entri Colophon (URL-nya sama kayak halaman ini) dilewatin, yang dicari halaman sebelum app ini
+  const below = readTrail().filter((path) => path !== window.location.pathname).at(-1);
+  const fromMap = route.app === 'projects' && below === pathOf(MAP);
   rewindTo(fromMap ? MAP : DESK);
 }
