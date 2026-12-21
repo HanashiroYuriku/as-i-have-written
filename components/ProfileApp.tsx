@@ -72,7 +72,7 @@ export default function ProfileApp() {
             <p className="text-sm md:text-base leading-relaxed mb-8 md:compact:mb-5 text-[#5c4b3f] font-medium">
               I am an Informatics graduate from Universitas Atma Jaya Yogyakarta.
               With a strong focus on backend development, I&apos;ve worked with technologies like
-              Golang, PowerBI, and Next.js. I enjoy learning new things
+              Golang, C#, .NET, and Next.js. I enjoy learning new things
               and solving complex problems.
             </p>
 

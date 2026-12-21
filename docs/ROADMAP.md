@@ -23,6 +23,7 @@ Versi: web asli = tag `v1.0.0` / branch `v1` (dikunci). Hasil enhancement ini ma
 | 12 | Makin mirip referensi (perbandingan screenshot 1920×1080, 2026-12-09): bingkai buku + trim + tab panah + breadcrumb (12a), sekeliling monitor terang + latar desktop + ikon (12b), ornamen latar halaman: pilar berapi, figur, motif Dedication, pita daun, kartu foto Profile (12c), halaman Mem (12d), Constellation (12e), polish hub (12f) | ✅ selesai |
 | 13 | Mode buku beneran kayak buku: bentuk buku (tumpukan kertas, lipatan dalem, Chronicles disamain) (13a), balik halaman di layar lebar + pita ganti warna pelan-pelan (13b), balik halaman di HP + lompat lewat medali + hint sudut kertas (13c) | ✅ selesai |
 | 14 | Balik halaman lebih halus + realistis: layar lebar (14a), HP: cuma kertasnya yang muter, sampul diem (14b) | ✅ selesai |
+| 15 | Performa, navigasi, SEO: cover lagu + isi yang gak akurat (15a), URL per app + tombol Back (15b), HTML awal + SEO + font (15c) | 🔄 15a selesai |
 
 Aturan main: satu tahap selesai → direview pemilik → baru lanjut ke tahap berikutnya.
 
@@ -189,6 +190,7 @@ Tahap 12, makin mirip referensi (keputusan pemilik 2026-12-09). Kerja desain dik
   - Yang keliatan muter cuma kertasnya. Aslinya satu bagian utuh yang muter (biar posisi scroll aman), tapi sampul (`data-book-cover`) + pitanya dipudarin, sampul yang diem punya bagian satunya.
   - Tempo 0,6 -> 0,8 detik (`--flip-m` + `FLIP_M_MS` harus sama). Kurva, garis terang, bayangan jatuh, sama miringnya ikut 14a.
   - HP miring: perspektif dijauhin (`--flip-m-persp`), soalnya kertasnya lebih lebar dan tadinya menuhin layar.
+- 15a (cover lagu + isi, 2026-12-21): 6 cover lagu di `public/artworks/` (PNG, total ±34 MB, cuma dipake buat cover kecil di kontrol media HP/OS) diganti JPEG maks 512px. Versi aslinya ada di riwayat git. Bio + fitur Columbina dibenerin (lihat "Temuan di kode").
 
 ## Temuan di kode
 
@@ -198,8 +200,8 @@ Bug:
 - ✅ (tahap 0) `components/ProjectsApp.tsx` sekitar baris 187: titik indikator "Visual System" nggak kelihatan waktu project punya gambar. Udah dikasih `bg-cyan-400` + glow.
 
 Konten:
-- `data/projects.ts` (Columbina, proj-10): deskripsi bilang unit test dan Docker belum ada, tapi daftar `features` menyantumkan keduanya. Tanyakan pemilik mana yang benar.
-- `components/ProfileApp.tsx`: bio masih menyebut "Golang, PowerBI, and Next.js", padahal stack utama sekarang C#/.NET. Tanyakan pemilik.
+- ✅ (tahap 15a) `data/projects.ts` (Columbina, proj-10): dulu deskripsi sama daftar `features` bertentangan. Kata pemilik: unit test udah ada, Docker belum.
+- ✅ (tahap 15a) `components/ProfileApp.tsx`: PowerBI di bio diganti C# + .NET.
 - `data/song.ts` + `public/audio/shatter-the-gods-rown.mp3`: typo nama file ("crown").
 - ✅ (tahap 3) `components/ProjectsApp.tsx`: teks "Go to Repositori" sekarang "Open Repository".
 - ✅ (tahap 5) `components/ExperienceApp.tsx`: tombol kiri berlabel NEXT tapi memanggil `handlePrev`. Sekarang bab urut dari yang lama, "Previous" mundur dan "›" maju.

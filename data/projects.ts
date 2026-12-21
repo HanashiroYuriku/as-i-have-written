@@ -79,7 +79,7 @@ export const projects: Project[] = [
     folderName: 'Personal Project',
     title: 'Columbina [BE .NET Template]',
     date: 'July 2026',
-    description: 'A .NET (C#) Backend API template designed with Clean Architecture, CQRS (Command Query Responsibility Segregation), and Vertical Slice Architecture. This project focuses on scalability, security, and seamless team collaboration. Unit testing and dockerize are not implement yet.',
+    description: 'A .NET (C#) Backend API template designed with Clean Architecture, CQRS (Command Query Responsibility Segregation), and Vertical Slice Architecture. This project focuses on scalability, security, and seamless team collaboration. Unit tests are included, while Docker support is not implemented yet.',
     tech: ['.NET', 'C#', 'Cortex.Mediator', 'Pomelo'],
     github: 'https://github.com/HanashiroYuriku/Columbina',
     images: [],
@@ -97,8 +97,7 @@ export const projects: Project[] = [
       'Structured Logging', 
       'Standardized API Response Wrap & RFC', 
       'Bcrypt Hashing',
-      'Unit Testing with Mocking',
-      'Docker'
+      'Unit Testing with Mocking'
     ]
   },
   {

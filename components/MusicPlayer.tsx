@@ -73,7 +73,7 @@ export default function MusicPlayer({ videoContainer }: { videoContainer: HTMLEl
           title: playlist[currentSongIndex].title,
           artist: 'HOYO-MIX • Yuriku\'s Playlist',
           artwork: [
-            { src: playlist[currentSongIndex].artwork || '/phonograph-cover.png', type: 'image/png' }
+            { src: playlist[currentSongIndex].artwork || '/phonograph-cover.png' }
           ]
         });
 
