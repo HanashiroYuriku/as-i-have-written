@@ -1,7 +1,7 @@
 // isi panel Colophon (tombol "Author's Reward" di desktop). update konten di sini, bukan di komponen
 
 export const colophon = {
-  version: '2.1.1',
+  version: '2.2.0',
   thanks:
     'Thank you for your hard work all this while. From now on, no more goodbyes. The place you reside is the gentle sea of flowers. The seeds you\'ve sown are already sprouting. Let\'s walk towards tomorrow together! ',
   signature: 'Hanashiro Yuriku',
