@@ -234,12 +234,14 @@ function SectionContent({ project, section, imageIndex, onImageChange, onOpenVie
 }
 
 interface ProjectsAppProps {
-  // dibuka dari Constellation.exe: langsung ke project ini (kalo id-nya gak ketemu, mulai dari yang pertama)
-  initialProjectId?: string;
+  // langsung ke project ini, dari URL (kalo slug-nya kosong / gak ketemu, mulai dari yang pertama)
+  initialSlug?: string;
+  // project yang aktif ganti: URL-nya ikut diganti
+  onProjectChange?: (slug: string) => void;
 }
 
-export default function ProjectsApp({ initialProjectId }: ProjectsAppProps) {
-  const [activeIndex, setActiveIndex] = useState(() => Math.max(0, projects.findIndex((p) => p.id === initialProjectId)));
+export default function ProjectsApp({ initialSlug, onProjectChange }: ProjectsAppProps) {
+  const [activeIndex, setActiveIndex] = useState(() => Math.max(0, projects.findIndex((p) => p.slug === initialSlug)));
   const [section, setSection] = useState<SectionId>('overview');
   const [imageIndex, setImageIndex] = useState(0);
   const [isViewerOpen, setIsViewerOpen] = useState(false);
@@ -258,11 +260,13 @@ export default function ProjectsApp({ initialProjectId }: ProjectsAppProps) {
 
   // ganti project = balik ke Overview + gambar pertama (direset di sini, bukan di effect)
   const goTo = useCallback((index: number) => {
-    setActiveIndex(Math.min(Math.max(index, 0), projects.length - 1));
+    const target = Math.min(Math.max(index, 0), projects.length - 1);
+    setActiveIndex(target);
     setSection('overview');
     setImageIndex(0);
     setIsViewerOpen(false);
-  }, []);
+    onProjectChange?.(projects[target].slug);
+  }, [onProjectChange]);
 
   const closeViewer = useCallback(() => setIsViewerOpen(false), []);
 

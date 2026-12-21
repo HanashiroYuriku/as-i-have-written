@@ -1,5 +1,7 @@
 export interface Project {
   id: string;
+  // dipake di URL /desk/projects/<slug>. jangan diganti kalo linknya udah disebar
+  slug: string;
   folderName: string;
   title: string;
   date: string;
@@ -16,6 +18,7 @@ export interface Project {
 export const projects: Project[] = [
   {
     id: 'proj-14',
+    slug: 'nicole',
     folderName: 'Personal Project',
     title: 'Nicole [Laravel cPanel Template]',
     date: 'December 2026',
@@ -40,6 +43,7 @@ export const projects: Project[] = [
   },
   {
     id: 'proj-13',
+    slug: 'aino',
     folderName: 'Personal Project',
     title: 'Aino [MVC .NET Template]',
     date: 'September 2026',
@@ -52,6 +56,7 @@ export const projects: Project[] = [
   },
   {
     id: 'proj-12',
+    slug: 'pulonia',
     folderName: 'Personal Project',
     title: 'Pulonia [BE Network Pinger]',
     date: 'August 2026',
@@ -64,6 +69,7 @@ export const projects: Project[] = [
   },
   {
     id: 'proj-11',
+    slug: 'sandrone',
     folderName: 'Personal Project',
     title: 'Sandrone [FE Next.js Template]',
     date: 'August 2026',
@@ -76,6 +82,7 @@ export const projects: Project[] = [
   },
   {
     id: 'proj-10',
+    slug: 'columbina',
     folderName: 'Personal Project',
     title: 'Columbina [BE .NET Template]',
     date: 'July 2026',
@@ -102,6 +109,7 @@ export const projects: Project[] = [
   },
   {
     id: 'proj-9',
+    slug: 'robin',
     folderName: 'Personal Project',
     title: 'Robin [Lyrics Player TUI]',
     date: 'May 2026',
@@ -121,6 +129,7 @@ export const projects: Project[] = [
   },
   {
     id: 'proj-8',
+    slug: 'furina',
     folderName: 'Personal Project',
     title: 'Furina [RESTful API]',
     date: 'April 2026',
@@ -138,6 +147,7 @@ export const projects: Project[] = [
   },
   {
     id: 'proj-7',
+    slug: 'ayaka',
     folderName: 'Personal Project',
     title: 'Ayaka [BE GO Template]',
     date: 'April 2026',
@@ -164,6 +174,7 @@ export const projects: Project[] = [
   },
   {
     id: 'proj-6',
+    slug: 'data-analyst-training',
     folderName: 'Training Project',
     title: 'Data Analyst Training',
     date: 'March 2026',
@@ -174,6 +185,7 @@ export const projects: Project[] = [
   },
   {
     id: 'proj-5',
+    slug: 'erp-on-web',
     folderName: 'Intern',
     title: 'ERP on Web',
     date: 'January 2025',
@@ -184,6 +196,7 @@ export const projects: Project[] = [
   },
   {
     id: 'proj-4',
+    slug: 'manggung-website',
     folderName: 'Profile Website',
     title: 'Profile Website of Manggung Hamlet',
     date: 'July 2024',
@@ -195,6 +208,7 @@ export const projects: Project[] = [
   },
   {
     id: 'proj-3',
+    slug: 'bread-store',
     folderName: 'Academic Project',
     title: 'Bread Store [Mobile & Web]',
     date: 'June 2024',
@@ -205,6 +219,7 @@ export const projects: Project[] = [
   },
   {
     id: 'proj-2',
+    slug: 'laundry-app',
     folderName: 'Academic Project',
     title: 'Laundry Application [Web]',
     date: 'December 2023',
@@ -215,6 +230,7 @@ export const projects: Project[] = [
   },
   {
     id: 'proj-1',
+    slug: 'restaurant-app',
     folderName: 'Academic Project',
     title: 'Restaurant Application [Mobile]',
     date: 'December 2023',

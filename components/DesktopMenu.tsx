@@ -2,10 +2,11 @@
 
 import { motion, Variants } from 'framer-motion';
 import { ChroniclesIcon, ConstellationIcon, ContactIcon, DisplayIcon, ProfileIcon, ProjectsIcon, ResumeIcon } from './DesktopIcons';
+import type { AppId } from '@/lib/routes';
 
 // satu-satunya sumber nama app: dipake ikon desktop + breadcrumb di MonitorFrame.
 // hint = keterangan fungsi app di bawah nama (biar pengunjung tau Transmission.exe itu kontak, dst)
-export const apps = [
+export const apps: { id: AppId; name: string; hint: string; icon: typeof ProfileIcon }[] = [
   { id: 'profile', name: 'Dionisius.exe', hint: 'about me', icon: ProfileIcon },
   { id: 'experience', name: 'Chronicles.exe', hint: 'experience', icon: ChroniclesIcon },
   { id: 'projects', name: 'Projects.wav', hint: 'projects', icon: ProjectsIcon },
@@ -27,7 +28,7 @@ const itemVariants: Variants = {
 };
 
 interface DesktopMenuProps {
-  onOpenApp: (appId: string) => void;
+  onOpenApp: (appId: AppId) => void;
 }
 
 export default function DesktopMenu({ onOpenApp }: DesktopMenuProps) {

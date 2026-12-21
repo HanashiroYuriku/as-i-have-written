@@ -7,6 +7,7 @@ import { Backdrop } from '@/components/HubCover';
 import { CrumbContent } from '@/components/Breadcrumb';
 import { ModePill } from '@/components/MonitorFrame';
 import type { DeskAppId } from '@/data/book';
+import type { BookSection } from '@/lib/routes';
 
 // mode buku "As I've Written" (ADR 0002): layar penuh kayak hub, isinya app buku yang udah ada dibaca berurutan.
 // daftar isi = medali bergambar di kanan halaman (HP: titik di bar bawah). pindah halaman lewat medali / ‹ ›.
@@ -118,7 +119,7 @@ interface PageContext {
   onOpenApp: (id: DeskAppId) => void;
 }
 
-// urutan baca. nambah bagian = tambah baris di sini.
+// urutan baca. nambah bagian = tambah baris di sini + id-nya di BOOK_SECTIONS (lib/routes.ts, buat URL).
 // mark = angka di breadcrumb (kosong = cuma nama), glyph = gambar medalinya, render = isi halamannya
 const SECTIONS = [
   { id: 'dedication', label: 'Dedication', mark: '', glyph: StarGlyph, render: () => <DedicationApp /> },
@@ -126,7 +127,7 @@ const SECTIONS = [
   { id: 'chapters', label: 'Chapters', mark: 'II', glyph: OpenBookGlyph, render: () => <ExperienceApp /> },
   { id: 'epilogue', label: 'Epilogue', mark: 'III', glyph: CrescentGlyph, render: () => <ResumeApp /> },
   { id: 'afterword', label: 'Afterword', mark: '', glyph: QuillGlyph, render: ({ onOpenApp }: PageContext) => <AfterwordApp onOpenApp={onOpenApp} /> },
-] as const;
+] as const satisfies readonly { id: BookSection; [key: string]: unknown }[];
 
 // medali daftar isi: cincin emas + cincin titik-titik + gambar di tengah (ngikut tutup sudut emas di sampul)
 function Medal({ glyph, active }: { glyph: React.ReactNode; active: boolean }) {
@@ -149,9 +150,6 @@ function Medal({ glyph, active }: { glyph: React.ReactNode; active: boolean }) {
     </svg>
   );
 }
-
-export type BookSection = (typeof SECTIONS)[number]['id'];
-export const FIRST_SECTION: BookSection = SECTIONS[0].id;
 
 // reduced motion: fade aja (selain itu halaman dibalik, lihat data-flip / data-flip-m)
 const fadeVariants: Variants = {
@@ -182,16 +180,15 @@ const stackStyle = (i: number) => {
 
 interface BookModeProps {
   section: BookSection;
-  // arah dikirim balik biar animasinya tau geser ke mana (state-nya dipegang page.tsx, biar keinget selama sesi)
-  onSectionChange: (section: BookSection, dir: 1 | -1) => void;
-  dir: 1 | -1;
+  // bagian yang kebuka asalnya dari URL, dipegang HomeShell
+  onSectionChange: (section: BookSection) => void;
   onHome: () => void;
   onDesk: () => void;
   // link di Afterword: pindah ke meja + buka app itu
   onOpenApp: (id: DeskAppId) => void;
 }
 
-export default function BookMode({ section, onSectionChange, dir, onHome, onDesk, onOpenApp }: BookModeProps) {
+export default function BookMode({ section, onSectionChange, onHome, onDesk, onOpenApp }: BookModeProps) {
   const reduceMotion = useReducedMotion();
   const index = Math.max(0, SECTIONS.findIndex((s) => s.id === section));
   const current = SECTIONS[index];
@@ -202,7 +199,7 @@ export default function BookMode({ section, onSectionChange, dir, onHome, onDesk
   // reduced motion: gak ada yang dibalik, fade aja
   const flipMode = !reduceMotion;
 
-  // bagian yang lagi dibalik: dicatet pas render (bukan di effect) begitu index dari page.tsx berubah,
+  // bagian yang lagi dibalik: dicatet pas render (bukan di effect) begitu index dari HomeShell berubah,
   // jadi bagian lama + baru langsung kepasang bareng di render yang sama.
   // wide dicatet di awal, biar kalo layar diputer pas lagi muter animasinya gak ganti di tengah jalan
   const [shown, setShown] = useState(index);
@@ -232,7 +229,7 @@ export default function BookMode({ section, onSectionChange, dir, onHome, onDesk
   const goTo = (i: number) => {
     // selama lembar masih muter, klik lain dicuekin
     if (flip || i === index || !SECTIONS[i]) return;
-    onSectionChange(SECTIONS[i].id, i > index ? 1 : -1);
+    onSectionChange(SECTIONS[i].id);
   };
 
   // urutan di array penting: key yang sama di array yang sama = app-nya gak dipasang ulang (state + scroll aman)
@@ -309,11 +306,10 @@ export default function BookMode({ section, onSectionChange, dir, onHome, onDesk
               );
             })
           ) : (
-            <AnimatePresence mode="wait" initial={false} custom={dir}>
+            <AnimatePresence mode="wait" initial={false}>
               <motion.section
                 key={current.id}
                 aria-label={current.label}
-                custom={dir}
                 variants={fadeVariants}
                 initial="enter"
                 animate="center"
