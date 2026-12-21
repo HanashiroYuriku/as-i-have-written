@@ -23,7 +23,7 @@ Versi: web asli = tag `v1.0.0` / branch `v1` (dikunci). Hasil enhancement ini ma
 | 12 | Makin mirip referensi (perbandingan screenshot 1920×1080, 2026-12-09): bingkai buku + trim + tab panah + breadcrumb (12a), sekeliling monitor terang + latar desktop + ikon (12b), ornamen latar halaman: pilar berapi, figur, motif Dedication, pita daun, kartu foto Profile (12c), halaman Mem (12d), Constellation (12e), polish hub (12f) | ✅ selesai |
 | 13 | Mode buku beneran kayak buku: bentuk buku (tumpukan kertas, lipatan dalem, Chronicles disamain) (13a), balik halaman di layar lebar + pita ganti warna pelan-pelan (13b), balik halaman di HP + lompat lewat medali + hint sudut kertas (13c) | ✅ selesai |
 | 14 | Balik halaman lebih halus + realistis: layar lebar (14a), HP: cuma kertasnya yang muter, sampul diem (14b) | ✅ selesai |
-| 15 | Performa, navigasi, SEO: cover lagu + isi yang gak akurat (15a), URL per app + tombol Back (15b-1), Back buat gambar layar penuh + Colophon + judul tab (15b-2), halaman 404 (15b-3), HTML dari server (15c-1), SEO + preview link (15c-2), font (15c-3) | 🔄 15a + 15b + 15c-1 + 15c-2 selesai |
+| 15 | Performa, navigasi, SEO: cover lagu + isi yang gak akurat (15a), URL per app + tombol Back (15b-1), Back buat gambar layar penuh + Colophon + judul tab (15b-2), halaman 404 (15b-3), HTML dari server (15c-1), SEO + preview link (15c-2), font (15c-3) | ✅ selesai |
 
 Aturan main: satu tahap selesai → direview pemilik → baru lanjut ke tahap berikutnya.
 
@@ -198,6 +198,7 @@ Tahap 12, makin mirip referensi (keputusan pemilik 2026-12-09). Kerja desain dik
 - 15c-1 (HTML dari server, 2026-12-21): tiap URL punya versi teks polos (`components/PageText.tsx`, isinya dari `data/*`), soalnya dulu `<body>` dari server kosong. Teksnya di belakang layar gelap `HomeShell`, disembunyiin `BeforeShell` begitu JS siap; kalo JS mati, teks itu yang tampil (varian `noscript:`). Email + nomor telepon sengaja gak ditulis di HTML. Bio + tech stack Profile pindah ke `data/profile.ts`.
 - 15c-2 (SEO + preview link, `lib/seo.ts`, 2026-12-21): judul, deskripsi, canonical, + preview link per halaman; deskripsi project diambil dari `data/projects.ts` (dipotong ~160 huruf). `/book/prologue|chapters|epilogue` canonical-nya ke `/desk/profile|experience|resume` karena isinya sama. `sitemap.xml` + `robots.txt` route handler biasa, alasannya sama kayak `/og` (loader metadata Next versi webpack patah gara-gara kutip di nama folder). JSON-LD `Person` di `/` + `/desk/profile`. Domain cukup diganti di `SITE_URL`.
   - Belum dikerjain (perlu akun pemilik): daftarin situs + sitemap di Google Search Console.
+- 15c-3 (font, 2026-12-21): yang di-preload cuma font loader. Dulu 13 file (±520 KB), termasuk varian yang gak kepake (Hindi tegak, Cyrillic + Yunani miring). Cormorant + Great Vibes dimuat di belakang sama `HomeShell` selama loader / sampul tampil.
 
 ## Temuan di kode
 

@@ -132,6 +132,17 @@ export default function HomeShell() {
 
   useEffect(restoreTrail, []);
 
+  // font judul buku + tanda tangan dimuat di belakang selama loader / sampul tampil,
+  // jadi gak ngerebutin koneksi pas awal, tapi udah siap pas bukunya dibuka
+  useEffect(() => {
+    const css = getComputedStyle(document.documentElement);
+    const cormorant = css.getPropertyValue('--font-cormorant');
+    const signature = css.getPropertyValue('--font-signature');
+    for (const font of [`600 1em ${cormorant}`, `italic 600 1em ${cormorant}`, `1em ${signature}`]) {
+      document.fonts.load(font).catch(() => {}); // gagal = nanti dimuat biasa pas kepake
+    }
+  }, []);
+
   // pindahnya gak lewat router Next, jadi judul tab-nya diganti sendiri
   const title = titleOf(route);
   useEffect(() => {

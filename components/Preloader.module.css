@@ -137,7 +137,7 @@
 /* 6. gradien miring indigo ke ungu */
 .gradient { background: linear-gradient(160deg, #6366f1, #4c1d95 55%, #1e1b4b); }
 .gradientText {
-  font: italic 800 clamp(30px, 7.5vw, 88px) / 1.1 var(--sans);
+  font: italic 800 clamp(30px, 7.5vw, 88px) / 1.1 var(--font-noto-sans-italic), var(--sans);
   color: transparent;
   background: linear-gradient(#fff 40%, #fbcfe8);
   -webkit-background-clip: text;
