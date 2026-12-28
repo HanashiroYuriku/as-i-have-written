@@ -41,7 +41,7 @@ const STATUS_STYLE: Record<NonNullable<Project['status']>, string> = {
   Ongoing: 'border-amber-300 bg-amber-400/15 text-amber-100',
   Finished: 'border-emerald-300 bg-emerald-400/15 text-emerald-100',
   Maintained: 'border-purple-300 bg-purple-400/15 text-purple-100',
-  'On Hold': 'border-slate-300 bg-slate-400/15 text-slate-200',
+  'On hold': 'border-slate-300 bg-slate-400/15 text-slate-200',
 };
 
 // project dikelompokkan per folderName sesuai urutan di data (jadi "kategori" di rak)
@@ -99,7 +99,7 @@ const barColor = (percent: number) => {
 function sectionsFor(project: Project): SectionId[] {
   const list: SectionId[] = ['overview'];
   if (project.features?.length) list.push('specs');
-  list.push('tech');
+  if (project.tech.length) list.push('tech');
   if (project.images.length) list.push('gallery');
   list.push('repo');
   return list;
