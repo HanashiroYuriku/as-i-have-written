@@ -123,6 +123,10 @@ The license covers the code. Game names, characters, music and wallpapers belong
 * **Hanashiro Yuriku | Dionisius Geovanni Caesario**
 * Developer: **Hanashiro Yuriku**
 * AI Co-Pilot & Coding Companion: Google Gemini
+* **Claude Code** - *AI Pair Programmer*
+  Assisted in building version 2 stage by stage, and brought this README into the shared format.
+* **Yuriku & Agents** - *Personal AI team, powered by Claude*
+  Tokiha (Application Maintainer): checks this README against the shared format, and its entry in the shared project list.
 * Theme Inspiration: Amphoreus.
 
 **Disclaimer:** *This is a fan-made tribute and not an official site. It is not affiliated with, endorsed, or sponsored by HoYoverse/Cognosphere.*
