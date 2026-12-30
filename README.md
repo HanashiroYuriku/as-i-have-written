@@ -114,9 +114,9 @@ npm run build
 
 ## License
 
-[MIT](LICENSE)
+© Hanashiro Yuriku | Dionisius Geovanni Caesario. All rights reserved. The code is public to read, but the code, design and texts may not be reused without permission.
 
-The license covers the code. Game names, characters, music and wallpapers belong to HoYoverse and their original creators.
+Game names, characters, music and wallpapers belong to HoYoverse and their original creators. The fonts in `assets/fonts/` keep their own license, the SIL Open Font License.
 
 ## Credits & Acknowledgements
 
